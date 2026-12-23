@@ -1,39 +1,28 @@
 // @ts-nocheck
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
 import { newGig } from "../_shared/emails.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+export const handle = async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const payload = await req.json();
-    console.log("Webhook payload:", payload);
 
     const { record, old_record, type } = payload;
     
     if (!record || !record.id || !record.title) {
-       return new Response(JSON.stringify({ error: "Invalid payload" }), { headers: corsHeaders, status: 400 });
+       return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
     }
 
     // Only proceed if it's an INSERT with 'published' status OR an UPDATE that changed status to 'published'
     if (type === "INSERT" && record.status !== "published") {
-      return new Response(JSON.stringify({ message: "Gig not published yet" }), { headers: corsHeaders, status: 200 });
+      return new Response(JSON.stringify({ message: "Gig not published yet" }), { status: 200 });
     }
     if (type === "UPDATE" && (old_record.status === "published" || record.status !== "published")) {
-      return new Response(JSON.stringify({ message: "Not a new publish event" }), { headers: corsHeaders, status: 200 });
+      return new Response(JSON.stringify({ message: "Not a new publish event" }), { status: 200 });
     }
 
     // Fetch the organization name
@@ -54,7 +43,7 @@ serve(async (req: Request) => {
       .limit(50); // Limit to 50 for safety in this demo
 
     if (volError || !volunteers || volunteers.length === 0) {
-      return new Response(JSON.stringify({ message: "No volunteers to notify" }), { headers: corsHeaders, status: 200 });
+      return new Response(JSON.stringify({ message: "No volunteers to notify" }), { status: 200 });
     }
 
     const { subject, html } = newGig({
@@ -83,16 +72,15 @@ serve(async (req: Request) => {
     }
 
     return new Response(JSON.stringify({ success: true, notified: results.length, results }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 200,
     });
 
   } catch (error: any) {
     console.error("Error sending gig notifications:", error);
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 500,
     });
   }
-});
-
+};

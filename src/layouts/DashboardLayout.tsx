@@ -32,7 +32,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
       .from('notifications')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', user.id)
-      .eq('is_read', false)
+      .or('channel.eq.in_app,type.eq.application_declined')
+      .is('read_at', null)
       .then(({ count }) => setUnread(!!count));
   }, [user, location.pathname]);
 

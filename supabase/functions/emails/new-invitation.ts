@@ -1,28 +1,17 @@
 // @ts-nocheck
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
 import { firstName, invitedToGig } from "../_shared/emails.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+export const handle = async (req: Request): Promise<Response> => {
   try {
     const payload = await req.json();
-    console.log("Webhook payload:", payload);
 
     // Triggered on INSERT to `invitations`
     const { record, type } = payload;
     
     if (type !== "INSERT" || !record || !record.gig_id || !record.volunteer_id) {
-       return new Response(JSON.stringify({ error: "Invalid payload" }), { headers: corsHeaders, status: 400 });
+       return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -52,15 +41,15 @@ serve(async (req: Request) => {
     const result = await sendBrevoEmail(volUser.email, volunteerName, subject, html);
 
     return new Response(JSON.stringify({ success: true, result }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 200,
     });
 
   } catch (error: any) {
     console.error("Function error:", error);
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 500,
     });
   }
-});
+};

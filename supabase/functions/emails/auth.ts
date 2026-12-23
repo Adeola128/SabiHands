@@ -1,26 +1,26 @@
 // @ts-nocheck
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
 import { accountChanged, accountInvite, changeEmail, confirmEmail, resetPassword, securityCode, signInCode } from "../_shared/emails.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+export const handle = async (req: Request): Promise<Response> => {
   try {
-    const payload = await req.json();
+    // Only Supabase Auth may ask for these. It signs every call with this secret; without it, nothing is sent.
+    const secret = Deno.env.get("SEND_EMAIL_HOOK_SECRET");
+    if (!secret) throw new Error("SEND_EMAIL_HOOK_SECRET is not set");
+    const body = await req.text();
+    let payload: any;
+    try {
+      payload = new Webhook(secret.replace("v1,whsec_", "")).verify(body, Object.fromEntries(req.headers));
+    } catch {
+      return new Response(JSON.stringify({ error: "Not allowed" }), { status: 401 });
+    }
     // Never log the payload: it holds live codes and links.
     const { user, email_data } = payload;
     
     if (!user || !user.email || !email_data) {
       console.error("Invalid payload structure");
-      return new Response(JSON.stringify({ error: "Invalid payload" }), { headers: corsHeaders, status: 400 });
+      return new Response(JSON.stringify({ error: "Invalid payload" }), { status: 400 });
     }
 
     const name = user.user_metadata?.full_name || user.email;
@@ -49,7 +49,7 @@ serve(async (req: Request) => {
 
     // IMPORTANT: The Auth hook MUST return a 200 response for Supabase Auth to proceed.
     return new Response(JSON.stringify({ success: true }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 200,
     });
 
@@ -57,11 +57,11 @@ serve(async (req: Request) => {
     console.error("Error in auth-send-email hook:", error);
     // Even if it fails, returning 500 will abort the auth flow, returning the error to the user frontend
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 500,
     });
   }
-});
+};
 
 function buildEmail(action: string, token: string, link: string) {
   switch (action) {

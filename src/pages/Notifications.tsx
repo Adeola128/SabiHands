@@ -40,7 +40,8 @@ const Notifications: React.FC = () => {
         .from('notifications')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .or('channel.eq.in_app,type.eq.application_declined') // the rest are copies kept for email and SMS
+        .order('sent_at', { ascending: false });
 
       if (data && !error) {
         const formatted = data.map((n: any): Notification => {
@@ -76,8 +77,8 @@ const Notifications: React.FC = () => {
             type,
             title,
             body,
-            time: formatTime(n.created_at),
-            unread: !n.is_read,
+            time: formatTime(n.sent_at),
+            unread: !n.read_at,
             tab
           };
         });
@@ -90,12 +91,12 @@ const Notifications: React.FC = () => {
   const markAllRead = async () => {
     if (!user) return;
     setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
-    await supabase.from('notifications').update({ is_read: true }).eq('user_id', user.id).eq('is_read', false);
+    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).is('read_at', null);
   };
 
   const dismissNotification = async (id: string) => {
     setNotifications(prev => prev.filter(n => n.id !== id));
-    await supabase.from('notifications').update({ is_read: true }).eq('id', id);
+    await supabase.from('notifications').delete().eq('id', id);
   };
 
   const tabCounts = {

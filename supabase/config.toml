@@ -424,46 +424,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
 
-[functions.email-welcome]
+# Sends every email. It checks for our own key, so Supabase's JWT check must stay off.
+[functions.emails]
 enabled = true
 verify_jwt = false
-import_map = "./functions/email-welcome/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/email-welcome/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/email-welcome/*.html" ]
-
-[functions.email-new-gig]
-enabled = true
-verify_jwt = false
-import_map = "./functions/email-new-gig/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/email-new-gig/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/email-new-gig/*.html" ]
-
-[functions.email-onboarding]
-enabled = true
-verify_jwt = false
-import_map = "./functions/email-onboarding/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/email-onboarding/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/email-onboarding/*.html" ]
-
-[functions.email-recommendations]
-enabled = true
-verify_jwt = false
-import_map = "./functions/email-recommendations/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/email-recommendations/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/email-recommendations/*.html" ]

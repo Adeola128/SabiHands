@@ -1,19 +1,9 @@
 // @ts-nocheck
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
 import { deadlineReminder, firstName } from "../_shared/emails.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+export const handle = async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -43,23 +33,20 @@ serve(async (req: Request) => {
       // Get accepted applications that haven't received this specific reminder
       const { data: applications, error: appError } = await supabase
         .from('applications')
-        .select(`
-          id, 
-          email_reminders_sent, 
-          volunteer_id,
-          profiles:profiles!volunteer_id (full_name, email)
-        `)
+        .select('id, email_reminders_sent, volunteer_id')
         .eq('gig_id', gig.id)
         .eq('status', 'accepted');
 
-      if (appError) continue;
+      if (appError) throw appError;
 
       for (const app of applications || []) {
         const sentReminders = Array.isArray(app.email_reminders_sent) ? app.email_reminders_sent : [];
         if (sentReminders.includes(reminderType)) continue;
 
-        const volunteerEmail = app.profiles?.email;
-        const volunteerName = app.profiles?.full_name || 'Volunteer';
+        const { data: person } = await supabase.from('users').select('email').eq('id', app.volunteer_id).single();
+        const { data: profile } = await supabase.from('volunteer_profiles').select('full_name').eq('user_id', app.volunteer_id).single();
+        const volunteerEmail = person?.email;
+        const volunteerName = profile?.full_name || 'Volunteer';
 
         if (!volunteerEmail) continue;
 
@@ -88,14 +75,14 @@ serve(async (req: Request) => {
     }
 
     return new Response(JSON.stringify({ success: true, emailsSent }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 200,
     });
   } catch (error: any) {
     console.error("Error triggering reminders:", error);
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 400,
     });
   }
-});
+};

@@ -1,19 +1,9 @@
 // @ts-nocheck
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
 import { firstName, weeklyGigs } from "../_shared/emails.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+export const handle = async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -30,25 +20,24 @@ serve(async (req: Request) => {
       .order('date_start', { ascending: true })
       .limit(5);
 
-    if (gigsError || !recentGigs || recentGigs.length === 0) {
-      return new Response(JSON.stringify({ message: "No open gigs to recommend" }), { headers: corsHeaders, status: 200 });
+    if (gigsError) throw gigsError;
+    if (!recentGigs || recentGigs.length === 0) {
+      return new Response(JSON.stringify({ message: "No open gigs to recommend" }), { status: 200 });
     }
 
     // Fetch all volunteers
     const { data: volunteers, error: volError } = await supabase
       .from('users')
-      .select(`
-        id,
-        email,
-        volunteer_profiles (
-          full_name
-        )
-      `)
+      .select('id, email')
       .eq('role', 'volunteer');
 
-    if (volError || !volunteers || volunteers.length === 0) {
-      return new Response(JSON.stringify({ message: "No volunteers to email" }), { headers: corsHeaders, status: 200 });
+    if (volError) throw volError;
+    if (!volunteers || volunteers.length === 0) {
+      return new Response(JSON.stringify({ message: "No volunteers to email" }), { status: 200 });
     }
+
+    const { data: profiles } = await supabase.from('volunteer_profiles').select('user_id, full_name');
+    const nameOf = new Map((profiles || []).map((v: any) => [v.user_id, v.full_name]));
 
     const gigs = recentGigs.map((gig: any) => ({
       id: gig.id,
@@ -63,8 +52,7 @@ serve(async (req: Request) => {
     for (const vol of volunteers) {
       if (!vol.email) continue;
       
-      const profile = Array.isArray(vol.volunteer_profiles) ? vol.volunteer_profiles[0] : vol.volunteer_profiles;
-      const name = profile?.full_name || "Volunteer";
+      const name = (nameOf.get(vol.id) as string) || "Volunteer";
 
       const { subject, html } = weeklyGigs(firstName(name), gigs);
 
@@ -78,16 +66,15 @@ serve(async (req: Request) => {
     }
 
     return new Response(JSON.stringify({ success: true, processed: volunteers.length, results }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 200,
     });
 
   } catch (error: any) {
     console.error("Error sending recommendations:", error);
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       status: 500,
     });
   }
-});
-
+};

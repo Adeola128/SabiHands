@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { teamInvite } from "../_shared/emails.ts";
+import { askForEmail } from "../_shared/guard.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -55,12 +54,9 @@ serve(async (req: Request) => {
     const orgName = orgData?.name || 'an organization';
     const token = inviteData.invite_token;
 
-    // Use Origin header to construct link
-    const origin = req.headers.get('origin') || 'https://www.ralvo.com.ng';
-    const inviteLink = `${origin}/join-team?token=${token}`;
-    const { subject, html } = teamInvite({ orgName, role, link: inviteLink });
-
-    await sendBrevoEmail(email, "Team Member", subject, html);
+    // Always our own address: a caller could fake the Origin header and send people to another site
+    const inviteLink = `https://www.ralvo.com.ng/join-team?token=${token}`;
+    await askForEmail("team-invite", { to: email, orgName, role, link: inviteLink });
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
