@@ -34,15 +34,17 @@ export const handle = async (req: Request): Promise<Response> => {
 
     const orgName = orgData?.name || "An organization";
 
-    // Fetch volunteers (In a real app, you would match by category/location)
-    // For this demo, let's just fetch all users with role 'volunteer'
-    const { data: volunteers, error: volError } = await supabase
-      .from('users')
-      .select('email, id')
-      .eq('role', 'volunteer')
-      .limit(50); // Limit to 50 for safety in this demo
+    // Every volunteer. Supabase hands over at most 1,000 rows at a time, so ask page by page.
+    const volunteers: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await supabase
+        .from('users').select('email, id').eq('role', 'volunteer').order('id').range(from, from + 999);
+      if (error) throw error;
+      volunteers.push(...page);
+      if (page.length < 1000) break;
+    }
 
-    if (volError || !volunteers || volunteers.length === 0) {
+    if (volunteers.length === 0) {
       return new Response(JSON.stringify({ message: "No volunteers to notify" }), { status: 200 });
     }
 
@@ -57,19 +59,19 @@ export const handle = async (req: Request): Promise<Response> => {
       description: record.description,
     });
 
-    // Send emails (In production, use Brevo's bulk endpoint or BCC)
-    const results = [];
-    for (const vol of volunteers) {
-      if (vol.email) {
-        try {
-          await sendBrevoEmail(vol.email, "Volunteer", subject, html);
-          results.push({ email: vol.email, status: 'success' });
-        } catch (e: any) {
-          console.error(`Failed to send to ${vol.email}:`, e);
-          results.push({ email: vol.email, status: 'error', error: e.message });
-        }
+    // Ten at a time, so a long list still finishes in time
+    const results: any[] = [];
+    const send = async (vol: any) => {
+      try {
+        await sendBrevoEmail(vol.email, "Volunteer", subject, html);
+        results.push({ email: vol.email, status: 'success' });
+      } catch (e: any) {
+        console.error(`Failed to send to ${vol.email}:`, e);
+        results.push({ email: vol.email, status: 'error', error: e.message });
       }
-    }
+    };
+    const people = volunteers.filter((vol) => vol.email);
+    for (let i = 0; i < people.length; i += 10) await Promise.all(people.slice(i, i + 10).map(send));
 
     return new Response(JSON.stringify({ success: true, notified: results.length, results }), {
       headers: { "Content-Type": "application/json" },
