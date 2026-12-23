@@ -57,7 +57,7 @@ BEGIN
   RETURN now();
 END;
 $$;
-REVOKE ALL ON FUNCTION public.check_in(UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.check_in(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.check_in(UUID) TO authenticated;
 
 -- Nobody can write the check-in time by hand, except through check_in() or the dashboard
@@ -81,8 +81,10 @@ BEGIN
   IF auth.uid() IS NOT NULL AND auth.uid() = NEW.user_id THEN
     IF TG_OP = 'INSERT' THEN
       NEW.verification_status := 'pending';
+      NEW.verified_at := NULL;
     ELSE
       NEW.verification_status := OLD.verification_status;
+      NEW.verified_at := OLD.verified_at;
     END IF;
   END IF;
   RETURN NEW;

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS public.contact_messages (
 
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON public.contact_messages FROM anon, authenticated;
 GRANT INSERT (name, email, topic, message) ON public.contact_messages TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Anyone can send a message" ON public.contact_messages;
