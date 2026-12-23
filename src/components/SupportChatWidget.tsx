@@ -116,7 +116,8 @@ const SupportChatWidget: React.FC = () => {
     setIsOpen(false);
   };
 
-  const isExcludedRoute = location.pathname === '/' || EXCLUDED_ROUTES.some(route => location.pathname.startsWith(route));
+  // Public pages point to /contact instead: messages typed here are only kept in the visitor's own browser
+  const isExcludedRoute = !location.pathname.startsWith('/dashboard') || EXCLUDED_ROUTES.some(route => location.pathname.startsWith(route));
 
   if (isExcludedRoute) {
     return null;

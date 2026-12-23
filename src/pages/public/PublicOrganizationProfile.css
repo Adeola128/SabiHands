@@ -1,7 +1,7 @@
 /* PublicOrganizationProfile.css */
 
 .public-profile-container {
-  max-width: 1128px; /* LinkedIn standard width */
+  max-width: 1200px; /* LinkedIn standard width */
   margin: 0 auto;
   width: 100%;
   padding: 24px 16px 80px 16px;
@@ -10,19 +10,19 @@
 /* ── Hero Section (LinkedIn Company Style) ── */
 .public-hero-card {
   background-color: var(--white, #fff);
-  border-radius: 8px;
-  border: 1px solid #EBEBEB;
+  border-radius: 28px;
+  border: 0;
   margin-bottom: 16px;
   position: relative;
 }
 
 .public-cover-area {
   height: 220px;
-  background-color: #D1CEDF;
+  background-color: #2BFFA0;
   background-size: cover;
   background-position: center;
   position: relative;
-  border-radius: 8px 8px 0 0;
+  border-radius: 32px 32px 0 0;
 }
 
 /* Avatar and Title Layout */
@@ -38,7 +38,7 @@
   border-radius: 4px;
   background-color: var(--white, #fff);
   padding: 4px;
-  border: 1px solid #EBEBEB;
+  border: 0;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
   margin-top: -68px;
   z-index: 10;
@@ -58,12 +58,12 @@
   width: 100%;
   height: 100%;
   border-radius: 2px;
-  background-color: var(--purple-50);
-  color: var(--purple-600);
+  background-color: #EFFFF7;
+  color: #0B1238;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--display);
+  font-family: inherit;
   font-size: 32px;
   font-weight: 700;
 }
@@ -79,15 +79,15 @@
 
 .public-org-name {
   font-size: 24px;
-  font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  font-weight: 800;
+  color: #0B1238;
   line-height: 1.2;
   margin: 0 0 4px 0;
 }
 
 .public-org-headline {
-  font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  font-size: 17px;
+  color: #0B1238;
   max-width: 600px;
   margin-bottom: 8px;
   line-height: 1.4;
@@ -97,8 +97,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 14px;
-  color: rgba(0,0,0,0.6);
+  font-size: 17px;
+  color: #4B5478;
   margin-bottom: 16px;
 }
 
@@ -109,7 +109,7 @@
 
 .public-meta-dot {
   margin: 0 6px;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .public-hero-actions {
@@ -118,12 +118,13 @@
 }
 
 .btn-li-primary {
-  background-color: #0a66c2;
+  background-color: #0B1238;
   color: #fff;
-  font-weight: 600;
-  font-size: 16px;
-  padding: 6px 16px;
-  border-radius: 100px;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 0 22px;
+  min-height: 50px;
+  border-radius: 15px;
   border: none;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -133,17 +134,18 @@
   text-decoration: none;
 }
 .btn-li-primary:hover {
-  background-color: #004182;
+  background-color: #1E2F86;
 }
 
 .btn-li-secondary {
   background-color: transparent;
-  color: #0a66c2;
-  font-weight: 600;
-  font-size: 16px;
-  padding: 6px 16px;
-  border-radius: 100px;
-  border: 1px solid #0a66c2;
+  color: #0B1238;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 0 22px;
+  min-height: 50px;
+  border-radius: 15px;
+  border: 1px solid #0B1238;
   cursor: pointer;
   transition: all 0.2s;
   display: inline-flex;
@@ -152,26 +154,26 @@
   text-decoration: none;
 }
 .btn-li-secondary:hover {
-  background-color: rgba(10, 102, 194, 0.08);
-  box-shadow: inset 0 0 0 1px #0a66c2;
+  background-color: #DCF5EA;
+  box-shadow: inset 0 0 0 1px #0B1238;
 }
 
 /* ── Navigation Tabs ── */
 .public-tabs-nav {
   display: flex;
   gap: 8px;
-  border-top: 1px solid #EBEBEB;
+  border-top: 0;
   padding: 0 24px;
   background-color: var(--white);
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 32px 32px;
   margin-top: 16px;
 }
 
 .public-tab {
   padding: 16px 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(0,0,0,0.6);
+  font-size: 17px;
+  font-weight: 800;
+  color: #4B5478;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -180,12 +182,12 @@
 }
 
 .public-tab:hover {
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .public-tab.active {
-  color: #01754f; /* LinkedIn green for active tabs */
-  border-bottom: 2px solid #01754f;
+  color: #0B1238; /* LinkedIn green for active tabs */
+  border-bottom: 2px solid #0B1238;
 }
 
 /* ── Layout Restructuring (2-Column Grid) ── */
@@ -205,123 +207,34 @@
 /* LinkedIn style cards */
 .li-card {
   background: var(--white, #fff);
-  border-radius: 8px;
+  border-radius: 28px;
   padding: 24px;
-  border: 1px solid #EBEBEB;
+  border: 0;
   margin-bottom: 16px;
 }
 
 .li-card h3 {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 800;
   margin: 0 0 16px 0;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .li-card h4 {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 800;
   margin: 0 0 8px 0;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .bento-about-text {
-  font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  font-size: 17px;
+  color: #0B1238;
   line-height: 1.5;
   white-space: pre-wrap;
 }
 
 /* ── Feed/Posts Design (Gigs) ── */
-.li-post-card {
-  background: var(--white, #fff);
-  border-radius: 8px;
-  border: 1px solid #EBEBEB;
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
-}
-
-.li-post-header {
-  padding: 16px 16px 8px 16px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.li-post-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
-  object-fit: cover;
-  border: 1px solid #EBEBEB;
-}
-
-.li-post-meta {
-  display: flex;
-  flex-direction: column;
-}
-
-.li-post-meta strong {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(0,0,0,0.9);
-}
-
-.li-post-meta span {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
-  line-height: 1.4;
-}
-
-.li-post-body {
-  padding: 0 16px 16px 16px;
-  font-size: 14px;
-  color: rgba(0,0,0,0.9);
-  line-height: 1.5;
-}
-
-.li-post-body a {
-  text-decoration: none;
-  color: inherit;
-}
-
-.li-post-image {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-  border-top: 1px solid #EBEBEB;
-  border-bottom: 1px solid #EBEBEB;
-}
-
-.li-post-footer {
-  padding: 4px 16px;
-  display: flex;
-  border-top: 1px solid #EBEBEB;
-  gap: 8px;
-}
-
-.li-post-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  color: rgba(0,0,0,0.6);
-  font-weight: 600;
-  font-size: 14px;
-  padding: 12px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  text-decoration: none;
-}
-
-.li-post-action-btn:hover {
-  background-color: rgba(0,0,0,0.05);
-  color: rgba(0,0,0,0.9);
-}
-
 /* Sidebar lists */
 .li-sidebar-list {
   display: flex;
@@ -335,23 +248,44 @@
 }
 
 .li-sidebar-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  font-size: 17px;
+  font-weight: 800;
+  color: #0B1238;
   margin-bottom: 4px;
 }
 
 .li-sidebar-value {
-  font-size: 14px;
-  color: rgba(0,0,0,0.6);
+  font-size: 17px;
+  color: #4B5478;
 }
 
 .li-sidebar-link {
-  font-size: 14px;
-  color: #0a66c2;
-  font-weight: 600;
+  font-size: 17px;
+  color: #0B1238;
+  font-weight: 800;
   text-decoration: none;
 }
 .li-sidebar-link:hover {
   text-decoration: underline;
+}
+
+/* Ralvo look */
+.r-pro .public-profile-container { padding: 32px 32px 96px; }
+.r-pro .public-cover-area { height: 260px; }
+.r-pro .public-avatar-wrapper { border-radius: 32px; box-shadow: none; padding: 6px; }
+.r-pro .public-avatar-img, .r-pro .public-avatar-placeholder { border-radius: 26px; }
+.r-pro .public-hero-body { padding: 0 32px; }
+.r-pro .public-org-name { font-size: 44px; font-weight: 900; line-height: 1.02; margin-bottom: 10px; }
+.r-pro .public-org-headline { font-size: 19px; }
+.r-pro .li-card { padding: 28px 32px; }
+.r-pro .li-card h3 { font-size: 27px; font-weight: 800; }
+.r-pro .public-tabs-nav { padding: 0 24px; overflow-x: auto; gap: 4px; }
+.r-pro .public-tab { font-size: 18px; padding: 18px 10px; border-bottom-width: 4px; white-space: nowrap; flex: none; }
+.r-pro .public-tab.active { border-bottom: 4px solid #2BFFA0; }
+@media (max-width: 768px) {
+  .r-pro .public-profile-container { padding: 20px 20px 64px; }
+  .r-pro .public-cover-area { height: 150px; }
+  .r-pro .public-org-name { font-size: 34px; }
+  .r-pro .public-hero-body, .r-pro .li-card { padding-left: 22px; padding-right: 22px; }
+  .r-pro .public-hero-actions { flex-wrap: wrap; }
 }

@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
-import { findCertificate } from '../lib/certificates';
-import type { VerifiedCertificate } from '../lib/certificates';
-import { getLatestGigs, gigDay, gigTime, isRemote } from '../lib/publicGigs';
+import { getLatestGigs, isRemote } from '../lib/publicGigs';
 import type { PublicGig } from '../lib/publicGigs';
+import { CertificateCheck } from '../redesign/CertificateCheck';
+import { GigTile } from '../redesign/GigTile';
 import { img, prefersLessMotion, useSeen } from '../redesign/helpers';
 import { Arrow, Tick } from '../redesign/parts';
 import './Home.css'; // Shared: other pages still use some of these classes
@@ -14,14 +14,6 @@ import '../redesign/landing.css';
 // ── Gigs ────────────────────────────────────────────────────────────────────
 
 type Filter = 'all' | 'person' | 'remote';
-
-// Shown when a gig has no picture of its own
-const SPARE_PHOTOS = [
-  { src: img('health'), alt: '' },
-  { src: img('laptop'), alt: '' },
-  { src: img('kids'), alt: '' },
-];
-const OLD_DEFAULT_COVER = '/images/hero_illustration.png';
 
 const Gigs: React.FC = () => {
   const [gigs, setGigs] = useState<PublicGig[] | null>(null);
@@ -97,37 +89,9 @@ const Gigs: React.FC = () => {
         {all.length > 0 && (
           <>
             <div className={`r-gg${shown.length < 3 ? ' r-solo' : ''}`}>
-              {shown.map((gig, i) => {
-                const own = gig.image_url && gig.image_url !== OLD_DEFAULT_COVER;
-                const photo = own ? { src: gig.image_url!, alt: '' } : SPARE_PHOTOS[i % SPARE_PHOTOS.length];
-                const org = gig.organizations?.name;
-                return (
-                  <Link
-                    key={`${filter}-${gig.id}`}
-                    className={`r-gig r-in-view${shown.length >= 3 && i === 0 ? ' r-big' : ''}`}
-                    to={`/gig/${gig.id}`}
-                  >
-                    <span className="r-im">
-                      <img src={photo.src} alt={photo.alt} loading="lazy" />
-                    </span>
-                    <span className="r-bd">
-                      <span className="r-dt">{gigDay(gig)}</span>
-                      <span className="r-tm">{gigTime(gig)}</span>
-                      <h3>{gig.title}</h3>
-                      <span className="r-pl">
-                        {isRemote(gig) ? 'Remote' : gig.location || 'Nigeria'}
-                        {org && `. With ${org}.`}
-                      </span>
-                      <span className="r-ft">
-                        {gig.volunteers_needed ? `${gig.volunteers_needed} needed` : 'See the gig'}
-                        <span className="r-go">
-                          <Arrow />
-                        </span>
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
+              {shown.map((gig, i) => (
+                <GigTile key={`${filter}-${gig.id}`} gig={gig} spare={i} big={shown.length >= 3 && i === 0} />
+              ))}
             </div>
             <p className="r-nt">
               <Link className="r-ul" to="/volunteer-opportunities/nigeria">
@@ -219,94 +183,6 @@ const HowItWorks: React.FC = () => {
               <Tick size={34} />
               Certificate ready
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-// ── Certificate ─────────────────────────────────────────────────────────────
-
-const Certificate: React.FC = () => {
-  const [code, setCode] = useState('');
-  const [found, setFound] = useState<VerifiedCertificate | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [message, setMessage] = useState('');
-  const card = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-
-  const check = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!code.trim()) {
-      setMessage('Type the code on the certificate first.');
-      input.current?.focus();
-      return;
-    }
-    setChecking(true);
-    setMessage('Checking.');
-    try {
-      const result = await findCertificate(code);
-      setFound(result);
-      setMessage(result ? 'This one is real. See the details on the card.' : 'We don’t have a certificate with that code. Check it and try again.');
-      if (result && window.innerWidth < 1060) card.current?.scrollIntoView?.({ block: 'center' });
-    } catch (error) {
-      console.error('Could not check the certificate', error);
-      setMessage('We couldn’t check that just now. Try again in a moment.');
-    } finally {
-      setChecking(false);
-    }
-  };
-
-  const label = checking ? 'Checking' : found ? 'Verified' : 'Sample certificate';
-
-  return (
-    <section className="r-ce" id="certificate">
-      <div className="r-in r-cg">
-        <div className="r-tx">
-          <h2>Proof they can check.</h2>
-          <p className="r-lead">Every certificate has its own code. An employer types it in and sees the work is real.</p>
-          <form onSubmit={check} noValidate>
-            <label htmlFor="certificate-code">Certificate code</label>
-            <div className="r-fd">
-              <input
-                id="certificate-code"
-                ref={input}
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                placeholder="SH-2941-XYZ"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-              />
-              <button className="r-bt r-mt" disabled={checking}>
-                Check it
-              </button>
-            </div>
-            <p id="ck" role="status">
-              {message}
-            </p>
-          </form>
-        </div>
-        <div className="r-mn">
-          <img src={img('card')} alt="A young man in a red cap holding up his Ralvo certificate" loading="lazy" />
-          <div className={`r-cert${checking ? ' r-wait' : ''}`} ref={card}>
-            <div className="r-st">
-              <Tick size={34} />
-              <span>{label}</span>
-            </div>
-            <h3>{found?.name ?? 'Tobi Adeyemi'}</h3>
-            <p>{found ? `${found.gig}, with ${found.org}` : 'Registered people at a health outreach.'}</p>
-            <dl>
-              <div>
-                <dt>Issued</dt>
-                <dd>{found?.date ?? '05/12/2026'}</dd>
-              </div>
-              <div>
-                <dt>Code</dt>
-                <dd>{found?.code ?? 'SH-0000-XXX'}</dd>
-              </div>
-            </dl>
           </div>
         </div>
       </div>
@@ -469,7 +345,7 @@ const Home: React.FC = () => {
 
       <Gigs />
       <HowItWorks />
-      <Certificate />
+      <CertificateCheck />
 
       <section className="r-sec" style={{ background: '#EFFFF7' }}>
         <div className="r-in r-fq">

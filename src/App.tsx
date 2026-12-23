@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MainLayout from './layouts/MainLayout';
 import MinimalProfileLayout from './layouts/MinimalProfileLayout';
@@ -114,6 +114,7 @@ const App: React.FC = () => {
           <Route path="skills/:skill" element={<ProgrammaticLandingPage type="skill" />} />
 
           {/* Practical Guides */}
+          <Route path="opportunities" element={<Navigate to="/volunteer-opportunities/nigeria" replace />} />
           <Route path="guides" element={<GuidesDirectory />} />
           <Route path="guides/volunteer-in-nigeria-with-no-experience" element={<VolunteerNoExperience />} />
           <Route path="guides/verify-ngo" element={<VerifyNGO />} />
@@ -135,6 +136,8 @@ const App: React.FC = () => {
         {/* Auth & Onboarding Routes (Standalone full-screen) */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/signup/volunteer" element={<Navigate to="/signup?role=volunteer" replace />} />
+        <Route path="/signup/organization" element={<Navigate to="/signup?role=org" replace />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-contact" element={<VerifyContact />} />

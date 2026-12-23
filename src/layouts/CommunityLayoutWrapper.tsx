@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import './MainLayout.css';
 import { Link } from 'react-router-dom';
 import './MinimalProfileLayout.css';
+import { Logo } from '../redesign/parts';
 import Community from '../pages/Community';
 
 const CommunityLayoutWrapper: React.FC = () => {
@@ -27,8 +28,7 @@ const CommunityLayoutWrapper: React.FC = () => {
       <nav className="minimal-nav">
         <div className="minimal-nav-inner">
           <Link className="minimal-brand" to="/">
-            <img src="/logo.png" alt="Ralvo Logo" style={{ height: '24px', width: 'auto' }} />
-            <span>Ralvo</span>
+            <Logo height={34} />
           </Link>
           
           <div className="minimal-actions">

@@ -25,14 +25,15 @@ const Footer: React.FC = () => (
         <div>
           <b>Organisations</b>
           <Link to="/organizations">For organisations</Link>
-          <Link to="/volunteer-opportunities/ngo/nigeria">NGO roles</Link>
+          <Link to="/membership">Prices</Link>
           <Link to="/verify">Check a certificate</Link>
           <Link to="/guides/verify-ngo">How to check an NGO</Link>
         </div>
         <div>
           <b>Ralvo</b>
+          <Link to="/about">About</Link>
           <Link to="/guides">Guides</Link>
-          <Link to="/guides/volunteer-in-nigeria-with-no-experience">Volunteer with no experience</Link>
+          <Link to="/faq">Questions</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>

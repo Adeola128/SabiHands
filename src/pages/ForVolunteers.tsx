@@ -1,94 +1,118 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import type { Variants } from 'framer-motion';
-import './RolePagesRedesign.css';
+import { Closing, Doorway, Questions } from '../redesign/PageParts';
+import { img } from '../redesign/helpers';
+import { Arrow, Tick } from '../redesign/parts';
+import '../redesign/pages.css';
 
-const fadeUpVariant: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { type: "spring", stiffness: 50, damping: 20 } 
-  }
-};
+const QUESTIONS = [
+  ['Will I be paid?', 'Most gigs are unpaid. Some organisations cover transport or lunch, and the gig says so before you apply.'],
+  ['What if I’ve never volunteered?', 'Start with an in-person gig near you, like registering people at an event. Those rarely ask for a CV.'],
+  ['When do I get my certificate?', 'After the gig, the organisation confirms that you came. Your certificate then appears in your profile.'],
+];
 
-const ForVolunteers: React.FC = () => {
-  return (
-    <div className="role-page-redesign vol-theme">
-      <Helmet>
-        <title>For Volunteers &mdash; Build Your Track Record in Nigeria | Ralvo</title>
-        <meta name="description" content="Find verified volunteer opportunities and NGO gigs across Nigeria. Complete gigs, get verified certificates, and build a track record employers can't ignore." />
-        <link rel="canonical" href="https://www.ralvo.com.ng/volunteers" />
-      </Helmet>
-      
-      <header className="redesign-hero vol-theme">
-        <motion.div 
-          initial="hidden"
-          animate="visible"
-          variants={fadeUpVariant}
-        >
-          <div className="masonry-tag purple" style={{ marginBottom: '24px' }}>For Volunteers</div>
-          <h1>Show up. Get sabi. <br/><em>Become a Sabi Hand.</em></h1>
-          <p>You don't need a 5-year degree to prove you can do the work. Ralvo connects you with real NGOs and companies across Nigeria. Complete a gig, get a verified certificate, and build a track record they can't ignore.</p>
-          <div className="redesign-cta">
-            <Link to="/signup/volunteer" className="btn btn-solid">Create your profile</Link>
+const ForVolunteers: React.FC = () => (
+  <div className="rv r-pg">
+    <Helmet>
+      <title>For Volunteers &mdash; Build Your Track Record in Nigeria | Ralvo</title>
+      <meta name="description" content="Find verified volunteer opportunities and NGO gigs across Nigeria. Complete gigs, get verified certificates, and build a track record employers can check." />
+      <link rel="canonical" href="https://www.ralvo.com.ng/volunteers" />
+    </Helmet>
+
+    <section className="r-split r-mint">
+      <div className="r-in">
+        <div className="r-tx">
+          <h1>
+            Give a day.
+            <br />
+            Keep the proof.
+          </h1>
+          <p className="r-lead">Do real work with NGOs and companies across Nigeria, and leave with a certificate that anyone can check.</p>
+          <div className="r-cta">
+            <Link className="r-bt r-nv" to="/signup?role=volunteer">
+              Join free
+            </Link>
+            <Link className="r-bt r-ln" to="/volunteer-opportunities/nigeria">
+              See open gigs
+            </Link>
           </div>
-        </motion.div>
-      </header>
+        </div>
+        <Doorway photo="phone" alt="A smiling man pointing at gigs on the Ralvo app" className="r-wide" />
+      </div>
+    </section>
 
-      <section className="masonry-section">
-        <motion.div 
-          className="masonry-grid"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          variants={{
-            visible: { transition: { staggerChildren: 0.15 } }
-          }}
-        >
-          <motion.div className="masonry-card" variants={fadeUpVariant}>
-            <img src="/images/vol_real_world_proof.jpg" alt="Real-world proof" />
-            <div className="masonry-content">
-              <span className="masonry-tag purple">Proof</span>
-              <h3>Real-world proof</h3>
-              <p>Every completed gig turns into a verifiable Ralvo certificate you can share directly on LinkedIn or add to your CV.</p>
+    <section className="r-sec">
+      <div className="r-in">
+        <h2>What you leave with</h2>
+        <div className="r-bento">
+          <div className="r-tile r-t1">
+            <div>
+              <h3>Proof of what you did</h3>
+              <p>Each finished gig becomes a certificate with its own code. Put it on your CV or LinkedIn.</p>
             </div>
-          </motion.div>
-          
-          <motion.div className="masonry-card" variants={fadeUpVariant}>
-            <img src="/images/vol_direct_connections.jpg" alt="Direct connections" />
-            <div className="masonry-content">
-              <span className="masonry-tag teal">Network</span>
-              <h3>Direct connections</h3>
-              <p>Work directly with founders and teams at Nigerian NGOs and startups. Build your professional network by doing real work.</p>
+            <div className="r-mini">
+              <span>
+                <Tick size={30} /> Sample certificate
+              </span>
+              <b>Tobi Adeyemi</b>
+              <small>Registered people at a health outreach</small>
+              <small>Code SH-0000-XXX</small>
             </div>
-          </motion.div>
-          
-          <motion.div className="masonry-card" variants={fadeUpVariant}>
-            <img src="/images/vol_diverse_gigs.jpg" alt="Diverse gigs" />
-            <div className="masonry-content">
-              <span className="masonry-tag orange">Skills</span>
-              <h3>Diverse gigs</h3>
-              <p>From social media design and coding a landing page, to distributing relief materials on a Saturday—there's a gig for you.</p>
-            </div>
-          </motion.div>
-        </motion.div>
-      </section>
+          </div>
+          <div className="r-tile r-t2">
+            <img src={img('friends')} alt="Five friends laughing together in the street" loading="lazy" />
+          </div>
+          <div className="r-tile r-t3">
+            <h3>People who know your work</h3>
+            <p>You work beside the NGO’s own team, so someone has seen what you can do.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <section style={{ padding: '0 20px' }}>
-        <div className="cta-banner">
-          <h2>Ready to build your portfolio?</h2>
-          <p>Join thousands of young professionals building trust through verified work.</p>
-          <Link to="/signup/volunteer" className="btn btn-solid" style={{ display: 'inline-block', padding: '16px 32px', borderRadius: '100px', fontSize: '18px', fontWeight: 'bold' }}>
-            Start Volunteering
+    <section className="r-sec r-tint">
+      <div className="r-in">
+        <h2>Two ways to help</h2>
+        <div className="r-two">
+          <Link className="r-way" to="/volunteer-opportunities/nigeria">
+            <img src={img('health')} alt="A health worker giving a young man an injection" loading="lazy" />
+            <span>
+              <b>In person</b>
+              Outreaches, events, clean-ups and classes near you.
+              <i>
+                <Arrow />
+              </i>
+            </span>
+          </Link>
+          <Link className="r-way" to="/volunteer-opportunities/remote">
+            <img src={img('laptop')} alt="Two young women working on a laptop" loading="lazy" />
+            <span>
+              <b>From home</b>
+              Design, writing, social media and web work.
+              <i>
+                <Arrow />
+              </i>
+            </span>
           </Link>
         </div>
-      </section>
+      </div>
+    </section>
 
-    </div>
-  );
-};
+    <section className="r-sec">
+      <div className="r-in r-qa">
+        <div>
+          <h2>Good to know</h2>
+          <Link className="r-ul" to="/faq">
+            All questions
+          </Link>
+        </div>
+        <Questions items={QUESTIONS} openFirst />
+      </div>
+    </section>
+
+    <Closing title="Start this weekend." text="Joining is free and takes a few minutes." to="/signup?role=volunteer" label="Join as a volunteer" />
+  </div>
+);
 
 export default ForVolunteers;

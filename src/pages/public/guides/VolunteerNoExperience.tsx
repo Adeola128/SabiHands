@@ -54,7 +54,7 @@ const VolunteerNoExperience: React.FC = () => {
         In the past, the biggest problem with volunteering in Nigeria was that it was hard to prove what you actually did. You might spend six months helping an NGO, but have nothing to show for it when applying for a real job.
       </p>
       <p>
-        By finding opportunities through <strong>Ralvo</strong>, your attendance is tracked, and upon completion, you receive a cryptographically verified certificate. Employers can scan your certificate to confirm exactly how many hours you worked and the skills you demonstrated, turning your "no experience" into a concrete portfolio.
+        When you finish a gig you found on <strong>Ralvo</strong>, the organisation confirms that you came and you get a certificate with its own code. An employer can type that code in and see the work was real. Your "no experience" becomes a record you can show.
       </p>
     </GuideLayout>
   );

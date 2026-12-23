@@ -15,8 +15,8 @@ const LINKS = [
 const Header: React.FC = () => {
   const menu = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState('');
-  // The other pages still leave room at the top for the old floating menu, so the bar sits over that space
-  const over = useLocation().pathname !== '/';
+  // The community page still leaves room at the top for the old floating menu, so the bar sits over that space
+  const over = useLocation().pathname === '/community';
 
   // Mark the section being read. On pages without these sections, nothing is marked.
   useEffect(() => {

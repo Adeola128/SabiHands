@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import LoadingScreen from '../../components/LoadingScreen';
+import { Closing, Crumbs } from '../../redesign/PageParts';
+import { GigTile } from '../../redesign/GigTile';
+import '../../redesign/pages.css';
 
 type LandingType = 'nigeria' | 'ngo' | 'remote' | 'graduate' | 'location' | 'skill';
 
@@ -10,10 +12,18 @@ interface ProgrammaticLandingPageProps {
   type: LandingType;
 }
 
+const LISTS = [
+  { type: 'nigeria', to: '/volunteer-opportunities/nigeria', label: 'All gigs' },
+  { type: 'remote', to: '/volunteer-opportunities/remote', label: 'Remote' },
+  { type: 'ngo', to: '/volunteer-opportunities/ngo/nigeria', label: 'With NGOs' },
+  { type: 'graduate', to: '/nysc-volunteer-opportunities', label: 'NYSC and graduates' },
+];
+
 const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type }) => {
   const { location, skill } = useParams<{ location?: string; skill?: string }>();
   const [gigs, setGigs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   
   // Format params for display and query
   const formatParam = (p?: string) => (p ? p.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : '');
@@ -62,6 +72,8 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
   useEffect(() => {
     const fetchGigs = async () => {
       setLoading(true);
+      setFailed(false);
+      setGigs([]);
       try {
         let query = supabase
           .from('gigs')
@@ -107,6 +119,7 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
         setGigs(filteredGigs);
       } catch (err) {
         console.error("Error fetching programmatic gigs:", err);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -115,20 +128,16 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
     fetchGigs();
   }, [type, location, skill, formattedLocation, formattedSkill]);
 
-  if (loading) {
-    return <LoadingScreen message={`Loading ${pageH1.toLowerCase()}...`} fullScreen={true} />;
-  }
-
-  const noInventory = gigs.length === 0;
+  const noInventory = !loading && gigs.length === 0;
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg)', paddingBottom: '80px' }}>
+    <div className="rv r-pg">
       <Helmet>
         <title>{pageTitle} &mdash; Ralvo</title>
         <meta name="description" content={pageDescription} />
         {/* Inject noindex if zero active inventory */}
         {noInventory && <meta name="robots" content="noindex" />}
-        {!noInventory && (
+        {gigs.length > 0 && (
           <script type="application/ld+json">
             {`
               {
@@ -152,78 +161,60 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
         )}
       </Helmet>
       
-      {/* ── BREADCRUMBS ── */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '120px 24px 0 24px' }}>
-        <nav aria-label="breadcrumb" style={{ fontSize: '14px', color: 'var(--muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <Link to="/" style={{ color: 'var(--purple-600)', textDecoration: 'none', fontWeight: 600 }}>Home</Link>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
-          <Link to="/opportunities" style={{ color: 'var(--purple-600)', textDecoration: 'none', fontWeight: 600 }}>Opportunities</Link>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
-          <span style={{ color: 'var(--ink)' }}>{pageH1}</span>
-        </nav>
-      </div>
-
-      <div style={{ maxWidth: '1200px', margin: '32px auto', padding: '0 24px' }}>
-        <h1 style={{ fontSize: '36px', fontFamily: 'var(--display)', fontWeight: 800, color: 'var(--ink)', marginBottom: '16px' }}>
-          {pageH1}
-        </h1>
-        <p style={{ fontSize: '18px', color: 'var(--body)', maxWidth: '800px', lineHeight: 1.6, marginBottom: '48px' }}>
-          {pageIntro}
-        </p>
-
-        {noInventory ? (
-          <div style={{ backgroundColor: 'white', padding: '64px', borderRadius: '24px', textAlign: 'center', border: '1px solid #E4E1F5' }}>
-            <div style={{ width: '64px', height: '64px', backgroundColor: 'var(--purple-50)', color: 'var(--purple-600)', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px auto' }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
-            <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '16px' }}>No active opportunities right now</h2>
-            <p style={{ fontSize: '16px', color: 'var(--body)', marginBottom: '32px', maxWidth: '500px', margin: '0 auto 32px auto' }}>
-              We don't currently have any active opportunities matching this category. Check back later or explore other roles available across Nigeria.
-            </p>
-            <Link to="/opportunities" style={{ display: 'inline-flex', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '12px', textDecoration: 'none', fontWeight: 600 }}>
-              Browse All Opportunities
-            </Link>
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
-            {gigs.map(gig => (
-              <Link key={gig.id} to={`/gig/${gig.slug || gig.id}`} style={{ 
-                display: 'flex', flexDirection: 'column', backgroundColor: 'white', borderRadius: '20px', 
-                border: '1px solid #E4E1F5', overflow: 'hidden', textDecoration: 'none', transition: 'all 0.3s' 
-              }}>
-                <div style={{ height: '160px', backgroundColor: '#f3f4f6', backgroundImage: `url(${gig.image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(gig.title)}&background=random&size=400`})`, backgroundSize: 'cover', backgroundPosition: 'center' }}></div>
-                <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, padding: '4px 10px', borderRadius: '100px', backgroundColor: gig.type === 'skilled' ? 'var(--purple-50)' : 'var(--teal-50)', color: gig.type === 'skilled' ? 'var(--purple-700)' : 'var(--teal-700)' }}>
-                      {gig.type === 'skilled' ? 'Skilled' : 'Physical'}
-                    </span>
-                    {gig.location_type === 'remote' && (
-                      <span style={{ fontSize: '12px', fontWeight: 600, padding: '4px 10px', borderRadius: '100px', backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)' }}>Remote</span>
-                    )}
-                  </div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px 0', lineHeight: 1.4 }}>{gig.title}</h3>
-                  <div style={{ fontSize: '14px', color: 'var(--body)', marginBottom: '16px', flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="9" width="18" height="13" rx="2"/><path d="M8 9V5a2 2 0 0 1 4 0v4"/></svg>
-                      {gig.organizations?.name || 'Organization'}
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                      {gig.location || 'Remote'}
-                    </div>
-                  </div>
-                  <div style={{ paddingTop: '16px', borderTop: '1px solid #f3f4f6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 500 }}>
-                      {gig.hours_required ? `${gig.hours_required} hrs` : 'Flexible'}
-                    </span>
-                    <span style={{ fontSize: '14px', color: 'var(--purple-600)', fontWeight: 600 }}>Apply &rarr;</span>
-                  </div>
-                </div>
+      <section className="r-top2">
+        <div className="r-in">
+          <Crumbs trail={type === 'nigeria' ? [] : [['All gigs', LISTS[0].to]]} here={pageH1} />
+          <h1 className="r-long">{pageH1}</h1>
+          <p className="r-lead">{pageIntro}</p>
+          <nav className="r-tabs" aria-label="Kinds of gig">
+            {LISTS.map((list) => (
+              <Link key={list.type} to={list.to} aria-current={list.type === type ? 'page' : undefined}>
+                {list.label}
               </Link>
             ))}
-          </div>
-        )}
-      </div>
+          </nav>
+        </div>
+      </section>
+
+      <section className="r-sec r-tint">
+        <div className="r-in">
+          {loading && (
+            <div className="r-gg r-all" aria-busy="true" aria-label="Loading gigs">
+              <span className="r-gig r-wait" />
+              <span className="r-gig r-wait" />
+              <span className="r-gig r-wait" />
+            </div>
+          )}
+
+          {noInventory && (
+            <div className="r-none">
+              <div>
+                <h2>{failed ? 'We couldn’t load the gigs.' : 'Nothing open here today.'}</h2>
+                <p>
+                  {failed
+                    ? 'Check your connection and refresh the page.'
+                    : type === 'nigeria'
+                      ? 'Join free and tell us what you care about, so you’re ready when the next one opens.'
+                      : 'New gigs are added often. For now, see everything that’s open across Nigeria.'}
+                </p>
+              </div>
+              <Link className="r-bt r-mt" to={type === 'nigeria' ? '/signup?role=volunteer' : LISTS[0].to}>
+                {type === 'nigeria' ? 'Join as a volunteer' : 'See all gigs'}
+              </Link>
+            </div>
+          )}
+
+          {gigs.length > 0 && (
+            <div className="r-gg r-all">
+              {gigs.map((gig, i) => (
+                <GigTile key={gig.id} gig={gig} spare={i} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <Closing title="Found one you like?" text="Join free, then apply in a few minutes." to="/signup?role=volunteer" label="Join as a volunteer" />
     </div>
   );
 };

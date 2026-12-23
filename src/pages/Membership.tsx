@@ -1,80 +1,92 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import type { Variants } from 'framer-motion';
-import './Membership.css';
+import { Questions } from '../redesign/PageParts';
+import { Tick } from '../redesign/parts';
+import '../redesign/pages.css';
 
-const fadeUpVariant: Variants = {
-  hidden: { opacity: 0, y: 25 },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { type: "spring", stiffness: 60, damping: 15, mass: 0.8 } 
-  }
-};
+const PLANS = [
+  {
+    name: 'Community',
+    price: '₦0',
+    note: 'For small teams and first gigs.',
+    features: ['Up to 2 gigs a month', 'Up to 10 volunteers on each gig', 'You issue the certificates yourself', 'A basic organisation profile'],
+    label: 'Start free',
+  },
+  {
+    name: 'Sabi Pro',
+    price: '₦15,000',
+    note: 'For organisations that need people often.',
+    features: [
+      'As many gigs as you need',
+      'As many volunteers as you need',
+      'Certificates issued automatically',
+      'A Pro badge on your profile',
+      'Your gigs shown first to volunteers',
+      'Impact reports to download for your board',
+    ],
+    label: 'Start with Pro',
+  },
+];
 
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15
-    }
-  }
-};
+const QUESTIONS = [
+  ['Do volunteers pay?', 'No. Ralvo is free for volunteers. Only organisations pay, and only on the Pro plan.'],
+  ['Do we have to be verified on the free plan?', 'Yes. We check every organisation, whichever plan it is on.'],
+];
 
-const Membership: React.FC = () => {
-  return (
-    <div className="membership-page">
-      <header className="membership-hero">
-        <motion.div 
-          className="wrap"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={fadeUpVariant}
-        >
-          <div className="eyebrow" style={{ color: 'var(--teal-600)', fontSize: '13px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Pricing & Plans</div>
-          <h1>Find the right hands. <br/><em>Verify the impact.</em></h1>
-          <p className="membership-lede">Organizations pay a single membership fee to post gigs, access the vetted volunteer pool, and issue verifiable certificates automatically.</p>
-        </motion.div>
-      </header>
+const Membership: React.FC = () => (
+  <div className="rv r-pg">
+    <Helmet>
+      <title>Prices for Organisations | Ralvo</title>
+      <meta name="description" content="Post up to 2 volunteer gigs a month for free, or go unlimited with Sabi Pro for ₦15,000 a month. Volunteers never pay." />
+      <link rel="canonical" href="https://www.ralvo.com.ng/membership" />
+    </Helmet>
 
-      <motion.div 
-        className="pricing-grid"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={staggerContainer}
-      >
-        <motion.div className="pricing-card" variants={fadeUpVariant}>
-          <div className="plan-name">Community</div>
-          <div className="plan-price">₦0 <span>/ month</span></div>
-          <ul className="plan-features">
-            <li>Post up to 2 gigs per month</li>
-            <li>Accept up to 10 volunteers per gig</li>
-            <li>Manual certificate issuance</li>
-            <li>Basic organization profile</li>
-          </ul>
-          <Link to="/signup/organization" className="plan-btn plan-btn-outline">Get Started Free</Link>
-        </motion.div>
+    <section className="r-price">
+      <div className="r-in">
+        <h1>
+          Start free.
+          <br />
+          Pay when you grow.
+        </h1>
+        <p className="r-lead">These prices are for organisations. Volunteers never pay.</p>
+        <div className="r-plans">
+          {PLANS.map((plan, i) => (
+            <div key={plan.name} className={`r-plan${i ? ' r-pro' : ''}`}>
+              <h2>{plan.name}</h2>
+              <p>{plan.note}</p>
+              <p className="r-cost">
+                {plan.price} <small>a month</small>
+              </p>
+              <ul>
+                {plan.features.map((feature) => (
+                  <li key={feature}>
+                    <Tick size={26} />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Link className={`r-bt ${i ? 'r-mt' : 'r-nv'}`} to="/signup?role=org">
+                {plan.label}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-        <motion.div className="pricing-card pro" variants={fadeUpVariant}>
-          <div className="plan-name">Sabi Pro</div>
-          <div className="plan-price">₦15,000 <span>/ month</span></div>
-          <ul className="plan-features">
-            <li>Unlimited gig postings</li>
-            <li>Unlimited volunteers per gig</li>
-            <li>Automatic, instantaneous certificate issuance</li>
-            <li>Verified "Pro" badge on organization profile</li>
-            <li>Priority gig placement on volunteer dashboard</li>
-            <li>Downloadable impact reports for your board</li>
-          </ul>
-          <Link to="/signup/organization" className="plan-btn plan-btn-solid">Upgrade to Pro</Link>
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-};
+    <section className="r-sec">
+      <div className="r-in r-qa">
+        <div>
+          <h2>Before you choose</h2>
+          <Link className="r-ul" to="/contact">
+            Ask us something else
+          </Link>
+        </div>
+        <Questions items={QUESTIONS} openFirst />
+      </div>
+    </section>
+  </div>
+);
 
 export default Membership;

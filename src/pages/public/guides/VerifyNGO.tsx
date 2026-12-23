@@ -52,10 +52,7 @@ const VerifyNGO: React.FC = () => {
         Doing all this background research yourself can be exhausting. This is exactly why we built <strong>Ralvo</strong>.
       </p>
       <p>
-        On Ralvo, organizations must go through a strict verification process before they are allowed to post volunteer opportunities. We check their legal status, review their digital footprint, and require identity verification for their administrators. 
-      </p>
-      <p>
-        When you see a gig posted on Ralvo, you can apply with peace of mind knowing the organization has been vetted. Furthermore, because all check-ins and hours are tracked through the platform, organizations are held accountable for treating their volunteers fairly and issuing the promised certificates.
+        We check every organisation on Ralvo, including its CAC registration. Look for the Verified mark on a gig before you apply. It's still worth doing the checks above for yourself.
       </p>
     </GuideLayout>
   );

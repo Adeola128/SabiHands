@@ -4,6 +4,9 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import { useAuth } from '../../contexts/AuthContext';
+import '../../redesign/base.css';
+import '../../redesign/landing.css';
+import '../../redesign/pages.css';
 import InviteToGigModal from '../../components/InviteToGigModal';
 
 const PublicVolunteerProfile: React.FC = () => {
@@ -132,7 +135,7 @@ const PublicVolunteerProfile: React.FC = () => {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EFFB' }}>
         <div style={{ padding: '40px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 4px 24px rgba(0,0,0,0.05)' }}>
           <h2 style={{ color: 'var(--ink)' }}>{error || 'Profile not found'}</h2>
-          <Link to="/" style={{ color: 'var(--purple-600)', fontWeight: 600, textDecoration: 'none', marginTop: '16px', display: 'inline-block' }}>Return Home</Link>
+          <Link to="/" style={{ color: '#0B1238', fontWeight: 600, textDecoration: 'none', marginTop: '16px', display: 'inline-block' }}>Return Home</Link>
         </div>
       </div>
     );
@@ -159,9 +162,9 @@ const PublicVolunteerProfile: React.FC = () => {
   const renderContactModal = () => {
     if (!isContactModalOpen) return null;
     return (
-      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={() => setIsContactModalOpen(false)}>
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: '#4B5478', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={() => setIsContactModalOpen(false)}>
         <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '500px', margin: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #EBEBEB', paddingBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #DCEFE6', paddingBottom: '16px' }}>
             <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 600, color: 'var(--ink)' }}>{profile?.full_name}</h2>
             <button onClick={() => setIsContactModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -171,21 +174,21 @@ const PublicVolunteerProfile: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {profile.users?.email && (
               <div>
-                <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <h3 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1238" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                   Email
                 </h3>
-                <a href={`mailto:${profile.users.email}`} style={{ color: '#0a66c2', textDecoration: 'none', fontSize: '14px' }}>{profile.users.email}</a>
+                <a href={`mailto:${profile.users.email}`} style={{ color: '#0B1238', textDecoration: 'none', fontSize: '17px' }}>{profile.users.email}</a>
               </div>
             )}
             
             {profile?.phone_number && (
               <div>
-                <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                <h3 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1238" strokeWidth="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                   Phone
                 </h3>
-                <a href={`tel:${profile.phone_number}`} style={{ color: '#0a66c2', textDecoration: 'none', fontSize: '14px' }}>{profile.phone_number}</a>
+                <a href={`tel:${profile.phone_number}`} style={{ color: '#0B1238', textDecoration: 'none', fontSize: '17px' }}>{profile.phone_number}</a>
               </div>
             )}
           </div>
@@ -197,18 +200,18 @@ const PublicVolunteerProfile: React.FC = () => {
   const renderConversionModal = () => {
     if (!isConversionModalOpen) return null;
     return (
-      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={() => setIsConversionModalOpen(false)}>
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: '#4B5478', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={() => setIsConversionModalOpen(false)}>
         <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '420px', margin: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-          <div style={{ width: '64px', height: '64px', backgroundColor: 'var(--purple-50)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px auto', color: 'var(--purple-600)' }}>
+          <div style={{ width: '64px', height: '64px', backgroundColor: '#EFFFF7', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px auto', color: '#0B1238' }}>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
           </div>
           <h2 style={{ margin: '0 0 12px 0', fontSize: '20px', fontWeight: 700, color: 'var(--ink)' }}>Ready to recruit top talent?</h2>
-          <p style={{ color: 'var(--body)', margin: '0 0 24px 0', fontSize: '15px', lineHeight: 1.5 }}>You need to be registered as an organization to invite volunteers to your gigs.</p>
+          <p style={{ color: 'var(--body)', margin: '0 0 24px 0', fontSize: '18px', lineHeight: 1.5 }}>You need to be registered as an organization to invite volunteers to your gigs.</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <button onClick={() => navigate('/signup?type=organization')} style={{ padding: '12px', backgroundColor: 'var(--blue-600)', color: 'white', borderRadius: '100px', fontWeight: 600, border: 'none', cursor: 'pointer', fontSize: '15px' }}>
+            <button onClick={() => navigate('/signup?role=org')} style={{ padding: '12px', backgroundColor: '#0B1238', color: 'white', borderRadius: '15px', fontWeight: 600, border: 'none', cursor: 'pointer', fontSize: '18px' }}>
               Sign up as Organization
             </button>
-            <button onClick={() => navigate('/login')} style={{ padding: '12px', backgroundColor: 'transparent', color: 'var(--blue-600)', borderRadius: '100px', fontWeight: 600, border: '1px solid var(--blue-600)', cursor: 'pointer', fontSize: '15px' }}>
+            <button onClick={() => navigate('/login')} style={{ padding: '12px', backgroundColor: 'transparent', color: '#0B1238', borderRadius: '15px', fontWeight: 600, border: '1px solid #0B1238', cursor: 'pointer', fontSize: '18px' }}>
               Log in to existing account
             </button>
           </div>
@@ -228,7 +231,7 @@ const PublicVolunteerProfile: React.FC = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#F3F2EF', minHeight: '100vh', paddingBottom: '80px', paddingTop: '24px' }}>
+    <div className="rv r-pro" style={{ minHeight: '100vh', paddingBottom: '96px', paddingTop: '32px' }}>
       <Helmet>
         <title>{profile?.full_name || 'Volunteer'} &mdash; Ralvo</title>
         <meta name="description" content={`View the volunteer profile and impact of ${profile?.full_name || 'this volunteer'} on Ralvo.`} />
@@ -253,11 +256,11 @@ const PublicVolunteerProfile: React.FC = () => {
             <div style={{ 
               height: '200px', 
               width: '100%', 
-              backgroundColor: '#A0B4B7',
+              backgroundColor: '#2BFFA0',
               backgroundImage: profile?.cover_url ? `url(${profile.cover_url})` : 'none',
               backgroundSize: 'cover',
               backgroundPosition: 'center',
-              borderRadius: '12px 12px 0 0',
+              borderRadius: '32px 32px 0 0',
               overflow: 'hidden'
             }}></div>
             
@@ -267,13 +270,13 @@ const PublicVolunteerProfile: React.FC = () => {
                   width: '152px', 
                   height: '152px', 
                   borderRadius: '50%', 
-                  backgroundColor: 'var(--purple-100)', 
+                  backgroundColor: '#EFFFF7', 
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center', 
                   fontSize: '48px', 
                   fontWeight: 700, 
-                  color: 'var(--purple-600)', 
+                  color: '#0B1238', 
                   backgroundImage: profile?.avatar_url ? `url(${profile.avatar_url})` : 'none', 
                   backgroundSize: 'cover', 
                   backgroundPosition: 'center', 
@@ -283,7 +286,7 @@ const PublicVolunteerProfile: React.FC = () => {
                   boxShadow: '0 0 0 1px rgba(0,0,0,0.08)'
                 }}>
                   {!profile?.avatar_url && initials}
-                  <div style={{ position: 'absolute', bottom: '8px', right: '8px', backgroundColor: 'var(--teal-500)', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', border: '2px solid #FFF', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} title="Verified Diamond Volunteer">
+                  <div style={{ position: 'absolute', bottom: '8px', right: '8px', backgroundColor: '#0B1238', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', border: '2px solid #FFF', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} title="Verified Diamond Volunteer">
                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
                 </div>
@@ -291,16 +294,16 @@ const PublicVolunteerProfile: React.FC = () => {
 
               <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', gap: '24px' }}>
                 <div>
-                  <h1 style={{ fontSize: '24px', fontWeight: 600, color: 'rgba(0,0,0,0.9)', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+                  <h1 style={{ fontSize: 'clamp(32px, 4cqw, 44px)', fontWeight: 900, color: '#0B1238', margin: '0 0 4px 0', lineHeight: 1.25 }}>
                     {profile?.full_name}
                   </h1>
-                  <div style={{ fontSize: '16px', color: 'rgba(0,0,0,0.9)', margin: '0 0 8px 0', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: '19px', color: '#0B1238', margin: '0 0 8px 0', lineHeight: 1.5 }}>
                     {profile?.headline || 'Dedicated Volunteer'}
                   </div>
-                  <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '17px', color: '#4B5478', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <span>{profile?.location || 'Location Not Set'}</span>
                     &bull;
-                    <span style={{ color: '#0a66c2', fontWeight: 600, cursor: 'pointer' }} onClick={() => setIsContactModalOpen(true)}>Contact info</span>
+                    <span style={{ color: '#0B1238', fontWeight: 600, cursor: 'pointer' }} onClick={() => setIsContactModalOpen(true)}>Contact info</span>
                   </div>
                   
                   {/* Action Buttons */}
@@ -309,13 +312,10 @@ const PublicVolunteerProfile: React.FC = () => {
                       Invite to Gig
                     </button>
                     {profile?.resume_url && (
-                      <a href={profile.resume_url} target="_blank" rel="noreferrer" className="li-btn-secondary" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', padding: '6px 16px' }}>
+                      <a href={profile.resume_url} target="_blank" rel="noreferrer" className="li-btn-secondary" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', padding: '0 22px' }}>
                         View Resume
                       </a>
                     )}
-                    <button className="li-btn-tertiary">
-                      More
-                    </button>
                   </div>
                 </div>
                 {/* Current Role / Education side links removed from here to become a full section below */}
@@ -329,7 +329,7 @@ const PublicVolunteerProfile: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h2 className="linkedin-card-title">About</h2>
               </div>
-              <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.9)', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-line' }}>
+              <p style={{ fontSize: '17px', color: '#0B1238', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-line' }}>
                 {profile.bio}
               </p>
             </div>
@@ -341,7 +341,7 @@ const PublicVolunteerProfile: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h2 className="linkedin-card-title">Why I Volunteer</h2>
               </div>
-              <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.9)', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-line' }}>
+              <p style={{ fontSize: '17px', color: '#0B1238', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-line' }}>
                 {profile.motivation}
               </p>
             </div>
@@ -358,27 +358,27 @@ const PublicVolunteerProfile: React.FC = () => {
                 {displayedExperiences.map((exp, index) => (
                   <div key={exp.id} style={{ display: 'flex', gap: '16px', position: 'relative', paddingBottom: index !== displayedExperiences.length - 1 ? '24px' : '0' }}>
                     {index !== displayedExperiences.length - 1 && (
-                      <div style={{ position: 'absolute', left: '24px', top: '56px', bottom: '0', width: '2px', backgroundColor: '#EBEBEB' }}></div>
+                      <div style={{ position: 'absolute', left: '24px', top: '56px', bottom: '0', width: '2px', backgroundColor: '#DCEFE6' }}></div>
                     )}
                     
                     <div style={{ width: '48px', height: '48px', flexShrink: 0 }}>
                       {exp.gigs?.organizations?.logo_url ? (
                         <img src={exp.gigs.organizations.logo_url} alt="Org Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       ) : (
-                        <div style={{ width: '100%', height: '100%', backgroundColor: '#F3F2EF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666', fontSize: '20px', fontWeight: 600 }}>
+                        <div style={{ width: '100%', height: '100%', backgroundColor: '#EFFFF7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666', fontSize: '20px', fontWeight: 600 }}>
                           {exp.gigs?.organizations?.name?.substring(0, 1)}
                         </div>
                       )}
                     </div>
                     
-                    <div style={{ flex: 1, paddingBottom: index !== displayedExperiences.length - 1 ? '24px' : '0', borderBottom: index !== displayedExperiences.length - 1 ? '1px solid #EBEBEB' : 'none', marginBottom: index !== displayedExperiences.length - 1 ? 0 : '16px' }}>
-                      <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgba(0,0,0,0.9)', margin: '0 0 2px 0' }}>{exp.gigs?.title}</h3>
-                      <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.9)', margin: '0 0 4px 0' }}>{exp.gigs?.organizations?.name} &bull; Volunteer</div>
-                      <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)', margin: '0 0 8px 0' }}>
+                    <div style={{ flex: 1, paddingBottom: index !== displayedExperiences.length - 1 ? '24px' : '0', borderBottom: index !== displayedExperiences.length - 1 ? '1px solid #DCEFE6' : 'none', marginBottom: index !== displayedExperiences.length - 1 ? 0 : '16px' }}>
+                      <h3 style={{ fontSize: '19px', fontWeight: 600, color: '#0B1238', margin: '0 0 2px 0' }}>{exp.gigs?.title}</h3>
+                      <div style={{ fontSize: '17px', color: '#0B1238', margin: '0 0 4px 0' }}>{exp.gigs?.organizations?.name} &bull; Volunteer</div>
+                      <div style={{ fontSize: '17px', color: '#4B5478', margin: '0 0 8px 0' }}>
                         {new Date(exp.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} &bull; {exp.gigs?.hours_required || 0} hrs
                       </div>
                       {exp.status === 'certified' && (
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#057642', backgroundColor: '#E5F1EB', padding: '4px 8px', borderRadius: '4px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '15px', fontWeight: 600, color: '#0B1238', backgroundColor: '#2BFFA0', padding: '4px 8px', borderRadius: '4px' }}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                           Certified
                         </div>
@@ -389,10 +389,10 @@ const PublicVolunteerProfile: React.FC = () => {
               </div>
 
               {experiences.length > 3 && (
-                <div style={{ borderTop: '1px solid #EBEBEB', margin: '0 -24px', padding: '0', display: 'flex' }}>
+                <div style={{ borderTop: '1px solid #DCEFE6', margin: '0 -24px', padding: '0', display: 'flex' }}>
                   <button 
                     onClick={() => setShowAllExperiences(!showAllExperiences)}
-                    style={{ width: '100%', background: 'transparent', border: 'none', padding: '16px', fontSize: '16px', fontWeight: 600, color: 'rgba(0,0,0,0.6)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', transition: 'background-color 0.2s', borderBottomLeftRadius: '8px', borderBottomRightRadius: '8px' }}
+                    style={{ width: '100%', background: 'transparent', border: 'none', padding: '16px', fontSize: '19px', fontWeight: 600, color: '#4B5478', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', transition: 'background-color 0.2s', borderBottomLeftRadius: '8px', borderBottomRightRadius: '8px' }}
                     className="hover-gray"
                   >
                     {showAllExperiences ? 'Show less' : `Show all ${experiences.length} experiences`}
@@ -410,11 +410,11 @@ const PublicVolunteerProfile: React.FC = () => {
                 <h2 className="linkedin-card-title">Education & Qualifications</h2>
               </div>
               <div style={{ display: 'flex', gap: '16px' }}>
-                <div style={{ width: '48px', height: '48px', flexShrink: 0, backgroundColor: '#F3F2EF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '48px', height: '48px', flexShrink: 0, backgroundColor: '#EFFFF7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: '15px', color: 'rgba(0,0,0,0.9)', margin: 0, whiteSpace: 'pre-line', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '18px', color: '#0B1238', margin: 0, whiteSpace: 'pre-line', lineHeight: 1.5 }}>
                     {profile.education}
                   </p>
                 </div>
@@ -430,8 +430,8 @@ const PublicVolunteerProfile: React.FC = () => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {parsedSkills.map((s: string, index: number) => (
-                  <div key={s} style={{ padding: '12px 0', borderBottom: index !== parsedSkills.length - 1 ? '1px solid #EBEBEB' : 'none' }}>
-                    <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)' }}>{s}</div>
+                  <div key={s} style={{ padding: '12px 0', borderBottom: index !== parsedSkills.length - 1 ? '1px solid #DCEFE6' : 'none' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 600, color: 'var(--ink)' }}>{s}</div>
                   </div>
                 ))}
               </div>
@@ -446,7 +446,7 @@ const PublicVolunteerProfile: React.FC = () => {
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {(typeof profile.interests === 'string' ? profile.interests.split(',') : profile.interests).map((interest: string, index: number) => (
-                  <span key={index} style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 16px', backgroundColor: '#F3F2EF', color: 'rgba(0,0,0,0.9)', borderRadius: '100px', fontSize: '14px', fontWeight: 600 }}>
+                  <span key={index} style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 16px', backgroundColor: '#EFFFF7', color: '#0B1238', borderRadius: '15px', fontSize: '17px', fontWeight: 600 }}>
                     {interest.trim()}
                   </span>
                 ))}
@@ -458,19 +458,19 @@ const PublicVolunteerProfile: React.FC = () => {
           {isVisible('certificates') && certificates.length > 0 && (
             <div className="linkedin-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <h2 className="linkedin-card-title">Licenses & certifications</h2>
+                <h2 className="linkedin-card-title">Certificates</h2>
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {certificates.map((cert, index) => (
-                  <div key={cert.id} style={{ display: 'flex', gap: '16px', paddingBottom: index !== certificates.length - 1 ? '16px' : '0', borderBottom: index !== certificates.length - 1 ? '1px solid #EBEBEB' : 'none', marginBottom: index !== certificates.length - 1 ? '16px' : '0' }}>
-                    <div style={{ width: '48px', height: '48px', flexShrink: 0, backgroundColor: '#F3F2EF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div key={cert.id} style={{ display: 'flex', gap: '16px', paddingBottom: index !== certificates.length - 1 ? '16px' : '0', borderBottom: index !== certificates.length - 1 ? '1px solid #DCEFE6' : 'none', marginBottom: index !== certificates.length - 1 ? '16px' : '0' }}>
+                    <div style={{ width: '48px', height: '48px', flexShrink: 0, backgroundColor: '#EFFFF7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/></svg>
                     </div>
                     <div>
-                      <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgba(0,0,0,0.9)', margin: '0 0 2px 0' }}>Ralvo Certificate of Completion</h3>
-                      <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.9)', margin: '0 0 4px 0' }}>Ralvo Platform</div>
-                      <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)', margin: '0 0 4px 0' }}>Issued {new Date(cert.issued_at || cert.created_at).toLocaleDateString("en-US", { month: 'short', year: 'numeric' })}</div>
+                      <h3 style={{ fontSize: '19px', fontWeight: 600, color: '#0B1238', margin: '0 0 2px 0' }}>Ralvo Certificate of Completion</h3>
+                      <div style={{ fontSize: '17px', color: '#0B1238', margin: '0 0 4px 0' }}>Ralvo Platform</div>
+                      <div style={{ fontSize: '17px', color: '#4B5478', margin: '0 0 4px 0' }}>Issued {new Date(cert.issued_at || cert.created_at).toLocaleDateString("en-US", { month: 'short', year: 'numeric' })}</div>
                     </div>
                   </div>
                 ))}
@@ -484,8 +484,8 @@ const PublicVolunteerProfile: React.FC = () => {
               <h2 className="linkedin-card-title" style={{ marginBottom: '24px' }}>Recommendations</h2>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {reviews.map((rev, index) => (
-                  <div key={rev.id} style={{ display: 'flex', gap: '16px', paddingBottom: index !== reviews.length - 1 ? '24px' : '0', borderBottom: index !== reviews.length - 1 ? '1px solid #EBEBEB' : 'none', marginBottom: index !== reviews.length - 1 ? '24px' : '0' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0, backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'var(--purple-600)', overflow: 'hidden' }}>
+                  <div key={rev.id} style={{ display: 'flex', gap: '16px', paddingBottom: index !== reviews.length - 1 ? '24px' : '0', borderBottom: index !== reviews.length - 1 ? '1px solid #DCEFE6' : 'none', marginBottom: index !== reviews.length - 1 ? '24px' : '0' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0, backgroundColor: '#EFFFF7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: '#0B1238', overflow: 'hidden' }}>
                       {rev.gigs?.organizations?.logo_url ? (
                         <img src={rev.gigs.organizations.logo_url} alt="Org Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       ) : (
@@ -494,15 +494,15 @@ const PublicVolunteerProfile: React.FC = () => {
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                        <span style={{ fontWeight: 600, color: 'rgba(0,0,0,0.9)', fontSize: '16px' }}>{rev.gigs?.organizations?.name}</span>
+                        <span style={{ fontWeight: 600, color: '#0B1238', fontSize: '19px' }}>{rev.gigs?.organizations?.name}</span>
                         <div style={{ display: 'flex' }}>
                           {[1, 2, 3, 4, 5].map(star => (
                             <svg key={star} width="12" height="12" viewBox="0 0 24 24" fill={star <= rev.rating ? "#F59E0B" : "none"} stroke={star <= rev.rating ? "#F59E0B" : "#CBD5E1"} strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                           ))}
                         </div>
                       </div>
-                      <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)', marginBottom: '8px' }}>For gig: {rev.gigs?.title}</div>
-                      {rev.comment && <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.9)', margin: 0, lineHeight: 1.5 }}>"{rev.comment}"</p>}
+                      <div style={{ fontSize: '17px', color: '#4B5478', marginBottom: '8px' }}>For gig: {rev.gigs?.title}</div>
+                      {rev.comment && <p style={{ fontSize: '17px', color: '#0B1238', margin: 0, lineHeight: 1.5 }}>"{rev.comment}"</p>}
                     </div>
                   </div>
                 ))}
@@ -514,25 +514,19 @@ const PublicVolunteerProfile: React.FC = () => {
 
         {/* ── SIDEBAR (RIGHT COLUMN) ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          
           <div className="linkedin-card">
-            <h2 className="linkedin-card-title" style={{ fontSize: '16px' }}>Profile language</h2>
-            <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)', margin: '4px 0 0 0' }}>English</p>
-          </div>
-
-          <div className="linkedin-card">
-            <h2 className="linkedin-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>Impact Metrics</h2>
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid #EBEBEB' }}>
-              <span style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Volunteer Hours</span>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'rgba(0,0,0,0.9)' }}>{stats.hours}</span>
+            <h2 className="linkedin-card-title" style={{ fontSize: '19px', marginBottom: '16px' }}>Impact Metrics</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid #DCEFE6' }}>
+              <span style={{ fontSize: '17px', color: '#4B5478' }}>Volunteer Hours</span>
+              <span style={{ fontSize: '17px', fontWeight: 600, color: '#0B1238' }}>{stats.hours}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #EBEBEB' }}>
-              <span style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Completed Gigs</span>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'rgba(0,0,0,0.9)' }}>{stats.completed}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #DCEFE6' }}>
+              <span style={{ fontSize: '17px', color: '#4B5478' }}>Completed Gigs</span>
+              <span style={{ fontSize: '17px', fontWeight: 600, color: '#0B1238' }}>{stats.completed}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '12px' }}>
-              <span style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Average Rating</span>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '17px', color: '#4B5478' }}>Average Rating</span>
+              <span style={{ fontSize: '17px', fontWeight: 600, color: '#0B1238', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 {stats.rating.toFixed(1)}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
               </span>
@@ -541,22 +535,22 @@ const PublicVolunteerProfile: React.FC = () => {
 
           {(profile?.linkedin_url || profile?.portfolio_url || profile?.resume_url) && (
             <div className="linkedin-card">
-              <h2 className="linkedin-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>External Links</h2>
+              <h2 className="linkedin-card-title" style={{ fontSize: '19px', marginBottom: '16px' }}>External Links</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {profile?.resume_url && (
-                  <a href={profile.resume_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0a66c2', textDecoration: 'none', fontWeight: 600, fontSize: '14px' }}>
+                  <a href={profile.resume_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B1238', textDecoration: 'none', fontWeight: 600, fontSize: '17px' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                     Resume / CV
                   </a>
                 )}
                 {profile?.linkedin_url && (
-                  <a href={profile.linkedin_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0a66c2', textDecoration: 'none', fontWeight: 600, fontSize: '14px' }}>
+                  <a href={profile.linkedin_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B1238', textDecoration: 'none', fontWeight: 600, fontSize: '17px' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
                     LinkedIn Profile
                   </a>
                 )}
                 {profile?.portfolio_url && (
-                  <a href={profile.portfolio_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0a66c2', textDecoration: 'none', fontWeight: 600, fontSize: '14px' }}>
+                  <a href={profile.portfolio_url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0B1238', textDecoration: 'none', fontWeight: 600, fontSize: '17px' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                     Portfolio / Website
                   </a>
@@ -570,7 +564,7 @@ const PublicVolunteerProfile: React.FC = () => {
       
       <style>{`
         .linkedin-layout-grid {
-          max-width: 1280px;
+          max-width: 1264px;
           margin: 0 auto;
           display: grid;
           grid-template-columns: 1fr 340px;
@@ -579,26 +573,27 @@ const PublicVolunteerProfile: React.FC = () => {
         }
         .linkedin-card {
           background-color: #FFFFFF;
-          border-radius: 8px;
-          padding: 24px;
-          border: 1px solid #EBEBEB;
+          border-radius: 32px;
+          padding: 28px 32px;
         }
         .linkedin-card-title {
-          font-size: 20px;
-          font-weight: 600;
-          color: rgba(0,0,0,0.9);
+          font-size: 27px !important;
+          line-height: 1.12;
+          font-weight: 800;
+          color: #0B1238;
           margin: 0;
         }
         .hover-gray:hover {
           background-color: rgba(0,0,0,0.08);
         }
         .li-btn-primary {
-          background-color: #0a66c2;
+          background-color: #0B1238;
           color: #fff;
           font-weight: 600;
-          font-size: 16px;
-          padding: 6px 16px;
-          border-radius: 100px;
+          font-size: 18px;
+          padding: 0 22px;
+          min-height: 50px;
+          border-radius: 15px;
           text-decoration: none;
           display: inline-flex;
           align-items: center;
@@ -608,48 +603,51 @@ const PublicVolunteerProfile: React.FC = () => {
           cursor: pointer;
         }
         .li-btn-primary:hover {
-          background-color: #004182;
+          background-color: #1E2F86;
         }
         .li-btn-secondary {
           background-color: transparent;
-          color: #0a66c2;
+          color: #0B1238;
           font-weight: 600;
-          font-size: 16px;
-          padding: 6px 16px;
-          border-radius: 100px;
+          font-size: 18px;
+          padding: 0 22px;
+          min-height: 50px;
+          border-radius: 15px;
           text-decoration: none;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          border: 1px solid #0a66c2;
+          border: 1px solid #0B1238;
           transition: background-color 0.2s, box-shadow 0.2s;
           cursor: pointer;
         }
         .li-btn-secondary:hover {
-          background-color: rgba(10, 102, 194, 0.08);
-          box-shadow: inset 0 0 0 1px #0a66c2;
+          background-color: #DCF5EA;
+          box-shadow: inset 0 0 0 1px #0B1238;
         }
         .li-btn-tertiary {
           background-color: transparent;
-          color: rgba(0,0,0,0.6);
+          color: #4B5478;
           font-weight: 600;
-          font-size: 16px;
-          padding: 6px 16px;
-          border-radius: 100px;
+          font-size: 18px;
+          padding: 0 22px;
+          min-height: 50px;
+          border-radius: 15px;
           text-decoration: none;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          border: 1px solid rgba(0,0,0,0.6);
+          border: 1px solid #4B5478;
           transition: background-color 0.2s, box-shadow 0.2s;
           cursor: pointer;
         }
         .li-btn-tertiary:hover {
           background-color: rgba(0,0,0,0.08);
-          box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6);
-          color: rgba(0,0,0,0.9);
+          box-shadow: inset 0 0 0 1px #4B5478;
+          color: #0B1238;
         }
         @media (max-width: 900px) {
+          .linkedin-card { padding: 24px 20px; }
           .linkedin-layout-grid {
             grid-template-columns: 1fr !important;
           }
