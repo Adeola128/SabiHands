@@ -2,7 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, Navigate, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { motion } from 'framer-motion';
+import LoadingScreen from '../components/LoadingScreen';
+import { Logo } from '../redesign/parts';
+import '../redesign/base.css';
 import './DashboardLayout.css';
+import '../redesign/skin.css';
 
 interface DashboardLayoutProps {
   role?: 'volunteer' | 'organization';
@@ -70,10 +75,15 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
     checkProfile();
   }, [user, role, navigate]);
 
+  // Every page opens at its top
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   if (loading || checkingProfile) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'var(--display)' }}>Loading Ralvo...</div>;
+    return <LoadingScreen cover message="Opening Ralvo" />;
   }
 
   if (!user) {
@@ -98,12 +108,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
     location.pathname.includes('/dashboard/volunteer/settings');
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container app-skin">
       <header className="dashboard-header">
         <div className="dashboard-header-inner">
           <Link to="/dashboard" className="dashboard-logo">
-            <img src="/logo.png" alt="Ralvo Logo" style={{ height: '24px', width: 'auto' }} />
-            <span>Ralvo</span>
+            <Logo tone="light" height={30} />
           </Link>
           
           <nav className="dashboard-nav">
@@ -120,7 +129,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
               </Link>
               <button 
                 onClick={signOut}
-                style={{ background: 'transparent', border: '1px solid #E4E1F5', borderRadius: '8px', padding: '6px 12px', fontSize: '13px', fontWeight: 600, color: 'var(--ink)', cursor: 'pointer' }}
+                style={{ background: 'transparent', borderRadius: '10px', padding: '6px 12px', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }} className="skin-logout"
               >
                 Log Out
               </button>
@@ -148,8 +157,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               </div>
               <div>
-                <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--amber-900)', margin: '0 0 4px 0' }}>Your profile is incomplete!</h4>
-                <p style={{ fontSize: '14px', color: 'var(--amber-800)', margin: 0 }}>Add a bio, skills, and an avatar to stand out.</p>
+                <h4>Your profile is incomplete!</h4>
+                <p>Add a bio, skills, and an avatar to stand out.</p>
               </div>
             </div>
             <Link to="/dashboard/volunteer/settings" className="profile-incomplete-btn">
@@ -165,53 +174,67 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
             <>
               <Link to="/dashboard/volunteer" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer' ? 'active' : ''}`}>
                 Home
+                {location.pathname === '/dashboard/volunteer' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/gigs' ? 'active' : ''}`}>
                 Browse Gigs
+                {location.pathname === '/dashboard/volunteer/gigs' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/applications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/applications' ? 'active' : ''}`}>
                 Applications
+                {location.pathname === '/dashboard/volunteer/applications' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/my-gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/my-gigs' ? 'active' : ''}`}>
                 My Gigs
+                {location.pathname === '/dashboard/volunteer/my-gigs' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/certificates" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/certificates' ? 'active' : ''}`}>
                 Certificates
+                {location.pathname === '/dashboard/volunteer/certificates' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
             </>
           ) : (
             <>
               <Link to="/dashboard/org" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org' ? 'active' : ''}`}>
                 Overview
+                {location.pathname === '/dashboard/org' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/org/gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname.includes('/dashboard/org/gigs') ? 'active' : ''}`}>
                 Manage Gigs
+                {location.pathname.includes('/dashboard/org/gigs') && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/org/impact" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/impact' ? 'active' : ''}`}>
                 Impact
+                {location.pathname === '/dashboard/org/impact' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/org/team" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/team' ? 'active' : ''}`}>
                 Team
+                {location.pathname === '/dashboard/org/team' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/org/settings" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/settings' ? 'active' : ''}`}>
                 Settings
+                {location.pathname === '/dashboard/org/settings' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
             </>
           )}
           <Link to="/dashboard/messages" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/messages' ? 'active' : ''}`}>
             Messages
+            {location.pathname === '/dashboard/messages' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
           </Link>
           <Link to="/dashboard/community" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/community' ? 'active' : ''}`}>
             Community
+            {location.pathname === '/dashboard/community' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
           </Link>
           
           {/* Mobile Only: Profile and Notifications */}
-          <div className="mobile-only-nav-items" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E4E1F5', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="mobile-only-nav-items" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #D6E8DF', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <Link to="/dashboard/notifications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/notifications' ? 'active' : ''}`}>
               Notifications
+              {location.pathname === '/dashboard/notifications' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             </Link>
             <Link to="/dashboard/volunteer/profile" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/profile' ? 'active' : ''}`}>
               Profile
+              {location.pathname === '/dashboard/volunteer/profile' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             </Link>
           </div>
         </div>
@@ -223,7 +246,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
             <Outlet />
           </div>
         ) : (
-          <div className={location.pathname.includes('/dashboard/community') ? "dashboard-grid-community" : "dashboard-grid-immersive"}>
+          <div key={location.pathname} className={location.pathname.includes('/dashboard/community') ? "dashboard-grid-community" : "dashboard-grid-immersive"}>
             <Outlet />
           </div>
         )}

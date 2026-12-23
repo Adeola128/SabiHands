@@ -158,7 +158,7 @@ const ReviewSubmissions: React.FC = () => {
                           {sub.applications?.volunteer_profiles?.full_name}
                         </Link>
                       </h3>
-                      <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>Submitted on {new Date(sub.submitted_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</p>
+                      <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>Submitted on {new Date(sub.submitted_at || sub.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</p>
                     </div>
                   </div>
                   
@@ -191,7 +191,7 @@ const ReviewSubmissions: React.FC = () => {
                           {sub.file_urls.map((url: string, i: number) => {
                             const isImage = url.match(/\.(jpeg|jpg|gif|png|webp)$/i) != null;
                             return (
-                              <a key={i} href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', backgroundColor: '#fff', border: '1px solid #E4E1F5', borderRadius: '8px', textDecoration: 'none', color: 'var(--ink)', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onMouseOut={e => e.currentTarget.style.borderColor = '#E4E1F5'}>
+                              <a key={i} href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', backgroundColor: '#fff', border: '1px solid #D6E8DF', borderRadius: '8px', textDecoration: 'none', color: 'var(--ink)', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onMouseOut={e => e.currentTarget.style.borderColor = '#D6E8DF'}>
                                 {isImage ? <ImageIcon size={16} color="var(--purple-600)" /> : <FileText size={16} color="var(--purple-600)" />}
                                 <span style={{ fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>File {i + 1}</span>
                               </a>
@@ -231,7 +231,7 @@ const ReviewSubmissions: React.FC = () => {
                       </h3>
                       <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>Reviewed on {new Date(sub.reviewed_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</p>
                     </div>
-                    <span className="tag status" style={{ backgroundColor: sub.status === 'approved' ? '#D4EDDA' : '#F8D7DA', color: sub.status === 'approved' ? '#155724' : '#721C24', textTransform: 'capitalize' }}>
+                    <span className="tag status" style={{ backgroundColor: sub.status === 'approved' ? '#C9FAE3' : '#F8D7DA', color: sub.status === 'approved' ? '#0B5A38' : '#721C24', textTransform: 'capitalize' }}>
                       {sub.status}
                     </span>
                   </div>

@@ -38,8 +38,8 @@ export const VariableRewardReveal: React.FC<VariableRewardRevealProps> = ({
 
   const getRewardIcon = () => {
     switch (reward?.type) {
-      case 'airtime': return <Phone size={64} color="#4CAF50" />;
-      case 'cash': return <Banknote size={64} color="#2E7D32" />;
+      case 'airtime': return <Phone size={64} color="#0B7A4B" />;
+      case 'cash': return <Banknote size={64} color="#0B7A4B" />;
       case 'subscription': return <Ticket size={64} color="#E91E63" />;
       default: return <Gift size={64} color="#f5a623" />;
     }
@@ -69,7 +69,7 @@ export const VariableRewardReveal: React.FC<VariableRewardRevealProps> = ({
             whileTap={{ scale: 0.95 }}
           >
             <div className="box-icon">
-              {isLoading ? <Loader2 size={64} color="#4a90e2" className="spin" /> : <Gift size={64} color="#f5a623" />}
+              {isLoading ? <Loader2 size={64} color="#1E2F86" className="spin" /> : <Gift size={64} color="#f5a623" />}
             </div>
             <h3>Mega Mystery Box!</h3>
             <p className="tap-hint">{isLoading ? 'Opening...' : triggerText}</p>

@@ -6,10 +6,10 @@ import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
 
 const typeStyles: Record<string, { bg: string; color: string }> = {
-  Mentorship:  { bg: '#EDE9FF', color: 'var(--purple-700)' },
+  Mentorship:  { bg: '#F3FBF7', color: 'var(--purple-700)' },
   Medical:     { bg: '#FEF0E7', color: '#C05621' },
-  Logistics:   { bg: '#E6FAF4', color: 'var(--teal-700)' },
-  Environment: { bg: '#E8F9EE', color: '#276749' },
+  Logistics:   { bg: '#E2FCF0', color: 'var(--teal-700)' },
+  Environment: { bg: '#E2FCF0', color: '#0B5A38' },
 };
 
 const MyCertificates: React.FC = () => {
@@ -83,7 +83,7 @@ const MyCertificates: React.FC = () => {
             <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.5, marginBottom: '16px' }}>
               All Ralvo certificates are publicly verifiable. Add them to your LinkedIn or share a link directly.
             </p>
-            <Link to="/dashboard/volunteer/profile" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', color: 'var(--ink)', fontWeight: 600, fontSize: '14px', textDecoration: 'none' }}>
+            <Link to="/dashboard/volunteer/profile" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #D6E8DF', borderRadius: '8px', color: 'var(--ink)', fontWeight: 600, fontSize: '14px', textDecoration: 'none' }}>
               View Public Profile
             </Link>
           </div>
@@ -103,7 +103,7 @@ const MyCertificates: React.FC = () => {
               icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>}
               title="No Certificates Yet"
               description="You haven't earned any certificates yet. Complete gigs and have your attendance marked to earn your verified certificates."
-              actionButton={<Link to="/dashboard/volunteer/gigs" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(83,74,183,0.3)' }}>Find Gigs</Link>}
+              actionButton={<Link to="/dashboard/volunteer/gigs" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>Find Gigs</Link>}
             />
           )}
           {certificates.map((cert) => {
@@ -111,7 +111,7 @@ const MyCertificates: React.FC = () => {
             const orgName = cert.gigs?.organizations?.name || 'Unknown Org';
             return (
             <div key={cert.id} className="gig-media-card">
-              <div className="gig-media-cover" style={{ backgroundImage: `url(/images/automated_certificates.png)` }} />
+              <div className="gig-media-cover" style={{ backgroundImage: `url(/images/redesign/proof.webp)` }} />
               <div className="gig-media-body">
                 <div className="gig-media-header">
                   <div>
@@ -149,8 +149,8 @@ const MyCertificates: React.FC = () => {
                   </Link>
                   <button
                     className="gig-action"
-                    style={{ background: 'none', border: '1.5px solid #E4E1F5', color: 'var(--body)' }}
-                    onClick={() => navigator.clipboard.writeText(`https://Ralvo.com/verify/${cert.verification_code}`)}
+                    style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)' }}
+                    onClick={() => navigator.clipboard.writeText(`https://www.ralvo.com.ng/verify/${cert.verification_code}`)}
                   >
                     Copy Link
                   </button>
@@ -165,7 +165,7 @@ const MyCertificates: React.FC = () => {
         </div>
 
         {/* Footer CTA */}
-        <div style={{ marginTop: '24px', padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', border: '1px dashed #D1CEDF', textAlign: 'center' }}>
+        <div style={{ marginTop: '24px', padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', border: '1px dashed #B4D2C5', textAlign: 'center' }}>
           <p style={{ fontSize: '14px', color: 'var(--muted)', marginBottom: '12px' }}>
             Keep volunteering to earn more certificates and build your professional portfolio.
           </p>

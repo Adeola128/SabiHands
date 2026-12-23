@@ -8,7 +8,7 @@ import LoadingScreen from '../../components/LoadingScreen';
 type Filter = 'pending' | 'accepted' | 'declined';
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  accepted: { bg: '#D4EDDA', color: '#155724', label: 'Accepted' },
+  accepted: { bg: '#C9FAE3', color: '#0B5A38', label: 'Accepted' },
   pending:  { bg: 'var(--paper)', color: 'var(--body)', label: 'Pending' },
   declined: { bg: '#fef2f2', color: '#dc2626', label: 'Declined' },
 };
@@ -129,7 +129,7 @@ const ReviewApplicants: React.FC = () => {
         {/* Gig summary */}
         <div className="dash-card">
           <div className="dash-card-padding">
-            <span className="tag status" style={{ backgroundColor: '#D4EDDA', color: '#155724', marginBottom: '14px', display: 'inline-block' }}>Active</span>
+            <span className="tag status" style={{ backgroundColor: '#C9FAE3', color: '#0B5A38', marginBottom: '14px', display: 'inline-block' }}>Active</span>
             <h2 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '4px' }}>{gig?.title || 'Gig Details'}</h2>
             <p style={{ fontSize: '13px', color: 'var(--body)', marginBottom: '20px' }}>{gig?.organizations?.name}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -220,7 +220,7 @@ const ReviewApplicants: React.FC = () => {
                         </div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className="tag status" style={{ backgroundColor: statusStyle[a.status]?.bg || '#eee', color: statusStyle[a.status]?.color || '#333', fontSize: '13px', padding: '6px 12px' }}>{statusStyle[a.status]?.label || a.status}</span>
+                        <span className="tag status" style={{ backgroundColor: statusStyle[a.status]?.bg || '#D6E8DF', color: statusStyle[a.status]?.color || '#0B1238', fontSize: '13px', padding: '6px 12px' }}>{statusStyle[a.status]?.label || a.status}</span>
                         <Link to={`/dashboard/org/volunteers/${a.volunteer_id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', backgroundColor: 'var(--purple-50)', color: 'var(--purple-700)', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none', border: '1px solid var(--purple-200)', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--purple-100)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--purple-50)'}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                           Open Profile
@@ -228,8 +228,8 @@ const ReviewApplicants: React.FC = () => {
                       </div>
                     </div>
                     
-                    <div style={{ border: '1px solid #E4E1F5', borderRadius: '12px', overflow: 'hidden', marginBottom: '20px' }}>
-                      <div style={{ backgroundColor: '#FAFAFC', padding: '12px 16px', borderBottom: '1px solid #E4E1F5', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <div style={{ border: '1px solid #D6E8DF', borderRadius: '12px', overflow: 'hidden', marginBottom: '20px' }}>
+                      <div style={{ backgroundColor: '#F3FBF7', padding: '12px 16px', borderBottom: '1px solid #D6E8DF', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         Candidate Evidence
                       </div>
                       <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -241,7 +241,7 @@ const ReviewApplicants: React.FC = () => {
                         )}
 
                         {a.application_answers && a.application_answers.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: a.pitch ? '16px' : '0', borderTop: a.pitch ? '1px dashed #E4E1F5' : 'none' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: a.pitch ? '16px' : '0', borderTop: a.pitch ? '1px dashed #D6E8DF' : 'none' }}>
                             {a.application_answers.map((ans: any) => {
                               const q = gigQuestions.find(q => q.id === ans.question_id);
                               if (!q) return null;
@@ -256,7 +256,7 @@ const ReviewApplicants: React.FC = () => {
                         )}
 
                         {(a.cv_url || a.resume_url || a.linkedin_url || a.portfolio_url) && (
-                          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '16px' : '0', borderTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '1px dashed #E4E1F5' : 'none' }}>
+                          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '16px' : '0', borderTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '1px dashed #D6E8DF' : 'none' }}>
                             {(a.cv_url || a.resume_url) && (
                               <a href={a.cv_url || a.resume_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--purple-700)', backgroundColor: 'var(--purple-50)', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid var(--purple-200)' }}>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -264,7 +264,7 @@ const ReviewApplicants: React.FC = () => {
                               </a>
                             )}
                             {a.linkedin_url && (
-                              <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: '#0A66C2', backgroundColor: '#F0F6FC', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid #D5E4F2' }}>
+                              <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: '#0B1238', backgroundColor: '#E2FCF0', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid #E2FCF0' }}>
                                 LinkedIn
                               </a>
                             )}
@@ -287,14 +287,14 @@ const ReviewApplicants: React.FC = () => {
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px dashed #E4E1F5' }}>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px dashed #D6E8DF' }}>
                       {a.status === 'pending' && (
                         <>
                           <button onClick={() => handleStatusUpdate(a.id, 'accepted')} style={{ backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--teal-700)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--teal-600)'}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                             Accept Applicant
                           </button>
-                          <button onClick={() => handleStatusUpdate(a.id, 'declined')} style={{ background: 'var(--white)', border: '1.5px solid #E4E1F5', color: 'var(--ink)', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#FAFAFC'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>Decline</button>
+                          <button onClick={() => handleStatusUpdate(a.id, 'declined')} style={{ background: 'var(--white)', border: '1.5px solid #D6E8DF', color: 'var(--ink)', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>Decline</button>
                         </>
                       )}
                       {a.status === 'accepted' && (

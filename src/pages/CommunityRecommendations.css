@@ -191,7 +191,7 @@
   border-color: var(--teal-600);
   background: var(--teal-600);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(8, 118, 99, 0.25);
+  box-shadow: 0 2px 6px rgba(43, 255, 160, 0.25);
 }
 .rec-tab-count {
   font-size: 11px;
@@ -343,7 +343,7 @@
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .rec-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
+  box-shadow: 0 8px 24px rgba(11, 18, 56, 0.09);
   transform: translateY(-2px);
 }
 
@@ -371,7 +371,7 @@
   border: 3px solid var(--white);
   object-fit: cover;
   background: var(--white);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  box-shadow: 0 2px 8px rgba(11, 18, 56, 0.12);
 }
 
 .rec-card-avatar.org {

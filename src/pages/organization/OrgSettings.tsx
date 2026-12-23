@@ -166,7 +166,7 @@ const OrgSettings: React.FC = () => {
             <form onSubmit={handleSubmit}>
               {activeTab === 'profile' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #E4E1F5' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #D6E8DF' }}>
                     <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '24px', fontFamily: 'var(--display)', overflow: 'hidden' }}>
                       {org.logo_url ? (
                         <img src={org.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -175,7 +175,7 @@ const OrgSettings: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
+                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #D6E8DF', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
                         {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
                         <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {
@@ -195,15 +195,15 @@ const OrgSettings: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #E4E1F5' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #D6E8DF' }}>
                     <div style={{ flex: 1 }}>
                       <label className="premium-label" style={{ marginBottom: '8px', display: 'block' }}>Cover Image</label>
                       {org.cover_url ? (
                         <div style={{ width: '100%', height: '120px', borderRadius: '12px', backgroundImage: `url(${org.cover_url})`, backgroundSize: 'cover', backgroundPosition: 'center', marginBottom: '12px' }} />
                       ) : (
-                        <div style={{ width: '100%', height: '120px', borderRadius: '12px', backgroundColor: '#FAFAFC', border: '1.5px dashed #D1CEDF', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', color: 'var(--muted)', fontSize: '13px' }}>No cover image uploaded</div>
+                        <div style={{ width: '100%', height: '120px', borderRadius: '12px', backgroundColor: '#F3FBF7', border: '1.5px dashed #B4D2C5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', color: 'var(--muted)', fontSize: '13px' }}>No cover image uploaded</div>
                       )}
-                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
+                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #D6E8DF', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
                         {uploadingCover ? 'Uploading...' : 'Upload Cover Image'}
                         <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {

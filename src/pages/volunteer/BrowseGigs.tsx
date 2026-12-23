@@ -94,7 +94,7 @@ const BrowseGigs: React.FC = () => {
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '10px 12px', borderRadius: '8px',
-    border: '1.5px solid #E4E1F5', fontSize: '14px', color: 'var(--ink)',
+    border: '1.5px solid #D6E8DF', fontSize: '14px', color: 'var(--ink)',
     outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)',
     transition: 'border-color 0.2s',
   };
@@ -160,13 +160,13 @@ const BrowseGigs: React.FC = () => {
             <div style={{ marginBottom: '24px' }}>
               <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Location</h3>
               <div style={{ position: 'relative' }}>
-                <svg style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#A5A0C3', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#5B6485', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <select
                   value={locationFilter}
                   onChange={e => setLocationFilter(e.target.value)}
                   style={{ ...inputStyle, paddingLeft: '34px', appearance: 'none', cursor: 'pointer', color: locationFilter ? 'var(--ink)' : 'var(--muted)' }}
                   onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                  onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
+                  onBlur={e => (e.currentTarget.style.borderColor = '#D6E8DF')}
                 >
                   <option value="">All of Nigeria</option>
                   {NIGERIA_STATES.map(s => <option key={s} value={s}>{s}</option>)}
@@ -186,7 +186,7 @@ const BrowseGigs: React.FC = () => {
                     onChange={e => setDateFrom(e.target.value)}
                     style={inputStyle}
                     onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                    onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
+                    onBlur={e => (e.currentTarget.style.borderColor = '#D6E8DF')}
                   />
                 </div>
                 <div>
@@ -198,7 +198,7 @@ const BrowseGigs: React.FC = () => {
                     onChange={e => setDateTo(e.target.value)}
                     style={inputStyle}
                     onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                    onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
+                    onBlur={e => (e.currentTarget.style.borderColor = '#D6E8DF')}
                   />
                 </div>
               </div>
@@ -219,7 +219,7 @@ const BrowseGigs: React.FC = () => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '14px', color: 'var(--body)' }}>Sort by:</span>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1CEDF', background: 'var(--white)', fontSize: '14px', color: 'var(--ink)', outline: 'none', cursor: 'pointer' }}>
+            <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #B4D2C5', background: 'var(--white)', fontSize: '14px', color: 'var(--ink)', outline: 'none', cursor: 'pointer' }}>
               <option value="newest">Newest First</option>
               <option value="closing">Closing Soon</option>
             </select>
@@ -228,19 +228,19 @@ const BrowseGigs: React.FC = () => {
 
         <div className="dash-card">
           {/* Search bar */}
-          <div className="dash-card-padding" style={{ borderBottom: '1px solid #E4E1F5', backgroundColor: '#FAFAFC', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="dash-card-padding" style={{ borderBottom: '1px solid #D6E8DF', backgroundColor: '#F3FBF7', display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ flex: 1, position: 'relative' }}>
-              <svg style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#A5A0C3' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <svg style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#5B6485' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search by title, skill, or organization..."
-                style={{ width: '100%', padding: '14px 20px 14px 48px', border: '1px solid #D1CEDF', borderRadius: '8px', fontSize: '15px', background: 'var(--white)', outline: 'none' }}
+                style={{ width: '100%', padding: '14px 20px 14px 48px', border: '1px solid #B4D2C5', borderRadius: '8px', fontSize: '15px', background: 'var(--white)', outline: 'none' }}
               />
             </div>
             {search && (
-              <button onClick={() => setSearch('')} style={{ padding: '14px 16px', background: '#F3F2F9', border: 'none', borderRadius: '8px', cursor: 'pointer', color: 'var(--body)', fontWeight: 600, fontSize: '13px', whiteSpace: 'nowrap' }}>
+              <button onClick={() => setSearch('')} style={{ padding: '14px 16px', background: '#F3FBF7', border: 'none', borderRadius: '8px', cursor: 'pointer', color: 'var(--body)', fontWeight: 600, fontSize: '13px', whiteSpace: 'nowrap' }}>
                 Clear
               </button>
             )}
@@ -260,7 +260,7 @@ const BrowseGigs: React.FC = () => {
               }
               actionButton={
                 hasActiveFilters || search ? (
-                  <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(83,74,183,0.3)' }}>
+                  <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>
                     Clear All Filters
                   </button>
                 ) : undefined
@@ -274,7 +274,7 @@ const BrowseGigs: React.FC = () => {
               
               {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderTop: '1px solid #E4E1F5', backgroundColor: '#FAFAFC', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderTop: '1px solid #D6E8DF', backgroundColor: '#F3FBF7', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px' }}>
                   <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
                     Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, sorted.length)} of {sorted.length} gigs
                   </span>
@@ -282,7 +282,7 @@ const BrowseGigs: React.FC = () => {
                     <button 
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      style={{ padding: '8px 12px', border: '1px solid #D1CEDF', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1, color: 'var(--ink)' }}
+                      style={{ padding: '8px 12px', border: '1px solid #B4D2C5', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1, color: 'var(--ink)' }}
                     >
                       Previous
                     </button>
@@ -300,7 +300,7 @@ const BrowseGigs: React.FC = () => {
                     <button 
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
-                      style={{ padding: '8px 12px', border: '1px solid #D1CEDF', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', opacity: currentPage === totalPages ? 0.5 : 1, color: 'var(--ink)' }}
+                      style={{ padding: '8px 12px', border: '1px solid #B4D2C5', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', opacity: currentPage === totalPages ? 0.5 : 1, color: 'var(--ink)' }}
                     >
                       Next
                     </button>

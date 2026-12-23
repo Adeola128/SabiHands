@@ -95,10 +95,10 @@ const VolunteerInvitations: React.FC = () => {
           ) : (
              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                {pending.map(inv => (
-                 <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: 'var(--paper)', border: '1px solid var(--border)', borderRadius: '12px' }}>
+                 <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', padding: '16px', backgroundColor: 'var(--paper)', border: '1px solid var(--border)', borderRadius: '12px' }}>
                    <div>
                      <h3 style={{ margin: '0 0 8px', fontSize: '18px', color: 'var(--ink)' }}>{inv.gigs?.title}</h3>
-                     <div style={{ display: 'flex', gap: '16px', fontSize: '13px', color: 'var(--body)' }}>
+                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: '14px', color: 'var(--body)' }}>
                        <Link to={`/organization/${inv.gigs?.organizations?.id}`} style={{ color: 'var(--purple-600)', textDecoration: 'none', fontWeight: 600 }}>
                          {inv.gigs?.organizations?.name}
                        </Link>
@@ -125,7 +125,7 @@ const VolunteerInvitations: React.FC = () => {
           <div style={{ padding: '0 24px 24px' }}>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                {past.map(inv => (
-                 <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#F8F9FA', border: '1px solid var(--border)', borderRadius: '12px', opacity: 0.8 }}>
+                 <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#F3FBF7', border: '1px solid var(--border)', borderRadius: '12px', opacity: 0.8 }}>
                    <div>
                      <h3 style={{ margin: '0 0 4px', fontSize: '16px', color: 'var(--ink)' }}>{inv.gigs?.title}</h3>
                      <div style={{ fontSize: '13px', color: 'var(--muted)' }}>
@@ -133,7 +133,7 @@ const VolunteerInvitations: React.FC = () => {
                      </div>
                    </div>
                    <div>
-                     <span style={{ padding: '4px 12px', backgroundColor: inv.status === 'accepted' ? '#D4EDDA' : '#F8D7DA', color: inv.status === 'accepted' ? '#155724' : '#721C24', borderRadius: '99px', fontSize: '12px', fontWeight: 600, textTransform: 'capitalize' }}>
+                     <span style={{ padding: '4px 12px', backgroundColor: inv.status === 'accepted' ? '#C9FAE3' : '#F8D7DA', color: inv.status === 'accepted' ? '#0B5A38' : '#721C24', borderRadius: '99px', fontSize: '12px', fontWeight: 600, textTransform: 'capitalize' }}>
                        {inv.status}
                      </span>
                    </div>

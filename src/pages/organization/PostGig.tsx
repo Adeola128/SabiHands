@@ -1,3 +1,4 @@
+import { img } from '../../redesign/helpers';
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,6 +10,8 @@ import { generateSlug } from '../../utils/slug';
 import './PostGig.css';
 
 type Step = 1 | 2 | 3 | 4;
+
+const COVERS = ['health', 'laptop', 'kids', 'friends'].map(img);
 
 const PostGig: React.FC = () => {
   const navigate = useNavigate();
@@ -22,7 +25,7 @@ const PostGig: React.FC = () => {
   const [form, setForm] = useState({
     title: '', type: 'skilled', category: '', description: '',
     location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
-    coverImage: '/images/hero_illustration.png',
+    coverImage: COVERS[0],
     requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
     submissionFormats: ['text'], submissionNotes: ''
   });
@@ -134,7 +137,7 @@ const PostGig: React.FC = () => {
       
       {/* ── LEFT SIDEBAR (STICKY) ── */}
       <div className="post-gig-sidebar">
-        <div style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--white)', borderRight: '1px solid #E4E1F5' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--white)', borderRight: '1px solid #D6E8DF' }} />
         
         <div style={{ position: 'relative', padding: '40px 32px', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <Link to="/dashboard/org/gigs" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, marginBottom: '48px', transition: 'color 0.2s' }} onMouseOver={e => e.currentTarget.style.color = 'var(--ink)'} onMouseOut={e => e.currentTarget.style.color = 'var(--muted)'}>
@@ -150,10 +153,10 @@ const PostGig: React.FC = () => {
             {steps.map((s, i) => (
               <div key={s.n} style={{ display: 'flex', gap: '16px', position: 'relative', paddingBottom: i < steps.length - 1 ? '32px' : '0' }}>
                 {i < steps.length - 1 && (
-                  <div style={{ position: 'absolute', left: '15px', top: '32px', bottom: '8px', width: '2px', backgroundColor: step > s.n ? 'var(--teal-400)' : '#E4E1F5', zIndex: 0, transition: 'background-color 0.3s' }} />
+                  <div style={{ position: 'absolute', left: '15px', top: '32px', bottom: '8px', width: '2px', backgroundColor: step > s.n ? 'var(--teal-400)' : '#D6E8DF', zIndex: 0, transition: 'background-color 0.3s' }} />
                 )}
                 
-                <div style={{ width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, transition: 'all 0.3s', backgroundColor: step > s.n ? 'var(--teal-600)' : step === s.n ? 'var(--purple-600)' : 'transparent', color: step >= s.n ? '#ffffff' : 'var(--muted)', border: step < s.n ? '2px solid #E4E1F5' : 'none', zIndex: 1, boxShadow: step === s.n ? '0 0 0 4px var(--purple-100)' : 'none' }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, transition: 'all 0.3s', backgroundColor: step > s.n ? 'var(--teal-600)' : step === s.n ? 'var(--purple-600)' : 'transparent', color: step >= s.n ? '#ffffff' : 'var(--muted)', border: step < s.n ? '2px solid #D6E8DF' : 'none', zIndex: 1, boxShadow: step === s.n ? '0 0 0 4px var(--purple-100)' : 'none' }}>
                   {step > s.n ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg> : s.n}
                 </div>
                 
@@ -166,7 +169,7 @@ const PostGig: React.FC = () => {
           </div>
 
           {/* Dynamic Helper Tips */}
-          <div style={{ marginTop: 'auto', backgroundColor: '#FAFAFC', borderRadius: '12px', padding: '16px', border: '1px solid #E4E1F5' }}>
+          <div style={{ marginTop: 'auto', backgroundColor: '#F3FBF7', borderRadius: '12px', padding: '16px', border: '1px solid #D6E8DF' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--purple-700)', marginBottom: '8px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               Quick Tip
@@ -193,14 +196,14 @@ const PostGig: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Title <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <input value={form.title} onChange={e => update('title', e.target.value)} placeholder="e.g. Content Writer for Monthly Newsletter" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'} />
+                  <input value={form.title} onChange={e => update('title', e.target.value)} placeholder="e.g. Content Writer for Monthly Newsletter" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Type <span style={{color: 'var(--purple-600)'}}>*</span></label>
                   <div className="post-gig-type-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     
-                    <button onClick={() => update('type', 'skilled')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'skilled' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'skilled' ? '0 8px 20px rgba(83,74,183,0.1)' : '0 0 0 1px #E4E1F5', backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
+                    <button onClick={() => update('type', 'skilled')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'skilled' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'skilled' ? '0 8px 20px rgba(11, 18, 56, 0.1)' : '0 0 0 1px #D6E8DF', backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
                       <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'skilled' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
                       </div>
@@ -209,7 +212,7 @@ const PostGig: React.FC = () => {
                       {form.type === 'skilled' && <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--purple-600)' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
                     </button>
 
-                    <button onClick={() => update('type', 'physical')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'physical' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'physical' ? '0 8px 20px rgba(83,74,183,0.1)' : '0 0 0 1px #E4E1F5', backgroundColor: form.type === 'physical' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
+                    <button onClick={() => update('type', 'physical')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'physical' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'physical' ? '0 8px 20px rgba(11, 18, 56, 0.1)' : '0 0 0 1px #D6E8DF', backgroundColor: form.type === 'physical' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
                       <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'physical' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'physical' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                       </div>
@@ -223,7 +226,7 @@ const PostGig: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Category</label>
-                  <select value={form.category} onChange={e => update('category', e.target.value)} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: form.category ? 'var(--ink)' : 'var(--muted)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s', cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B87B0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 20px top 50%', backgroundSize: '12px auto' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'}>
+                  <select value={form.category} onChange={e => update('category', e.target.value)} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: form.category ? 'var(--ink)' : 'var(--muted)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s', cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B87B0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 20px top 50%', backgroundSize: '12px auto' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'}>
                     <option value="" disabled>Select the most relevant category...</option>
                     {['Technology', 'Writing & Communications', 'Design', 'Education & Mentorship', 'Health & Medical', 'Environment', 'Events & Logistics', 'Finance & Legal', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -232,17 +235,17 @@ const PostGig: React.FC = () => {
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Cover Image</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '12px' }}>
-                    {['/images/hero_illustration.png', '/images/diverse_gigs.png', '/images/automated_certificates.png', '/images/trust_safety.png'].map(img => (
-                      <button type="button" key={img} onClick={() => update('coverImage', img)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid ${form.coverImage === img ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.coverImage === img ? '0 4px 12px rgba(83,74,183,0.2)' : '0 0 0 1px #E4E1F5', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
-                        {form.coverImage === img && <div style={{ position: 'absolute', top: '4px', right: '4px', width: '20px', height: '20px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
+                    {COVERS.map(cover => (
+                      <button type="button" key={cover} onClick={() => update('coverImage', cover)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid ${form.coverImage === cover ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.coverImage === cover ? '0 4px 12px rgba(11, 18, 56, 0.2)' : '0 0 0 1px #D6E8DF', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
+                        {form.coverImage === cover && <div style={{ position: 'absolute', top: '4px', right: '4px', width: '20px', height: '20px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
                       </button>
                     ))}
-                    {!['/images/hero_illustration.png', '/images/diverse_gigs.png', '/images/automated_certificates.png', '/images/trust_safety.png'].includes(form.coverImage) && (
-                      <button type="button" onClick={() => update('coverImage', form.coverImage)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${form.coverImage})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid var(--purple-600)`, boxShadow: '0 4px 12px rgba(83,74,183,0.2)', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
+                    {!COVERS.includes(form.coverImage) && (
+                      <button type="button" onClick={() => update('coverImage', form.coverImage)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${form.coverImage})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid var(--purple-600)`, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.2)', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
                         <div style={{ position: 'absolute', top: '4px', right: '4px', width: '20px', height: '20px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>
                       </button>
                     )}
-                    <label style={{ height: '80px', borderRadius: '10px', backgroundColor: '#FAFAFC', border: '1.5px dashed #D1CEDF', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--purple-600)', transition: 'all 0.2s', position: 'relative' }}>
+                    <label style={{ height: '80px', borderRadius: '10px', backgroundColor: '#F3FBF7', border: '1.5px dashed #B4D2C5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--purple-600)', transition: 'all 0.2s', position: 'relative' }}>
                       {uploadingCover ? (
                         <span style={{ fontSize: '11px', fontWeight: 600, marginTop: '4px' }}>Uploading...</span>
                       ) : (
@@ -270,7 +273,7 @@ const PostGig: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Description <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="Describe the problem, what the volunteer will do, and the impact they will have..." rows={6} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', resize: 'vertical', lineHeight: 1.6, backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'} />
+                  <textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="Describe the problem, what the volunteer will do, and the impact they will have..." rows={6} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', resize: 'vertical', lineHeight: 1.6, backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                 </div>
 
                 <div className="post-gig-action-bar">
@@ -280,7 +283,7 @@ const PostGig: React.FC = () => {
                       if (!form.description.trim()) return alert('Please provide a gig description.');
                       if (!form.category) return alert('Please select a category.');
                       setStep(2);
-                    }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(83,74,183,0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(83,74,183,0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(83,74,183,0.3)'; }}>
+                    }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next: Logistics →
                     </button>
                   </div>
@@ -297,7 +300,7 @@ const PostGig: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 
                 {/* Timeframe Card */}
-                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #E4E1F5', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #D6E8DF', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     Timeframe
@@ -311,11 +314,11 @@ const PostGig: React.FC = () => {
                     </div>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date / Deadline</label>
-                      <input type="date" value={form.date} onChange={e => update('date', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#FAFAFC', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#E4E1F5'} />
+                      <input type="date" value={form.date} onChange={e => update('date', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
                     </div>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Time</label>
-                      <input type="time" value={form.time} onChange={e => update('time', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#FAFAFC', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#E4E1F5'} />
+                      <input type="time" value={form.time} onChange={e => update('time', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
                     </div>
                   </div>
                 </div>
@@ -352,16 +355,16 @@ const PostGig: React.FC = () => {
                         )}
                       </button>
                     </div>
-                    <input type="number" min="1" value={form.duration} onChange={e => update('duration', e.target.value)} placeholder="e.g. 4" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'} required />
+                    <input type="number" min="1" value={form.duration} onChange={e => update('duration', e.target.value)} placeholder="e.g. 4" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} required />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Volunteers Needed</label>
                     <p style={{ fontSize: '11px', color: 'var(--muted)', margin: '0 0 8px 0', lineHeight: 1.4 }}>The gig will not automatically close when this number is reached, allowing you to choose the best fits.</p>
-                    <input type="number" min="1" value={form.volunteers} onChange={e => update('volunteers', e.target.value)} placeholder="e.g. 5" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'} />
+                    <input type="number" min="1" value={form.volunteers} onChange={e => update('volunteers', e.target.value)} placeholder="e.g. 5" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                   </div>
                 </div>
 
-                <div style={{ padding: '24px', backgroundColor: form.remote ? 'var(--teal-50)' : 'var(--white)', borderRadius: '16px', boxShadow: form.remote ? '0 0 0 2px var(--teal-400)' : '0 0 0 1px #E4E1F5', transition: 'all 0.3s' }}>
+                <div style={{ padding: '24px', backgroundColor: form.remote ? 'var(--teal-50)' : 'var(--white)', borderRadius: '16px', boxShadow: form.remote ? '0 0 0 2px var(--teal-400)' : '0 0 0 1px #D6E8DF', transition: 'all 0.3s' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: form.remote ? '0' : '16px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 700, color: form.remote ? 'var(--teal-900)' : 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={form.remote ? "var(--teal-600)" : "var(--purple-600)"} strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -369,8 +372,8 @@ const PostGig: React.FC = () => {
                     </h3>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                       <span style={{ fontSize: '14px', fontWeight: 600, color: form.remote ? 'var(--teal-700)' : 'var(--muted)' }}>Remote Gig</span>
-                      <div style={{ width: '40px', height: '24px', borderRadius: '99px', backgroundColor: form.remote ? 'var(--teal-400)' : '#E4E1F5', position: 'relative', transition: 'background-color 0.3s' }}>
-                        <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: form.remote ? '18px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                      <div style={{ width: '40px', height: '24px', borderRadius: '99px', backgroundColor: form.remote ? 'var(--teal-400)' : '#D6E8DF', position: 'relative', transition: 'background-color 0.3s' }}>
+                        <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: form.remote ? '18px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(11, 18, 56, 0.2)' }} />
                       </div>
                       <input type="checkbox" checked={form.remote} onChange={e => update('remote', e.target.checked)} style={{ display: 'none' }} />
                     </label>
@@ -379,7 +382,7 @@ const PostGig: React.FC = () => {
                   <AnimatePresence>
                     {!form.remote && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                        <input value={form.location} onChange={e => update('location', e.target.value)} placeholder="e.g. Elegushi Beach, Lekki, Lagos" style={{ width: '100%', padding: '16px 20px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#FAFAFC', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#E4E1F5'} />
+                        <input value={form.location} onChange={e => update('location', e.target.value)} placeholder="e.g. Elegushi Beach, Lekki, Lagos" style={{ width: '100%', padding: '16px 20px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -387,7 +390,7 @@ const PostGig: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Skills Required (Optional)</label>
-                  <input value={form.skills} onChange={e => update('skills', e.target.value)} placeholder="e.g. React, Node.js, Figma (comma separated)" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #E4E1F5', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #E4E1F5'} />
+                  <input value={form.skills} onChange={e => update('skills', e.target.value)} placeholder="e.g. React, Node.js, Figma (comma separated)" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                   {form.skills && (
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
                       {form.skills.split(',').filter(s => s.trim()).map((sk, i) => (
@@ -397,12 +400,12 @@ const PostGig: React.FC = () => {
                   )}
                 </div>
 
-                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #E4E1F5', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #D6E8DF', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     Application Requirements
                   </h3>
-                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: '-12px 0 0 0', paddingBottom: '12px', borderBottom: '1px solid #E4E1F5' }}>Toggle the fields you want volunteers to include in their application.</p>
+                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: '-12px 0 0 0', paddingBottom: '12px', borderBottom: '1px solid #D6E8DF' }}>Toggle the fields you want volunteers to include in their application.</p>
                   
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                     {/* Standard Fields */}
@@ -414,12 +417,12 @@ const PostGig: React.FC = () => {
                         { id: 'requirePortfolio', label: 'Portfolio Link', desc: 'Ask applicants for a link to their work or website.' },
                         { id: 'requirePitch', label: 'Pitch / Cover Letter', desc: 'Ask applicants why they are a good fit.' }
                       ].map(req => (
-                        <div key={req.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid #E4E1F5' }}>
+                        <div key={req.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid #D6E8DF' }}>
                           <div>
                             <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>{req.label}</div>
                             <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>{req.desc}</div>
                           </div>
-                          <div style={{ display: 'flex', backgroundColor: '#FAFAFC', borderRadius: '8px', padding: '4px', border: '1px solid #E4E1F5' }}>
+                          <div style={{ display: 'flex', backgroundColor: '#F3FBF7', borderRadius: '8px', padding: '4px', border: '1px solid #D6E8DF' }}>
                             {['off', 'optional', 'required'].map(opt => (
                               <button 
                                 type="button"
@@ -434,7 +437,7 @@ const PostGig: React.FC = () => {
                                   cursor: 'pointer',
                                   backgroundColor: (form as any)[req.id] === opt ? (opt === 'off' ? '#FFE4E6' : opt === 'required' ? 'var(--purple-100)' : 'white') : 'transparent',
                                   color: (form as any)[req.id] === opt ? (opt === 'off' ? '#E11D48' : opt === 'required' ? 'var(--purple-700)' : 'var(--ink)') : 'var(--muted)',
-                                  boxShadow: (form as any)[req.id] === opt ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                                  boxShadow: (form as any)[req.id] === opt ? '0 1px 3px rgba(11, 18, 56, 0.1)' : 'none',
                                   transition: 'all 0.2s',
                                   textTransform: 'capitalize'
                                 }}>
@@ -460,7 +463,7 @@ const PostGig: React.FC = () => {
                       </div>
                       
                       {customQuestions.map((q, idx) => (
-                        <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', backgroundColor: '#FAFAFC', borderRadius: '12px', border: '1px solid #E4E1F5' }}>
+                        <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
                           <div style={{ display: 'flex', gap: '12px' }}>
                             <input 
                               value={q.text}
@@ -470,9 +473,9 @@ const PostGig: React.FC = () => {
                                 setCustomQuestions(newQs);
                               }}
                               placeholder="e.g. Do you have a valid driver's license?"
-                              style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #E4E1F5', fontSize: '14px', outline: 'none' }}
+                              style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #D6E8DF', fontSize: '14px', outline: 'none' }}
                               onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} 
-                              onBlur={e => e.currentTarget.style.borderColor = '#E4E1F5'}
+                              onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'}
                             />
                             <button 
                               type="button"
@@ -482,8 +485,8 @@ const PostGig: React.FC = () => {
                             </button>
                           </div>
                           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', alignSelf: 'flex-start' }}>
-                            <div style={{ width: '32px', height: '20px', borderRadius: '99px', backgroundColor: q.required ? 'var(--purple-600)' : '#E4E1F5', position: 'relative', transition: 'background-color 0.3s' }}>
-                              <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: q.required ? '14px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                            <div style={{ width: '32px', height: '20px', borderRadius: '99px', backgroundColor: q.required ? 'var(--purple-600)' : '#D6E8DF', position: 'relative', transition: 'background-color 0.3s' }}>
+                              <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: q.required ? '14px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(11, 18, 56, 0.2)' }} />
                             </div>
                             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>Required Question</span>
                             <input 
@@ -501,7 +504,7 @@ const PostGig: React.FC = () => {
                       ))}
                       
                       {customQuestions.length === 0 && (
-                        <div style={{ textAlign: 'center', padding: '24px', border: '1.5px dashed #E4E1F5', borderRadius: '12px', color: 'var(--muted)', fontSize: '13px' }}>
+                        <div style={{ textAlign: 'center', padding: '24px', border: '1.5px dashed #D6E8DF', borderRadius: '12px', color: 'var(--muted)', fontSize: '13px' }}>
                           No custom questions added. Click "Add Question" to ask applicants specific details.
                         </div>
                       )}
@@ -511,7 +514,7 @@ const PostGig: React.FC = () => {
 
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
-                    <button onClick={() => setStep(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #E4E1F5', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#FAFAFC'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
+                    <button onClick={() => setStep(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                       ← Back
                     </button>
                     <button onClick={() => {
@@ -536,7 +539,7 @@ const PostGig: React.FC = () => {
                         return;
                       }
                       setStep(form.type === 'skilled' ? 3 : 4);
-                    }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(83,74,183,0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(83,74,183,0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(83,74,183,0.3)'; }}>
+                    }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next →
                     </button>
                   </div>
@@ -552,7 +555,7 @@ const PostGig: React.FC = () => {
               <p style={{ fontSize: '14px', color: 'var(--body)', marginBottom: '32px' }}>How should volunteers submit their completed work for this gig?</p>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                <div style={{ backgroundColor: 'var(--white)', border: '1px solid #E4E1F5', borderRadius: '16px', padding: '24px' }}>
+                <div style={{ backgroundColor: 'var(--white)', border: '1px solid #D6E8DF', borderRadius: '16px', padding: '24px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Allowed Submission Formats <span style={{color: 'var(--purple-600)'}}>*</span></label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
                     {[
@@ -593,17 +596,17 @@ const PostGig: React.FC = () => {
                     onChange={e => update('submissionNotes', e.target.value)} 
                     placeholder="e.g. Please upload your final logo as both PNG and SVG. Share the source files via Google Drive link." 
                     rows={4} 
-                    style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #E4E1F5', fontSize: '14px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', resize: 'vertical', lineHeight: 1.6, backgroundColor: '#FAFAFC', transition: 'all 0.2s' }} 
+                    style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #D6E8DF', fontSize: '14px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', resize: 'vertical', lineHeight: 1.6, backgroundColor: '#F3FBF7', transition: 'all 0.2s' }} 
                     onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} 
-                    onBlur={e => e.currentTarget.style.borderColor = '#E4E1F5'} 
+                    onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} 
                   />
                 </div>
 
-                <div style={{ marginTop: '32px', borderTop: '1px solid #E4E1F5', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #E4E1F5', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#FAFAFC'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
+                <div style={{ marginTop: '32px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                     ← Back to Edit
                   </button>
-                  <button onClick={() => setStep(4)} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(83,74,183,0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(83,74,183,0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(83,74,183,0.3)'; }}>
+                  <button onClick={() => setStep(4)} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                     Next: Review →
                   </button>
                 </div>
@@ -622,11 +625,11 @@ const PostGig: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
                 
                 {/* Live Preview Card */}
-                <div style={{ padding: '24px', backgroundColor: 'var(--paper)', borderRadius: '16px', border: '1px dashed #D1CEDF' }}>
+                <div style={{ padding: '24px', backgroundColor: 'var(--paper)', borderRadius: '16px', border: '1px dashed #B4D2C5' }}>
                   <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px', textAlign: 'center' }}>Live Preview</div>
                   
                   {/* Actual Gig Media Card Component rendering user data */}
-                  <div className="gig-media-card-horizontal" style={{ backgroundColor: 'white', cursor: 'default', boxShadow: '0 10px 30px rgba(38,33,92,0.05)', border: 'none' }}>
+                  <div className="gig-media-card-horizontal" style={{ backgroundColor: 'white', cursor: 'default', boxShadow: '0 10px 30px rgba(11, 18, 56, 0.05)', border: 'none' }}>
                     <div className="gig-media-cover-horizontal" style={{ backgroundImage: `url(${form.coverImage})` }} />
                     <div className="gig-media-body-horizontal" style={{ padding: '24px' }}>
                       <div className="gig-media-header" style={{ marginBottom: '16px' }}>
@@ -642,7 +645,7 @@ const PostGig: React.FC = () => {
                         {form.remote && <span className="tag physical">Remote</span>}
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', backgroundColor: '#FAFAFC', borderRadius: '12px', marginBottom: '20px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', marginBottom: '20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                           <span style={{ fontWeight: 500 }}>{form.date || 'TBD'} • {form.time || 'TBD'}</span>
@@ -664,10 +667,10 @@ const PostGig: React.FC = () => {
                 </div>
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
-                    <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #E4E1F5', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#FAFAFC'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'} disabled={isPublishing}>
+                    <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'} disabled={isPublishing}>
                       ← Back
                     </button>
-                    <button onClick={handlePublish} disabled={isPublishing} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(13,148,136,0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(13,148,136,0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(13,148,136,0.3)'; } }}>
+                    <button onClick={handlePublish} disabled={isPublishing} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(43, 255, 160, 0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 255, 160, 0.3)'; } }}>
                       {isPublishing ? (
                         <>
                           <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>

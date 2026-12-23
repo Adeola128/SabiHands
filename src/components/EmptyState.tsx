@@ -18,8 +18,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description, actio
       textAlign: 'center',
       backgroundColor: 'var(--white)',
       borderRadius: '20px',
-      border: '1px solid #E4E1F5',
-      boxShadow: '0 4px 12px rgba(38, 33, 92, 0.02)'
+      border: '1px solid #D6E8DF',
+      boxShadow: '0 4px 12px rgba(11, 18, 56, 0.02)'
     }}>
       {icon && (
         <div style={{

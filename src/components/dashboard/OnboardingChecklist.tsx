@@ -63,7 +63,7 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
   if (isDismissed || completedCount === totalCount) return null;
 
   return (
-    <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '24px', marginBottom: '32px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', position: 'relative' }}>
+    <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '24px', marginBottom: '32px', border: '1px solid #D6E8DF', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.05)', position: 'relative' }}>
       <button 
         onClick={() => setIsDismissed(true)} 
         style={{ position: 'absolute', top: '24px', right: '24px', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', padding: '4px' }}
@@ -79,7 +79,7 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
           <h2 style={{ fontSize: '20px', color: 'var(--ink)', margin: '0 0 4px 0', fontWeight: 700 }}>Getting Started Checklist</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 500 }}>{completedCount} of {totalCount} complete</span>
-            <div style={{ width: '100px', height: '6px', backgroundColor: '#F1F5F9', borderRadius: '99px' }}>
+            <div style={{ width: '100px', height: '6px', backgroundColor: '#F3FBF7', borderRadius: '99px' }}>
               <div style={{ height: '100%', backgroundColor: 'var(--purple-600)', borderRadius: '99px', width: `${progress}%`, transition: 'width 0.3s' }} />
             </div>
           </div>
@@ -88,8 +88,8 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
         {items.map(item => (
-          <div key={item.id} style={{ display: 'flex', gap: '16px', padding: '16px', backgroundColor: item.isComplete ? '#F8FAFC' : 'white', border: `1px solid ${item.isComplete ? '#E2E8F0' : 'var(--purple-100)'}`, borderRadius: '12px', opacity: item.isComplete ? 0.7 : 1 }}>
-            <div style={{ width: '24px', height: '24px', borderRadius: '50%', border: `2px solid ${item.isComplete ? '#10B981' : '#CBD5E1'}`, backgroundColor: item.isComplete ? '#10B981' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
+          <div key={item.id} style={{ display: 'flex', gap: '16px', padding: '16px', backgroundColor: item.isComplete ? '#F3FBF7' : 'white', border: `1px solid ${item.isComplete ? '#D6E8DF' : 'var(--purple-100)'}`, borderRadius: '12px', opacity: item.isComplete ? 0.7 : 1 }}>
+            <div style={{ width: '24px', height: '24px', borderRadius: '50%', border: `2px solid ${item.isComplete ? '#0B7A4B' : '#D6E8DF'}`, backgroundColor: item.isComplete ? '#0B7A4B' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}>
               {item.isComplete && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
             </div>
             <div>

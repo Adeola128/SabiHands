@@ -46,3 +46,19 @@ export const focusFirstProblem = (form: HTMLFormElement, problems: Record<string
   form.querySelector<HTMLElement>(`#${id}`)?.focus();
   return true;
 };
+
+/** A gig's cover inside the app. A gig without its own picture gets one of ours, always the same one for that gig. */
+export const coverFor = (own: string | null | undefined, id: string | null | undefined = '') => {
+  if (own && own !== OLD_DEFAULT_COVER) return own;
+  const photos = [...SPARE_PHOTOS, 'friends', 'pair', 'women'];
+  const sum = [...(id ?? '')].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return img(photos[sum % photos.length]);
+};
+
+/** A mint square with the first letter of a name, for people and organisations without a picture. */
+export const letterMark = (name: string | null | undefined) => {
+  const letter = ((name ?? '').trim().charAt(0) || 'R').toUpperCase().replace(/[<>&"]/g, 'R');
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#2BFFA0"/><text x="40" y="56" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="44" text-anchor="middle" fill="#0B1238">${letter}</text></svg>`,
+  )}`;
+};

@@ -137,7 +137,7 @@ const ImpactDashboard: React.FC = () => {
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Filter Data</h2>
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Date Range</label>
-              <select style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)' }}>
+              <select style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)' }}>
                 <option>All Time</option>
                 <option>This Year</option>
                 <option>Last Year</option>

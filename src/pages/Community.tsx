@@ -102,7 +102,7 @@ const Community: React.FC = () => {
           element.scrollIntoView({ behavior: 'smooth', block: 'center' });
           // Optional: Add a temporary highlight class
           element.style.transition = 'box-shadow 0.5s ease-in-out';
-          element.style.boxShadow = '0 0 0 4px var(--primary-color, #4F46E5)';
+          element.style.boxShadow = '0 0 0 4px var(--primary-color, #0B1238)';
           setTimeout(() => {
             element.style.boxShadow = 'none';
           }, 2000);
@@ -377,12 +377,12 @@ const Community: React.FC = () => {
 
   const getAuthorAvatar = (author: Author) => {
     if (author?.role === 'organization' && author.organizations?.length > 0) {
-      return author.organizations[0].logo_url || '/images/automated_certificates.png';
+      return author.organizations[0].logo_url || '/icon-192.png';
     }
     if (author?.volunteer_profiles?.length > 0) {
-      return author.volunteer_profiles[0].avatar_url || '/images/diverse_gigs.png';
+      return author.volunteer_profiles[0].avatar_url || '/icon-192.png';
     }
-    return '/images/diverse_gigs.png';
+    return '/icon-192.png';
   };
 
   return (
@@ -397,11 +397,11 @@ const Community: React.FC = () => {
                 className="community-sidebar-cover" 
                 style={{ 
                   background: userProfile?.cover_url ? `url(${userProfile.cover_url}) center/cover no-repeat` : 'var(--gray-100)',
-                  borderBottom: userProfile?.cover_url ? 'none' : '1px solid #f3f4f6'
+                  borderBottom: userProfile?.cover_url ? 'none' : '1px solid #F3FBF7'
                 }}
               ></div>
               <img 
-                src={userProfile?.avatar_url || '/images/hero_illustration.png'} 
+                src={userProfile?.avatar_url || '/icon-192.png'} 
                 alt="Profile" 
                 className="community-sidebar-avatar" 
               />
@@ -442,7 +442,7 @@ const Community: React.FC = () => {
             <p style={{ color: 'var(--gray-500)', fontSize: '14px', marginBottom: '16px' }}>Join our community to connect with volunteers and organizations making a difference.</p>
             <Link to="/signup" className="composer-submit" style={{ textDecoration: 'none', display: 'block', width: '100%', marginBottom: '12px' }}>Sign Up</Link>
             <p style={{ color: 'var(--gray-500)', fontSize: '14px', margin: 0 }}>
-              Already have an account? <Link to="/login" style={{ color: 'var(--primary-color, #4F46E5)', fontWeight: 600 }}>Log in</Link>
+              Already have an account? <Link to="/login" style={{ color: 'var(--primary-color, #0B1238)', fontWeight: 600 }}>Log in</Link>
             </p>
           </div>
         )}
@@ -475,7 +475,7 @@ const Community: React.FC = () => {
           <motion.div variants={fadeUpVariant} className="composer-card community-glass-panel">
             <div className="dash-card-padding" style={{ padding: '12px 16px' }}>
               <div className="composer-input-area">
-                <img src={userProfile?.avatar_url || "/images/hero_illustration.png"} alt="Current User" className="composer-avatar" style={{ width: '48px', height: '48px', objectFit: 'cover' }} />
+                <img src={userProfile?.avatar_url || "/icon-192.png"} alt="Current User" className="composer-avatar" style={{ width: '48px', height: '48px', objectFit: 'cover' }} />
                 <div className="composer-input-wrapper">
                   <textarea 
                     className={`composer-textarea ${postText || selectedImage ? 'expanded' : ''}`} 
@@ -488,7 +488,7 @@ const Community: React.FC = () => {
                       <img src={URL.createObjectURL(selectedImage)} alt="Selected" style={{ maxHeight: '150px', borderRadius: '8px' }} />
                       <button 
                         onClick={() => setSelectedImage(null)}
-                        style={{ position: 'absolute', top: '4px', right: '4px', background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer' }}
+                        style={{ position: 'absolute', top: '4px', right: '4px', background: '#4A5377', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer' }}
                       >
                         &times;
                       </button>
@@ -583,7 +583,7 @@ const Community: React.FC = () => {
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
                     </button>
                     {activeDropdown === post.id && (
-                      <div className="post-dropdown-menu" style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--white)', border: '1px solid #e0dfdc', borderRadius: '4px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', zIndex: 10, minWidth: '120px' }}>
+                      <div className="post-dropdown-menu" style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--white)', border: '1px solid #D6E8DF', borderRadius: '4px', boxShadow: '0 2px 8px rgba(11, 18, 56, 0.1)', zIndex: 10, minWidth: '120px' }}>
                         {currentUser?.id === post.author_id && (
                           <button onClick={() => handleDeletePost(post.id)} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'red', fontSize: '14px' }}>Delete post</button>
                         )}
@@ -668,7 +668,7 @@ const Community: React.FC = () => {
 
                         {/* Comment Composer */}
                         <div className="comment-composer">
-                          <img src="/images/hero_illustration.png" alt="You" className="comment-composer-avatar" />
+                          <img src="/icon-192.png" alt="You" className="comment-composer-avatar" />
                           <div className="comment-input-wrapper">
                             <input 
                               type="text" 
@@ -713,7 +713,7 @@ const Community: React.FC = () => {
           </div>
           {suggestions.map((item, index) => (
             <div key={index} className="community-suggestion-item">
-              <img src={item.display_avatar || "/images/hero_illustration.png"} alt={item.display_name} style={{ objectFit: 'cover' }} />
+              <img src={item.display_avatar || "/icon-192.png"} alt={item.display_name} style={{ objectFit: 'cover' }} />
               <div className="community-suggestion-info">
                 <Link to={item.isOrg ? `/organization/${item.id}` : `/volunteer/${item.id}`} className="community-suggestion-name" style={{ textDecoration: 'none', color: 'inherit' }}>{item.display_name}</Link>
                 <div className="community-suggestion-bio">{truncateBio(item.bio)}</div>
@@ -738,7 +738,7 @@ const Community: React.FC = () => {
         {isEventModalOpen && (
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
+            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(11, 18, 56, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
             onClick={() => setIsEventModalOpen(false)}
           >
             <motion.div 
@@ -759,7 +759,7 @@ const Community: React.FC = () => {
         {isArticleModalOpen && (
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
+            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(11, 18, 56, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
             onClick={() => setIsArticleModalOpen(false)}
           >
             <motion.div 

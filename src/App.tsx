@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MainLayout from './layouts/MainLayout';
 import MinimalProfileLayout from './layouts/MinimalProfileLayout';
+import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
 
@@ -89,7 +90,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <React.Suspense fallback={<div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>Loading...</div>}>
+        <React.Suspense fallback={<LoadingScreen cover message="Opening Ralvo" />}>
         <Routes>
           <Route path="/" element={<MainLayout />} errorElement={<ErrorPage />}>
           <Route index element={<Home />} />
@@ -99,6 +100,7 @@ const App: React.FC = () => {
           <Route path="membership" element={<Membership />} />
           <Route path="about" element={<About />} />
           <Route path="verify" element={<CertificateVerification />} />
+          <Route path="verify/:code" element={<CertificateVerification />} />
           <Route path="faq" element={<FAQ />} />
           <Route path="contact" element={<Contact />} />
           <Route path="terms" element={<Legal type="terms" />} />

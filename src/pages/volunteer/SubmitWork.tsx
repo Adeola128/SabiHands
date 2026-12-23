@@ -181,9 +181,9 @@ const SubmitWork: React.FC = () => {
               )}
 
               {application.gigs?.submission_notes && !isCompleted && (
-                <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#0369A1', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Instructions from Organization</div>
-                  <div style={{ fontSize: '14px', color: '#0C4A6E', lineHeight: 1.5 }}>{application.gigs.submission_notes}</div>
+                <div style={{ backgroundColor: '#E2FCF0', border: '1px solid #A8ECCE', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1E2F86', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Instructions from Organization</div>
+                  <div style={{ fontSize: '14px', color: '#0B1238', lineHeight: 1.5 }}>{application.gigs.submission_notes}</div>
                 </div>
               )}
 
@@ -196,7 +196,7 @@ const SubmitWork: React.FC = () => {
                     </label>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       {fileUrls.map((url, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', backgroundColor: '#FAFAFC', border: '1px solid #E4E1F5', borderRadius: '8px' }}>
+                        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', backgroundColor: '#F3FBF7', border: '1px solid #D6E8DF', borderRadius: '8px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
                             <FileText size={16} color="var(--purple-600)" style={{ flexShrink: 0 }} />
                             <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: '14px', color: 'var(--purple-600)', textDecoration: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -208,7 +208,7 @@ const SubmitWork: React.FC = () => {
                           </button>
                         </div>
                       ))}
-                      <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', backgroundColor: '#FAFAFC', border: '2px dashed #D1CEDF', borderRadius: '12px', cursor: uploadingFiles ? 'not-allowed' : 'pointer', transition: 'all 0.2s', opacity: uploadingFiles ? 0.6 : 1 }}>
+                      <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', backgroundColor: '#F3FBF7', border: '2px dashed #B4D2C5', borderRadius: '12px', cursor: uploadingFiles ? 'not-allowed' : 'pointer', transition: 'all 0.2s', opacity: uploadingFiles ? 0.6 : 1 }}>
                         <UploadCloud size={24} color="var(--purple-600)" style={{ marginBottom: '8px' }} />
                         <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--purple-600)' }}>{uploadingFiles ? 'Uploading...' : 'Click to upload files'}</span>
                         <span style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>Supports images, PDFs, and documents</span>
@@ -312,7 +312,7 @@ const SubmitWork: React.FC = () => {
                       Your work has been submitted to <strong>{application.gigs?.organizations?.name}</strong>. Thank you for making an impact.
                     </p>
 
-                    <div style={{ backgroundColor: '#FAFAFC', border: '1px solid #E4E1F5', borderRadius: '16px', padding: '24px', maxWidth: '400px', margin: '0 auto 32px' }}>
+                    <div style={{ backgroundColor: '#F3FBF7', border: '1px solid #D6E8DF', borderRadius: '16px', padding: '24px', maxWidth: '400px', margin: '0 auto 32px' }}>
                       <h4 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', marginBottom: '16px' }}>How was your experience?</h4>
                       <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
                         {[1, 2, 3, 4, 5].map((star) => (
@@ -328,7 +328,7 @@ const SubmitWork: React.FC = () => {
                               border: 'none', 
                               cursor: 'pointer', 
                               padding: '4px',
-                              color: star <= rating ? '#F59E0B' : '#D1CEDF',
+                              color: star <= rating ? '#F59E0B' : '#B4D2C5',
                               transition: 'all 0.2s'
                             }}
                           >
@@ -342,7 +342,7 @@ const SubmitWork: React.FC = () => {
                       <Link to="/dashboard/volunteer/my-gigs" style={{ padding: '14px 28px', backgroundColor: 'var(--paper)', border: '1px solid var(--border)', borderRadius: '99px', color: 'var(--ink)', fontWeight: 600, textDecoration: 'none' }}>
                         Back to My Gigs
                       </Link>
-                      <Link to="/dashboard/volunteer/gigs" style={{ padding: '14px 28px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '99px', fontWeight: 600, textDecoration: 'none', boxShadow: '0 8px 20px rgba(83, 74, 183, 0.3)' }}>
+                      <Link to="/dashboard/volunteer/gigs" style={{ padding: '14px 28px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '99px', fontWeight: 600, textDecoration: 'none', boxShadow: '0 8px 20px rgba(11, 18, 56, 0.3)' }}>
                         Find Next Gig
                       </Link>
                     </div>

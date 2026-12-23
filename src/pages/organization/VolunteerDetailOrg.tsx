@@ -156,7 +156,7 @@ const VolunteerDetailOrg: React.FC = () => {
               </button>
               <button 
                 onClick={handleOpenInvite}
-                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}
+                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #D6E8DF', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}
               >
                 Invite to Gig
               </button>
@@ -180,9 +180,9 @@ const VolunteerDetailOrg: React.FC = () => {
           <div style={{ padding: '0 24px 24px', position: 'relative' }}>
             {/* Avatar */}
             {profile.avatar_url ? (
-              <img src={profile.avatar_url} alt={profile.full_name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '4px solid white', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} />
+              <img src={profile.avatar_url} alt={profile.full_name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '4px solid white', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.08)' }} />
             ) : (
-              <div style={{ width: '100px', height: '100px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: 'white', border: '4px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 700, fontFamily: 'var(--display)', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+              <div style={{ width: '100px', height: '100px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: 'white', border: '4px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 700, fontFamily: 'var(--display)', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.08)' }}>
                 {getInitials(profile.full_name)}
               </div>
             )}
@@ -215,7 +215,7 @@ const VolunteerDetailOrg: React.FC = () => {
             </div>
 
             {profile.bio && (
-              <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #E4E1F5' }}>
+              <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #D6E8DF' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>About</h3>
                 <p style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
                   {profile.bio}
@@ -254,7 +254,7 @@ const VolunteerDetailOrg: React.FC = () => {
 
       {/* Invite Modal */}
       {showInviteModal && (
-        <div className="modal-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="modal-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(11, 18, 56, 0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="modal-content" style={{ background: 'white', padding: '32px', borderRadius: '16px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto' }}>
             <h3 style={{ marginTop: 0, marginBottom: '8px', fontSize: '20px', fontWeight: 700, color: 'var(--ink)' }}>Invite to Gig</h3>
             <p style={{ color: 'var(--body)', fontSize: '14px', marginBottom: '24px' }}>Select an active gig to invite {profile.full_name} to.</p>

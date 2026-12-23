@@ -55,7 +55,7 @@
   padding: 24px;
   display: flex;
   background-color: var(--paper);
-  border-top: 1px solid #E4E1F5;
+  border-top: 1px solid #D6E8DF;
   position: sticky;
   bottom: -48px;
   z-index: 10;

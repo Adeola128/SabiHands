@@ -1,3 +1,5 @@
+import CountUp from '../../components/CountUp';
+import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -119,7 +121,7 @@ const OrgDashboard: React.FC = () => {
       <aside className="context-col">
         {/* Stats */}
         <motion.div 
-          className="dash-card glass-card"
+          className="dash-card glass-card skin-impact"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
@@ -128,10 +130,10 @@ const OrgDashboard: React.FC = () => {
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Organization Overview</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {statsItems.map(s => (
-                <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', backgroundColor: 'var(--paper)', borderRadius: '10px' }}>
+                <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', backgroundColor: 'rgba(255, 255, 255, 0.55)', borderRadius: '14px' }}>
                   <div style={{ width: '34px', height: '34px', borderRadius: '8px', backgroundColor: s.bg, color: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{s.icon}</div>
                   <div>
-                    <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1 }}>{s.value}</div>
+                    <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1 }}>{typeof s.value === 'number' ? <CountUp to={s.value} /> : s.value}</div>
                     <div style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 500, marginTop: '2px' }}>{s.label}</div>
                   </div>
                 </div>
@@ -155,7 +157,7 @@ const OrgDashboard: React.FC = () => {
             <p style={{ fontSize: '15px', color: 'var(--body)', margin: 0 }}>Here is what's happening today.</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
-            <Link to="/dashboard/org/gigs/new" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '8px', fontSize: '14px', fontWeight: 600, textDecoration: 'none', boxShadow: '0 4px 12px rgba(83,74,183,0.2)' }}>
+            <Link to="/dashboard/org/gigs/new" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '8px', fontSize: '14px', fontWeight: 600, textDecoration: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.2)' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Post a gig
             </Link>
@@ -167,7 +169,7 @@ const OrgDashboard: React.FC = () => {
         {/* Today's Queue — Pending Applicants & Submissions */}
         <motion.div 
           className="dash-card glass-card" 
-          style={{ marginBottom: '32px', borderTop: '4px solid var(--amber-500)' }}
+          style={{ marginBottom: '32px', boxShadow: 'inset 0 7px #2BFFA0' }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
@@ -190,8 +192,8 @@ const OrgDashboard: React.FC = () => {
                 return (
                   <div key={`app-${i}`} className="gig-media-card" style={{ alignItems: 'center' }}>
                     {/* Avatar */}
-                    <div style={{ width: '48px', minWidth: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px' }}>
-                      <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>{initials}</div>
+                    <div style={{ width: '68px', minWidth: '68px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px' }}>
+                      <div style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '14px', backgroundColor: 'var(--purple-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>{initials}</div>
                     </div>
                     
                     <div className="gig-media-body" style={{ padding: '16px' }}>
@@ -216,9 +218,9 @@ const OrgDashboard: React.FC = () => {
                 const name = s.applications?.volunteer_profiles?.full_name || 'Volunteer';
                 const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
                 return (
-                  <div key={`sub-${i}`} className="gig-media-card" style={{ alignItems: 'center', borderTop: i === 0 && pendingApplicants.length > 0 ? '1px solid #E4E1F5' : 'none' }}>
-                    <div style={{ width: '48px', minWidth: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px' }}>
-                      <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--teal-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>{initials}</div>
+                  <div key={`sub-${i}`} className="gig-media-card" style={{ alignItems: 'center', borderTop: i === 0 && pendingApplicants.length > 0 ? '1px solid #D6E8DF' : 'none' }}>
+                    <div style={{ width: '68px', minWidth: '68px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px' }}>
+                      <div style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '14px', backgroundColor: 'var(--teal-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>{initials}</div>
                     </div>
                     
                     <div className="gig-media-body" style={{ padding: '16px' }}>
@@ -258,19 +260,19 @@ const OrgDashboard: React.FC = () => {
               <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)' }}>No active gigs.</div>
             ) : activeGigs.map((g, i) => (
               <Link key={i} to={`/dashboard/org/gigs/${g.id}`} className="gig-media-card-horizontal" style={{ textDecoration: 'none' }}>
-                <div className="gig-media-cover-horizontal" style={{ backgroundImage: `url(${g.image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(g.title)}&background=random&size=400`})` }} />
+                <div className="gig-media-cover-horizontal" style={{ backgroundImage: `url(${coverFor(g.image_url, g.id)})` }} />
                 <div className="gig-media-body-horizontal">
                   <h3 className="gig-media-title" style={{ fontSize: '16px' }}>{g.title}</h3>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', flexWrap: 'wrap', gap: '8px' }}>
-                    <span className="tag status" style={{ backgroundColor: g.status === 'published' ? '#D4EDDA' : '#E4E1F5', color: g.status === 'published' ? '#155724' : 'var(--body)', textTransform: 'capitalize' }}>{g.status}</span>
+                    <span className="tag status" style={{ backgroundColor: g.status === 'published' ? '#C9FAE3' : '#D6E8DF', color: g.status === 'published' ? '#0B5A38' : 'var(--body)', textTransform: 'capitalize' }}>{g.status}</span>
                   </div>
                 </div>
               </Link>
             ))}
             {/* New Gig CTA */}
-            <Link to="/dashboard/org/gigs/new" className="gig-media-card-horizontal" style={{ border: '2px dashed #E4E1F5', backgroundColor: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', minHeight: '200px' }}>
+            <Link to="/dashboard/org/gigs/new" className="gig-media-card-horizontal" style={{ border: '2px dashed #D6E8DF', backgroundColor: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', minHeight: '200px' }}>
               <div style={{ textAlign: 'center', padding: '24px' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-600)', margin: '0 auto 12px', border: '1.5px solid #E4E1F5' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-600)', margin: '0 auto 12px', border: '1.5px solid #D6E8DF' }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </div>
                 <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)' }}>Create a New Gig</div>

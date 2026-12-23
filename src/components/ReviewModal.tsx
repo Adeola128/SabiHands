@@ -52,8 +52,8 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, gigId, revie
   return (
     <AnimatePresence>
       <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(15,23,42,0.6)' }} />
-        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '440px', backgroundColor: 'white', borderRadius: '16px', padding: '32px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(11, 18, 56, 0.6)' }} />
+        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '440px', backgroundColor: 'white', borderRadius: '16px', padding: '32px', boxShadow: '0 20px 40px rgba(11, 18, 56, 0.2)' }}>
           <button onClick={onClose} style={{ position: 'absolute', top: '24px', right: '24px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
@@ -82,7 +82,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, gigId, revie
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share details about your experience..."
-            style={{ width: '100%', padding: '12px', border: '1.5px solid #E4E1F5', borderRadius: '10px', minHeight: '100px', resize: 'vertical', fontSize: '14px', fontFamily: 'var(--sans)', outline: 'none', marginBottom: '24px' }}
+            style={{ width: '100%', padding: '12px', border: '1.5px solid #D6E8DF', borderRadius: '10px', minHeight: '100px', resize: 'vertical', fontSize: '14px', fontFamily: 'var(--sans)', outline: 'none', marginBottom: '24px' }}
           />
 
           <div style={{ display: 'flex', gap: '12px' }}>

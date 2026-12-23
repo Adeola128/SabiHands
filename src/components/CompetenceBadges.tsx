@@ -19,7 +19,7 @@ interface CompetenceBadgesProps {
 
 export const CompetenceBadges: React.FC<CompetenceBadgesProps> = ({ badges }) => {
   const renderIcon = (type: string, isEarned: boolean) => {
-    const color = isEarned ? "#4a90e2" : "#ccc";
+    const color = isEarned ? "#1E2F86" : "#D6E8DF";
     switch (type) {
       case 'hours': return <Clock size={28} color={color} />;
       case 'rating': return <Star size={28} color={color} />;

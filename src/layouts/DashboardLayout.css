@@ -1,6 +1,6 @@
 .dashboard-container {
   min-height: 100vh;
-  background-color: #FAFAFC;
+  background-color: #F3FBF7;
   display: flex;
   flex-direction: column;
 }
@@ -9,7 +9,7 @@
   background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -90,7 +90,7 @@
   cursor: pointer;
   padding: 8px;
   margin-left: 16px;
-  border-left: 1px solid #E4E1F5;
+  border-left: 1px solid #D6E8DF;
   padding-left: 24px;
   gap: 12px;
 }
@@ -123,7 +123,7 @@
   background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
   display: flex;
   justify-content: center;
   margin-bottom: 32px;
@@ -177,7 +177,7 @@
 }
 
 .dashboard-main.community-main {
-  background-color: #F4F2EE; /* LinkedIn background color */
+  background-color: #F3FBF7; /* LinkedIn background color */
   min-height: calc(100vh - 128px);
   padding: 24px 32px 40px 32px;
 }
@@ -248,13 +248,13 @@
 .dash-card {
   background: var(--white);
   border-radius: 16px;
-  border: 1px solid #E4E1F5;
-  box-shadow: 0 4px 12px rgba(38, 33, 92, 0.02);
+  border: 1px solid #D6E8DF;
+  box-shadow: 0 4px 12px rgba(11, 18, 56, 0.02);
   overflow: hidden;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .dash-card:hover {
-  box-shadow: 0 12px 32px rgba(38, 33, 92, 0.06);
+  box-shadow: 0 12px 32px rgba(11, 18, 56, 0.06);
   transform: translateY(-2px);
 }
 
@@ -263,7 +263,7 @@
 }
 
 .dash-card-header {
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
   padding: 20px 24px;
   display: flex;
   justify-content: space-between;
@@ -307,14 +307,14 @@
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  border: 1.5px solid #E4E1F5;
+  border: 1.5px solid #D6E8DF;
   color: var(--ink);
   background: var(--white);
   transition: all 0.2s ease;
 }
 .hero-btn:hover {
-  background: #FAFAFC;
-  border-color: #D1CDED;
+  background: #F3FBF7;
+  border-color: #B4D2C5;
 }
 .hero-btn:active {
   transform: scale(0.97);
@@ -355,7 +355,7 @@
   width: 100%;
   background: var(--white);
   border-radius: 16px;
-  border: 1px solid #E4E1F5;
+  border: 1px solid #D6E8DF;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -363,7 +363,7 @@
   text-decoration: none;
 }
 .gig-media-card-horizontal:hover {
-  box-shadow: 0 12px 32px rgba(38, 33, 92, 0.06);
+  box-shadow: 0 12px 32px rgba(11, 18, 56, 0.06);
   transform: translateY(-4px);
 }
 .gig-media-cover-horizontal {
@@ -372,7 +372,7 @@
   background-size: cover;
   background-position: center;
   background-color: var(--purple-50);
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
 }
 .gig-media-body-horizontal {
   padding: 24px;
@@ -431,7 +431,7 @@
 }
 
 .tag.physical {
-  background: #F3F2EF;
+  background: #F3FBF7;
   color: var(--ink);
 }
 
@@ -486,9 +486,9 @@
     left: 0;
     width: 100%;
     background-color: var(--white);
-    border-bottom: 1px solid #E4E1F5;
+    border-bottom: 1px solid #D6E8DF;
     z-index: 99;
-    box-shadow: 0 10px 20px rgba(38, 33, 92, 0.05);
+    box-shadow: 0 10px 20px rgba(11, 18, 56, 0.05);
   }
 
   .dashboard-secondary-nav.mobile-open {
@@ -506,7 +506,7 @@
     display: block;
     padding: 14px 16px;
     width: 100%;
-    border-bottom: 1px solid #F0EEF9;
+    border-bottom: 1px solid #E6F3EC;
     border-radius: 8px;
   }
 
@@ -533,7 +533,7 @@
 .gig-media-card {
   display: flex;
   background: var(--white);
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
   transition: background-color 0.2s ease;
 }
 .gig-media-card:last-child {
@@ -542,7 +542,7 @@
   border-bottom-right-radius: 16px;
 }
 .gig-media-card:hover {
-  background-color: #FAFAFC;
+  background-color: #F3FBF7;
 }
 .gig-media-cover {
   width: 240px;
@@ -583,7 +583,7 @@
 .gig-action:hover {
   background: var(--purple-700);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(127, 119, 221, 0.2);
+  box-shadow: 0 4px 12px rgba(11, 18, 56, 0.2);
 }
 .gig-action:active {
   transform: scale(0.97);

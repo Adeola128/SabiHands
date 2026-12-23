@@ -13,7 +13,7 @@ const EXCLUDED_ROUTES = [
   '/verify-contact', '/onboarding', '/hq-login', '/hq', '/join-team'
 ];
 
-const THEME_COLOR = '#112A46';
+const THEME_COLOR = '#0B1238';
 
 // Reusable SVG Icons
 const Icons = {
@@ -26,16 +26,16 @@ const Icons = {
   User: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>,
   SupportAvatar: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>,
   MenuIcon: () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'white' }}><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>,
-  ChevronRight: () => <svg style={{ marginLeft: 'auto', color: '#94A3B8' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>,
-  ExternalLink: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>,
+  ChevronRight: () => <svg style={{ marginLeft: 'auto', color: '#5B6485' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>,
+  ExternalLink: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6485" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>,
   AlertTriangle: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>,
   
   // Topic Icons
-  Onboarding: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>,
-  Billing: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>,
-  TechSupport: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
+  Onboarding: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2F86" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>,
+  Billing: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A4B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>,
+  TechSupport: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2F86" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
   GettingStarted: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>,
-  UsingPlatform: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>,
+  UsingPlatform: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2F86" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>,
 };
 
 const SupportChatWidget: React.FC = () => {
@@ -129,7 +129,7 @@ const SupportChatWidget: React.FC = () => {
         {`
           .support-btn:hover {
             transform: scale(1.05) translateY(-5px) !important;
-            box-shadow: 0 15px 30px -5px rgba(17, 42, 70, 0.4) !important;
+            box-shadow: 0 15px 30px -5px rgba(11, 18, 56, 0.4) !important;
           }
           .chat-bubble-user {
             border-bottom-right-radius: 4px !important;
@@ -138,11 +138,11 @@ const SupportChatWidget: React.FC = () => {
             border-bottom-left-radius: 4px !important;
           }
           .menu-item:hover {
-            background-color: #F8FAFC !important;
+            background-color: #F3FBF7 !important;
             transform: translateX(4px);
           }
           .quick-reply-btn:hover {
-            background-color: #F1F5F9;
+            background-color: #F3FBF7;
             border-color: ${THEME_COLOR};
           }
           
@@ -158,17 +158,18 @@ const SupportChatWidget: React.FC = () => {
             background: transparent;
           }
           .chat-scroll-area::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: #D6E8DF;
             border-radius: 10px;
           }
           .chat-scroll-area::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+            background: #5B6485;
           }
         `}
       </style>
 
       {/* Floating Button */}
       <div
+        className="support-open"
         style={{
           position: 'fixed',
           bottom: '24px',
@@ -192,7 +193,7 @@ const SupportChatWidget: React.FC = () => {
             backgroundColor: THEME_COLOR,
             color: 'white',
             border: 'none',
-            boxShadow: '0 10px 25px -5px rgba(17, 42, 70, 0.3)',
+            boxShadow: '0 10px 25px -5px rgba(11, 18, 56, 0.3)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -215,9 +216,9 @@ const SupportChatWidget: React.FC = () => {
           height: '620px',
           maxWidth: 'calc(100vw - 48px)',
           maxHeight: 'calc(100vh - 48px)',
-          backgroundColor: currentView === 'menu' ? THEME_COLOR : '#F8FAFC',
+          backgroundColor: currentView === 'menu' ? THEME_COLOR : '#F3FBF7',
           borderRadius: '24px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.05)',
+          boxShadow: '0 25px 50px -12px rgba(11, 18, 56, 0.25), 0 0 0 1px rgba(11, 18, 56, 0.05)',
           zIndex: 10000,
           display: 'flex',
           flexDirection: 'column',
@@ -268,8 +269,8 @@ const SupportChatWidget: React.FC = () => {
 
             <div className="chat-scroll-area" style={{ display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', paddingRight: '4px', paddingBottom: '20px', overscrollBehavior: 'contain' }}>
               {/* Chat Card */}
-              <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', flexShrink: 0 }}>
-                <div style={{ padding: '16px', fontWeight: 600, fontSize: '16px', color: '#0F172A', borderBottom: '1px solid #F1F5F9' }}>
+              <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.1)', flexShrink: 0 }}>
+                <div style={{ padding: '16px', fontWeight: 600, fontSize: '16px', color: '#0B1238', borderBottom: '1px solid #F3FBF7' }}>
                   Chat with us
                 </div>
                 <div>
@@ -283,12 +284,12 @@ const SupportChatWidget: React.FC = () => {
                       key={item.label}
                       className="menu-item"
                       onClick={() => setCurrentView('chat')}
-                      style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', borderBottom: '1px solid #F1F5F9', transition: 'all 0.2s', backgroundColor: 'white' }}
+                      style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', borderBottom: '1px solid #F3FBF7', transition: 'all 0.2s', backgroundColor: 'white' }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#F8FAFC' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#F3FBF7' }}>
                         {item.icon}
                       </div>
-                      <span style={{ fontSize: '15px', color: '#334155', fontWeight: 500 }}>{item.label}</span>
+                      <span style={{ fontSize: '15px', color: '#3B4468', fontWeight: 500 }}>{item.label}</span>
                       <Icons.ChevronRight />
                     </div>
                   ))}
@@ -296,9 +297,9 @@ const SupportChatWidget: React.FC = () => {
               </div>
 
               {/* KB Card */}
-              <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', flexShrink: 0 }}>
-                <div style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9' }}>
-                  <div style={{ fontWeight: 600, fontSize: '16px', color: '#0F172A' }}>Knowledge base</div>
+              <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.1)', flexShrink: 0 }}>
+                <div style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F3FBF7' }}>
+                  <div style={{ fontWeight: 600, fontSize: '16px', color: '#0B1238' }}>Knowledge base</div>
                   <Icons.ExternalLink />
                 </div>
                 <div>
@@ -311,18 +312,18 @@ const SupportChatWidget: React.FC = () => {
                       key={item.label}
                       className="menu-item"
                       onClick={() => window.location.href = '/faq'}
-                      style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', borderBottom: '1px solid #F1F5F9', transition: 'all 0.2s', backgroundColor: 'white' }}
+                      style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', borderBottom: '1px solid #F3FBF7', transition: 'all 0.2s', backgroundColor: 'white' }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#F8FAFC' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#F3FBF7' }}>
                         {item.icon}
                       </div>
-                      <span style={{ fontSize: '15px', color: '#334155', fontWeight: 500 }}>{item.label}</span>
+                      <span style={{ fontSize: '15px', color: '#3B4468', fontWeight: 500 }}>{item.label}</span>
                     </div>
                   ))}
                   <div 
                     onClick={() => window.location.href = '/faq'}
                     className="menu-item"
-                    style={{ padding: '16px', textAlign: 'center', color: '#3B82F6', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 0.2s', backgroundColor: 'white' }}>
+                    style={{ padding: '16px', textAlign: 'center', color: '#1E2F86', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 0.2s', backgroundColor: 'white' }}>
                     View more articles
                   </div>
                 </div>
@@ -332,7 +333,7 @@ const SupportChatWidget: React.FC = () => {
               <div 
                 className="menu-item"
                 onClick={() => window.location.href = '/contact'}
-                style={{ backgroundColor: 'white', borderRadius: '16px', padding: '18px 16px', fontWeight: 600, fontSize: '16px', color: '#0F172A', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', transition: 'all 0.2s', flexShrink: 0 }}
+                style={{ backgroundColor: 'white', borderRadius: '16px', padding: '18px 16px', fontWeight: 600, fontSize: '16px', color: '#0B1238', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.1)', transition: 'all 0.2s', flexShrink: 0 }}
               >
                 Contact us
                 <Icons.ChevronRight />
@@ -347,7 +348,7 @@ const SupportChatWidget: React.FC = () => {
 
         {/* --- CHAT VIEW --- */}
         {currentView === 'chat' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: '#F8FAFC', height: '100%' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: '#F3FBF7', height: '100%' }}>
             {/* Header */}
             <div style={{ 
               backgroundColor: THEME_COLOR, 
@@ -358,7 +359,7 @@ const SupportChatWidget: React.FC = () => {
               justifyContent: 'space-between',
               borderBottomLeftRadius: '24px',
               borderBottomRightRadius: '24px',
-              boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+              boxShadow: '0 4px 10px rgba(11, 18, 56, 0.1)',
               position: 'relative',
               zIndex: 2,
               flexShrink: 0
@@ -394,22 +395,22 @@ const SupportChatWidget: React.FC = () => {
             </div>
 
             {/* Privacy Notice */}
-            <div style={{ padding: '16px 20px', fontSize: '12px', color: '#64748B', lineHeight: 1.5, borderBottom: '1px solid #E2E8F0', backgroundColor: 'white', flexShrink: 0 }}>
-              By talking to this bot, I understand that Ralvo will process my personal information. <Link to="/privacy" style={{ color: '#3B82F6', textDecoration: 'none' }}>View privacy policy</Link>
+            <div style={{ padding: '16px 20px', fontSize: '12px', color: '#3B4468', lineHeight: 1.5, borderBottom: '1px solid #D6E8DF', backgroundColor: 'white', flexShrink: 0 }}>
+              By talking to this bot, I understand that Ralvo will process my personal information. <Link to="/privacy" style={{ color: '#1E2F86', textDecoration: 'none' }}>View privacy policy</Link>
             </div>
 
             {/* Messages Area */}
-            <div className="chat-scroll-area" style={{ flex: 1, padding: '20px', overflowY: 'auto', backgroundColor: '#F8FAFC', display: 'flex', flexDirection: 'column', gap: '20px', overscrollBehavior: 'contain' }}>
+            <div className="chat-scroll-area" style={{ flex: 1, padding: '20px', overflowY: 'auto', backgroundColor: '#F3FBF7', display: 'flex', flexDirection: 'column', gap: '20px', overscrollBehavior: 'contain' }}>
               {messages.map((msg, i) => {
                 const isUser = msg.sender === 'user';
                 return (
                   <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'flex-start', gap: '4px' }}>
                     {!isUser && i === 0 && (
-                       <span style={{ fontSize: '12px', color: '#64748B', marginLeft: '40px' }}>Support Team</span>
+                       <span style={{ fontSize: '12px', color: '#3B4468', marginLeft: '40px' }}>Support Team</span>
                     )}
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
                       {!isUser && (
-                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#E2E8F0', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#D6E8DF', color: '#3B4468', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           <Icons.SupportAvatar />
                         </div>
                       )}
@@ -420,11 +421,11 @@ const SupportChatWidget: React.FC = () => {
                           padding: '14px 18px',
                           borderRadius: '20px',
                           backgroundColor: isUser ? THEME_COLOR : '#ffffff',
-                          color: isUser ? 'white' : '#1E293B',
+                          color: isUser ? 'white' : '#0B1238',
                           fontSize: '14.5px',
                           lineHeight: 1.5,
-                          boxShadow: '0 2px 4px rgba(0,0,0,0.04)',
-                          border: isUser ? 'none' : '1px solid #E2E8F0'
+                          boxShadow: '0 2px 4px rgba(11, 18, 56, 0.04)',
+                          border: isUser ? 'none' : '1px solid #D6E8DF'
                       }}>
                         {msg.text}
                       </div>
@@ -446,7 +447,7 @@ const SupportChatWidget: React.FC = () => {
                             style={{ 
                               padding: '8px 16px', 
                               borderRadius: '20px', 
-                              border: '1px solid #CBD5E1', 
+                              border: '1px solid #D6E8DF', 
                               backgroundColor: 'white', 
                               color: THEME_COLOR, 
                               fontSize: '13px', 
@@ -460,7 +461,7 @@ const SupportChatWidget: React.FC = () => {
                       </div>
                     )}
                     
-                    <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px', alignSelf: isUser ? 'flex-end' : 'flex-start', margin: isUser ? '0 40px 0 0' : '0 0 0 40px' }}>
+                    <div style={{ fontSize: '11px', color: '#5B6485', marginTop: '2px', alignSelf: isUser ? 'flex-end' : 'flex-start', margin: isUser ? '0 40px 0 0' : '0 0 0 40px' }}>
                       {new Date(msg.timestamp).toLocaleTimeString("en-NG", { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
@@ -470,7 +471,7 @@ const SupportChatWidget: React.FC = () => {
             </div>
 
             {/* Input Area */}
-            <div style={{ padding: '16px 20px', backgroundColor: 'white', borderTop: '1px solid #E2E8F0', flexShrink: 0 }}>
+            <div style={{ padding: '16px 20px', backgroundColor: 'white', borderTop: '1px solid #D6E8DF', flexShrink: 0 }}>
               <form onSubmit={handleSend} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                 <input 
                   type="text" 
@@ -481,14 +482,14 @@ const SupportChatWidget: React.FC = () => {
                     flex: 1, 
                     padding: '14px 20px', 
                     borderRadius: '24px', 
-                    border: '1px solid #CBD5E1', 
+                    border: '1px solid #D6E8DF', 
                     outline: 'none', 
-                    backgroundColor: '#F8FAFC', 
+                    backgroundColor: '#F3FBF7', 
                     fontSize: '14px',
                     transition: 'all 0.2s',
                   }}
                   onFocus={(e) => { e.target.style.borderColor = THEME_COLOR; e.target.style.backgroundColor = 'white'; }}
-                  onBlur={(e) => { e.target.style.borderColor = '#CBD5E1'; e.target.style.backgroundColor = '#F8FAFC'; }}
+                  onBlur={(e) => { e.target.style.borderColor = '#D6E8DF'; e.target.style.backgroundColor = '#F3FBF7'; }}
                 />
                 <button 
                   type="submit" 
@@ -497,8 +498,8 @@ const SupportChatWidget: React.FC = () => {
                     width: '46px', 
                     height: '46px', 
                     borderRadius: '50%', 
-                    backgroundColor: inputText.trim() ? THEME_COLOR : '#E2E8F0', 
-                    color: inputText.trim() ? 'white' : '#94A3B8', 
+                    backgroundColor: inputText.trim() ? THEME_COLOR : '#D6E8DF', 
+                    color: inputText.trim() ? 'white' : '#5B6485', 
                     border: 'none', 
                     display: 'flex', 
                     alignItems: 'center', 

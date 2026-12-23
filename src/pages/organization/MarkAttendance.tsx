@@ -160,7 +160,7 @@ const MarkAttendance: React.FC = () => {
               const name = app.resolved_name || 'Volunteer';
               const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
               return (
-              <div key={app.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0', borderBottom: i < applications.length - 1 ? '1px solid #E4E1F5' : 'none' }}>
+              <div key={app.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0', borderBottom: i < applications.length - 1 ? '1px solid #D6E8DF' : 'none' }}>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                   <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>
@@ -172,7 +172,7 @@ const MarkAttendance: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', backgroundColor: attendance[app.id] ? 'var(--teal-50)' : 'var(--paper)', border: `1.5px solid ${attendance[app.id] ? 'var(--teal-400)' : '#E4E1F5'}`, transition: 'all 0.2s' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', backgroundColor: attendance[app.id] ? 'var(--teal-50)' : 'var(--paper)', border: `1.5px solid ${attendance[app.id] ? 'var(--teal-400)' : '#D6E8DF'}`, transition: 'all 0.2s' }}>
                     <input 
                       type="checkbox" 
                       checked={attendance[app.id]} 
@@ -187,7 +187,7 @@ const MarkAttendance: React.FC = () => {
             )})}
           </div>
 
-          <div style={{ padding: '24px', backgroundColor: '#FAFAFC', borderTop: '1px solid #E4E1F5', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', textAlign: 'center' }}>
+          <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderTop: '1px solid #D6E8DF', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', textAlign: 'center' }}>
             <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 16px' }}>Once attendance is saved, you can issue certificates to present volunteers.</p>
             <Link to={`/dashboard/org/gigs/${gig.id}/certificates`} className="gig-action" style={{ display: 'inline-flex', padding: '10px 24px', backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', textDecoration: 'none' }}>
               Proceed to Certificates →

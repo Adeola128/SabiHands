@@ -13,11 +13,11 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
   return (
     <div style={{
       backgroundColor: 'var(--white)',
-      border: '1px solid #E4E1F5',
+      border: '1px solid #D6E8DF',
       borderRadius: '16px',
       padding: '24px',
       marginBottom: '24px',
-      boxShadow: '0 4px 20px rgba(38,33,92,0.03)'
+      boxShadow: '0 4px 20px rgba(11, 18, 56, 0.03)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
         <div>
@@ -50,7 +50,7 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
 
       <div style={{ 
         height: '8px', 
-        backgroundColor: '#F3F2F9', 
+        backgroundColor: '#F3FBF7', 
         borderRadius: '99px', 
         overflow: 'hidden',
         marginBottom: '16px'

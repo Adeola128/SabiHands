@@ -1,22 +1,21 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { findCertificate } from '../lib/certificates';
 import type { VerifiedCertificate } from '../lib/certificates';
 import { img } from './helpers';
 import { Tick } from './parts';
 
 /** Looks up a certificate by its code. Also the whole of the /verify page, where it is the page heading. */
-export const CertificateCheck: React.FC<{ asPage?: boolean }> = ({ asPage = false }) => {
+export const CertificateCheck: React.FC<{ asPage?: boolean; startWith?: string }> = ({ asPage = false, startWith = '' }) => {
   const Heading = asPage ? 'h1' : 'h2';
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(startWith);
   const [found, setFound] = useState<VerifiedCertificate | null>(null);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState('');
   const card = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const check = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!code.trim()) {
+  const look = async (wanted: string) => {
+    if (!wanted.trim()) {
       setMessage('Type the code on the certificate first.');
       input.current?.focus();
       return;
@@ -24,7 +23,7 @@ export const CertificateCheck: React.FC<{ asPage?: boolean }> = ({ asPage = fals
     setChecking(true);
     setMessage('Checking.');
     try {
-      const result = await findCertificate(code);
+      const result = await findCertificate(wanted);
       setFound(result);
       setMessage(result ? 'This one is real. See the details on the card.' : 'We don’t have a certificate with that code. Check it and try again.');
       if (result && window.innerWidth < 1060) card.current?.scrollIntoView?.({ block: 'center' });
@@ -35,6 +34,19 @@ export const CertificateCheck: React.FC<{ asPage?: boolean }> = ({ asPage = fals
       setChecking(false);
     }
   };
+
+  const check = (event: React.FormEvent) => {
+    event.preventDefault();
+    look(code);
+  };
+
+  // Someone scanned a certificate or followed its link: check it for them
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startWith || started.current) return;
+    started.current = true;
+    look(startWith);
+  });
 
   const label = checking ? 'Checking' : found ? 'Verified' : 'Sample certificate';
 

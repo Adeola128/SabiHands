@@ -1,3 +1,4 @@
+import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -100,7 +101,7 @@ const GigDetail: React.FC = () => {
                 <span>Spots filled</span>
                 <span style={{ color: 'var(--ink)' }}>0 / {gig.type === 'skilled' ? '1' : 'Unlimited'}</span>
               </div>
-              <div style={{ height: '6px', backgroundColor: '#E4E1F5', borderRadius: '3px', overflow: 'hidden' }}>
+              <div style={{ height: '6px', backgroundColor: '#D6E8DF', borderRadius: '3px', overflow: 'hidden' }}>
                 <div style={{ width: '60%', height: '100%', background: 'linear-gradient(90deg, var(--teal-400), var(--teal-600))', borderRadius: '3px' }} />
               </div>
             </div>
@@ -108,7 +109,7 @@ const GigDetail: React.FC = () => {
             <motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              animate={{ boxShadow: ['0 4px 12px rgba(83,74,183,0.2)', '0 4px 20px rgba(83,74,183,0.4)', '0 4px 12px rgba(83,74,183,0.2)'] }}
+              animate={{ boxShadow: ['0 4px 12px rgba(11, 18, 56, 0.2)', '0 4px 20px rgba(11, 18, 56, 0.4)', '0 4px 12px rgba(11, 18, 56, 0.2)'] }}
               transition={{ boxShadow: { repeat: Infinity, duration: 2, ease: "easeInOut" } }}
               style={{ marginBottom: '8px' }}
             >
@@ -200,24 +201,24 @@ const GigDetail: React.FC = () => {
         >
           {/* Hero cover */}
           <div className="dash-card" style={{ marginBottom: '24px', overflow: 'hidden', padding: 0 }}>
-            <div style={{ height: '240px', backgroundImage: `url(${gig.image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(gig.title)}&background=random&size=800`})`, backgroundSize: 'cover', backgroundPosition: 'center', position: 'relative' }}>
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 40%, rgba(15,12,41,0.7) 100%)' }} />
+            <div style={{ height: '240px', backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center', position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 40%, rgba(11, 18, 56, 0.7) 100%)' }} />
               <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px' }}>
                 <div style={{ display: 'inline-block', padding: '4px 12px', backgroundColor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)', borderRadius: '99px', fontSize: '12px', fontWeight: 700, color: 'var(--white)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '10px', border: '1px solid rgba(255,255,255,0.3)' }}>
                   {gig.type === 'skilled' ? 'Skilled Role' : 'Physical Event Support'}
                 </div>
-                <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--white)', margin: 0, lineHeight: 1.2, textShadow: '0 2px 8px rgba(0,0,0,0.3)' }}>
+                <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--white)', margin: 0, lineHeight: 1.2, textShadow: '0 2px 8px rgba(11, 18, 56, 0.3)' }}>
                   {gig.title}
                 </h1>
               </div>
             </div>
 
             {/* Tags row */}
-            <div style={{ padding: '16px 24px', display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #E4E1F5' }}>
+            <div style={{ padding: '16px 24px', display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #D6E8DF' }}>
               <span className={`tag ${gig.type === 'skilled' ? 'skilled' : 'physical'}`}>{gig.type === 'skilled' ? 'Skilled' : 'Physical'}</span>
               <span className="tag category">Environment</span>
-              <span className="tag skilled" style={{ backgroundColor: '#D4EDDA', color: '#155724' }}>Open to all</span>
-              <span className="tag physical" style={{ backgroundColor: '#F3F2F9', color: '#534AB7' }}>
+              <span className="tag skilled" style={{ backgroundColor: '#C9FAE3', color: '#0B5A38' }}>Open to all</span>
+              <span className="tag physical" style={{ backgroundColor: '#F3FBF7', color: '#0B1238' }}>
                 {(gig.location || 'Remote') === 'Remote' ? '🌐 Remote' : `📍 ${gig.location}`}
               </span>
             </div>

@@ -229,7 +229,7 @@ const IssueCertificates: React.FC = () => {
           <div className="dash-card-padding">
             <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Organization Logo</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '8px', backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #E4E1F5' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '8px', backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #D6E8DF' }}>
                 {gig.organizations?.logo_url ? (
                   <img src={gig.organizations.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
@@ -237,7 +237,7 @@ const IssueCertificates: React.FC = () => {
                 )}
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '6px', fontWeight: 600, fontSize: '12px', cursor: 'pointer', color: 'var(--ink)' }}>
+                <label style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: 'var(--white)', border: '1.5px solid #D6E8DF', borderRadius: '6px', fontWeight: 600, fontSize: '12px', cursor: 'pointer', color: 'var(--ink)' }}>
                   {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoUpload} disabled={uploadingLogo} />
                 </label>
@@ -294,7 +294,7 @@ const IssueCertificates: React.FC = () => {
                           const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
                           const isPreview = previewId === volId;
                           return (
-                          <div key={app.id} onClick={() => setPreviewId(volId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: isPreview ? 'var(--purple-50)' : 'var(--paper)', borderRadius: '10px', border: `1px solid ${isPreview ? 'var(--purple-400)' : '#E4E1F5'}`, cursor: 'pointer', transition: 'all 0.2s' }}>
+                          <div key={app.id} onClick={() => setPreviewId(volId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: isPreview ? 'var(--purple-50)' : 'var(--paper)', borderRadius: '10px', border: `1px solid ${isPreview ? 'var(--purple-400)' : '#D6E8DF'}`, cursor: 'pointer', transition: 'all 0.2s' }}>
                             <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', fontFamily: 'var(--display)', flexShrink: 0 }}>
                               {initials}
                             </div>
@@ -305,7 +305,7 @@ const IssueCertificates: React.FC = () => {
                                 onChange={(e) => setNames(prev => ({ ...prev, [volId]: e.target.value }))}
                                 onClick={(e) => { e.stopPropagation(); setPreviewId(volId); }}
                                 onFocus={() => setPreviewId(volId)}
-                                style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', border: '1px solid transparent', borderBottom: '1px solid #D1CEDF', outline: 'none', background: 'transparent', padding: '2px 0', width: '100%' }}
+                                style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', border: '1px solid transparent', borderBottom: '1px solid #B4D2C5', outline: 'none', background: 'transparent', padding: '2px 0', width: '100%' }}
                                 placeholder="Certificate Name"
                               />
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
@@ -324,7 +324,7 @@ const IssueCertificates: React.FC = () => {
                                   onChange={(e) => setComments(prev => ({ ...prev, [volId]: e.target.value }))}
                                   onClick={(e) => { e.stopPropagation(); setPreviewId(volId); }}
                                   onFocus={() => setPreviewId(volId)}
-                                  style={{ marginTop: '8px', padding: '8px', fontSize: '12px', border: '1px solid #D1CEDF', borderRadius: '4px', resize: 'vertical', minHeight: '40px', width: '100%', fontFamily: 'var(--sans)' }}
+                                  style={{ marginTop: '8px', padding: '8px', fontSize: '12px', border: '1px solid #B4D2C5', borderRadius: '4px', resize: 'vertical', minHeight: '40px', width: '100%', fontFamily: 'var(--sans)' }}
                                 />
                               ) : null}
                             </div>
@@ -341,19 +341,19 @@ const IssueCertificates: React.FC = () => {
                       <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preview</h3>
                       
                       {/* Mini Cert Preview (Premium redesign) */}
-                      <div style={{ backgroundColor: '#ffffff', position: 'relative', border: '1px solid #E4E1F5', borderRadius: '4px', boxShadow: '0 20px 40px -10px rgba(83,74,183,0.15)', overflow: 'hidden', aspectRatio: '1.414 / 1', display: 'flex', flexDirection: 'column', fontSize: '0.6rem' }}>
+                      <div style={{ backgroundColor: '#ffffff', position: 'relative', border: '1px solid #D6E8DF', borderRadius: '4px', boxShadow: '0 20px 40px -10px rgba(11, 18, 56, 0.15)', overflow: 'hidden', aspectRatio: '1.414 / 1', display: 'flex', flexDirection: 'column', fontSize: '0.6rem' }}>
                         
                         {/* Top-left Geometric Banner */}
                         <div style={{ position: 'absolute', top: 0, left: '5%', width: '15%', height: '45%', zIndex: 0 }}>
                            <svg viewBox="0 0 100 200" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
                              <polygon points="0,0 100,0 100,160 50,200 0,160" fill="var(--purple-900)" />
-                             <polygon points="100,140 100,180 80,160" fill="var(--teal-500)" />
+                             <polygon points="100,140 100,180 80,160" fill="#2BFFA0" />
                            </svg>
                         </div>
                         {/* Bottom-right Geometric Shape */}
                         <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20%', height: '25%', zIndex: 0 }}>
                            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-                             <polygon points="100,0 100,100 0,100" fill="var(--purple-900)" />
+                             <polygon points="100,0 100,100 0,100" fill="#2BFFA0" />
                            </svg>
                         </div>
                         
@@ -371,7 +371,7 @@ const IssueCertificates: React.FC = () => {
                           </div>
                           
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=https://Ralvo.com/verify/preview" alt="QR Code" style={{ width: '40px', height: '40px' }} />
+                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=https://www.ralvo.com.ng/verify/preview" alt="QR Code" style={{ width: '40px', height: '40px' }} />
                           </div>
                         </div>
 
@@ -384,7 +384,7 @@ const IssueCertificates: React.FC = () => {
                         <div style={{ zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2% 5% 2% 22%', position: 'relative' }}>
                           <p style={{ color: 'var(--muted)', fontSize: '0.55rem', margin: '0 0 4px', fontWeight: 500 }}>This is to acknowledge</p>
                           
-                          <div style={{ fontFamily: 'var(--display)', fontSize: '1.6rem', color: 'var(--ink)', fontWeight: 600, paddingBottom: '4px', marginBottom: '8px', borderBottom: '1px solid #E4E1F5', textAlign: 'left' }}>
+                          <div style={{ fontFamily: 'var(--display)', fontSize: '1.6rem', color: 'var(--ink)', fontWeight: 600, paddingBottom: '4px', marginBottom: '8px', borderBottom: '1px solid #D6E8DF', textAlign: 'left' }}>
                             {previewId ? (names[previewId] || '[Volunteer Name]') : '[Volunteer Name]'}
                           </div>
                           
@@ -392,7 +392,7 @@ const IssueCertificates: React.FC = () => {
                           <div style={{ fontSize: '0.75rem', color: 'var(--ink)', fontWeight: 600, marginBottom: '2px', textTransform: 'uppercase' }}>{gig.title}</div>
                           <p style={{ color: 'var(--muted)', fontSize: '0.45rem', margin: '0 0 8px', fontWeight: 500 }}>by completing all required volunteer service hours with {gig.organizations?.name}.</p>
                           
-                          <div style={{ borderBottom: '1px solid #E4E1F5', paddingBottom: '4px', marginBottom: '8px', display: 'flex', alignItems: 'center' }}>
+                          <div style={{ borderBottom: '1px solid #D6E8DF', paddingBottom: '4px', marginBottom: '8px', display: 'flex', alignItems: 'center' }}>
                              <span style={{ fontSize: '0.45rem', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {attendees.length > 0 ? attendees[0].hours : 0} HOURS.</span>
                           </div>
                         </div>
@@ -420,8 +420,8 @@ const IssueCertificates: React.FC = () => {
                   </div>
                 )}
 
-                <div style={{ padding: '24px', backgroundColor: '#FAFAFC', borderTop: '1px solid #E4E1F5', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <button onClick={handleIssue} disabled={issuing || attendees.length === 0} style={{ padding: '14px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '15px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(83,74,183,0.3)', opacity: (issuing || attendees.length === 0) ? 0.7 : 1 }}>
+                <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderTop: '1px solid #D6E8DF', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                  <button onClick={handleIssue} disabled={issuing || attendees.length === 0} style={{ padding: '14px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '15px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(11, 18, 56, 0.3)', opacity: (issuing || attendees.length === 0) ? 0.7 : 1 }}>
                     {issuing ? 'Issuing...' : `Issue ${attendees.length} Certificates`}
                   </button>
                 </div>
@@ -432,9 +432,9 @@ const IssueCertificates: React.FC = () => {
               <div className="dash-card">
                 <div style={{ background: 'linear-gradient(135deg, var(--purple-900) 0%, var(--purple-600) 100%)', padding: '64px 32px', textAlign: 'center', borderRadius: '16px', position: 'relative', overflow: 'hidden' }}>
                   <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '200px', height: '200px', borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
-                  <div style={{ position: 'absolute', bottom: '-50px', left: '-20px', width: '160px', height: '160px', borderRadius: '50%', background: 'rgba(45,212,191,0.1)' }} />
+                  <div style={{ position: 'absolute', bottom: '-50px', left: '-20px', width: '160px', height: '160px', borderRadius: '50%', background: 'rgba(43, 255, 160, 0.1)' }} />
 
-                  <div style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: '0 12px 28px rgba(29,158,117,0.3)' }}>
+                  <div style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: '0 12px 28px rgba(43, 255, 160, 0.3)' }}>
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>
                   </div>
                   

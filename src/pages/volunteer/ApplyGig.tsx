@@ -1,3 +1,4 @@
+import { Logo } from '../../redesign/parts';
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -149,8 +150,7 @@ const ApplyGig: React.FC = () => {
       
       <nav className="apply-nav">
         <div className="apply-nav-inner">
-          <svg className="apply-nav-mark" viewBox="0 0 100 100"><path d="M20 15 L75 50" fill="none" stroke="#7F77DD" strokeWidth="16" strokeLinecap="round"/><path d="M20 85 L75 50" fill="none" stroke="#1D9E75" strokeWidth="16" strokeLinecap="round"/></svg>
-          <span className="apply-nav-name">Ralvo</span>
+          <Logo height={30} />
           <Link to={`/gig/${gig.slug || gig.id}`} className="apply-nav-back">← Back to gig</Link>
         </div>
       </nav>
@@ -167,15 +167,15 @@ const ApplyGig: React.FC = () => {
 
           <div className="gig-meta">
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#7F77DD' }}></span>
+              <span className="dot" style={{ background: '#1E2F86' }}></span>
               <div><span className="label">Type</span><span className="value">{gig.type === 'skilled' ? 'Skilled' : 'Physical'}</span></div>
             </div>
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#1D9E75' }}></span>
+              <span className="dot" style={{ background: '#0B7A4B' }}></span>
               <div><span className="label">Location</span><span className="value">{gig.location || 'Remote'}</span></div>
             </div>
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#5DCAA5' }}></span>
+              <span className="dot" style={{ background: '#A8ECCE' }}></span>
               <div><span className="label">Commitment</span><span className="value">{gig.hours_required ? `${gig.hours_required} Hours` : 'Flexible'}</span></div>
             </div>
           </div>

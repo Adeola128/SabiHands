@@ -105,7 +105,7 @@ const PersonCard: React.FC<PersonCardProps> = ({ item, onConnect }) => {
     <motion.div className="rec-card" variants={fadeUpVariant}>
       <div className="rec-card-cover" style={item.cover_image_url ? { backgroundImage: `url(${item.cover_image_url})` } : undefined} aria-hidden="true" />
       <div className="rec-card-avatar-wrap">
-        <img className="rec-card-avatar" src={item.display_avatar || '/images/hero_illustration.png'} alt={item.display_name} loading="lazy" />
+        <img className="rec-card-avatar" src={item.display_avatar || '/icon-192.png'} alt={item.display_name} loading="lazy" />
       </div>
       <div className="rec-card-body">
         <div className="rec-card-name-row">
@@ -146,7 +146,7 @@ const OrgCard: React.FC<OrgCardProps> = ({ item, onFollow }) => {
     <motion.div className="rec-card" variants={fadeUpVariant}>
       <div className="rec-card-cover" style={item.cover_image_url ? { backgroundImage: `url(${item.cover_image_url})` } : undefined} aria-hidden="true" />
       <div className="rec-card-avatar-wrap">
-        <img className="rec-card-avatar org" src={item.display_avatar || '/images/hero_illustration.png'} alt={item.display_name} loading="lazy" />
+        <img className="rec-card-avatar org" src={item.display_avatar || '/icon-192.png'} alt={item.display_name} loading="lazy" />
       </div>
       <div className="rec-card-body">
         <div className="rec-card-name-row">

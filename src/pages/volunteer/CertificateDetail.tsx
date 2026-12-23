@@ -1,3 +1,4 @@
+import { toast } from 'react-hot-toast';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -5,7 +6,6 @@ import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import './VolunteerPages.css';
 // @ts-ignore
-import html2pdf from 'html2pdf.js';
 
 const CertificateDetail: React.FC = () => {
   const { id } = useParams(); // This is the verification_code
@@ -17,23 +17,28 @@ const CertificateDetail: React.FC = () => {
 
   const handleCopy = () => {
     if (cert && cert.code) {
-      navigator.clipboard.writeText(`https://Ralvo.com/verify/${cert.code}`);
+      navigator.clipboard.writeText(`https://www.ralvo.com.ng/verify/${cert.code}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     const element = document.getElementById('certificate-node');
     if (!element) return;
-    const opt = {
-      margin:       0,
-      filename:     `Certificate-${cert.name.replace(/\s+/g, '-')}.pdf`,
-      image:        { type: 'jpeg' as const, quality: 0.98 },
-      html2canvas:  { scale: 2, useCORS: true },
-      jsPDF:        { unit: 'in' as const, format: 'letter' as const, orientation: 'landscape' as const }
-    };
-    html2pdf().set(opt).from(element).save();
+    try {
+      const [{ toJpeg }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')]);
+      const picture = { pixelRatio: 2400 / element.offsetWidth, quality: 0.95, backgroundColor: '#ffffff', style: { borderRadius: '0', boxShadow: 'none', border: '0' } };
+      // Safari leaves out fonts and pictures the first time, so the second one is the one we keep.
+      await toJpeg(element, picture);
+      const page = await toJpeg(element, picture);
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      pdf.addImage(page, 'JPEG', 0, 0, 297, 210);
+      pdf.save(`Ralvo-certificate-${cert.name.trim().replace(/\s+/g, '-')}.pdf`);
+    } catch (error) {
+      console.error('Could not make the PDF', error);
+      toast.error('The PDF didn’t work. Try again.');
+    }
   };
 
   useEffect(() => {
@@ -93,6 +98,14 @@ const CertificateDetail: React.FC = () => {
   if (fetchError) return <div style={{ padding: '48px', textAlign: 'center', color: 'red' }}>Error fetching certificate: {fetchError}</div>;
   if (!cert) return <div style={{ padding: '48px', textAlign: 'center' }}>Certificate not found.</div>;
 
+  const linkedIn = `https://www.linkedin.com/profile/add?${new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: `Volunteer: ${cert.gig}`,
+    organizationName: 'Ralvo',
+    certUrl: `https://www.ralvo.com.ng/verify/${cert.code}`,
+    certId: cert.code || '',
+  })}`;
+
   return (
     <>
       {/* â”€â”€ SIDEBAR â”€â”€ */}
@@ -119,7 +132,7 @@ const CertificateDetail: React.FC = () => {
 
         <div className="dash-card">
           <div className="dash-card-padding">
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#E6FAF4', color: 'var(--teal-700)', padding: '6px 12px', borderRadius: '99px', fontSize: '13px', fontWeight: 700, marginBottom: '12px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#E2FCF0', color: 'var(--teal-700)', padding: '6px 12px', borderRadius: '99px', fontSize: '13px', fontWeight: 700, marginBottom: '12px' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
               Verified
             </div>
@@ -133,22 +146,25 @@ const CertificateDetail: React.FC = () => {
           <div className="dash-card-padding">
             <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>Share</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <button
-                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: '#0A66C2', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%' }}
+              <a
+                href={linkedIn}
+                target="_blank"
+                rel="noreferrer"
+                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: '#0B1238', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                 Add to LinkedIn
-              </button>
+              </a>
               <button
                 onClick={handleCopy}
-                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: copied ? '#E6FAF4' : 'var(--paper)', color: copied ? 'var(--teal-700)' : 'var(--ink)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%', transition: 'all 0.2s ease' }}
+                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: copied ? '#E2FCF0' : 'var(--paper)', color: copied ? 'var(--teal-700)' : 'var(--ink)', border: '1.5px solid #D6E8DF', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%', transition: 'all 0.2s ease' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                 {copied ? 'Copied!' : 'Copy Verify Link'}
               </button>
               <button
                 onClick={handleDownloadPDF}
-                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%' }}
+                style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #D6E8DF', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', width: '100%' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 Download PDF
@@ -166,82 +182,84 @@ const CertificateDetail: React.FC = () => {
       {/* ── MAIN CONTENT: The Certificate ── */}
       <div className="main-content">
         <motion.div
+          style={{ containerType: 'inline-size' }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 50 }}
         >
           {/* Outer certificate frame */}
-          <div id="certificate-node" style={{ backgroundColor: '#ffffff', position: 'relative', border: '1px solid #E4E1F5', borderRadius: '8px', boxShadow: '0 30px 60px -15px rgba(83,74,183,0.15)', overflow: 'hidden', aspectRatio: '1.414 / 1', display: 'flex', flexDirection: 'column' }}>
+          <div id="certificate-node" style={{ backgroundColor: '#ffffff', position: 'relative', border: '1px solid #D6E8DF', borderRadius: '8px', boxShadow: '0 30px 60px -15px rgba(11, 18, 56, 0.15)', overflow: 'hidden', aspectRatio: '1.414 / 1', display: 'flex', flexDirection: 'column' }}>
             
             {/* Top-left Geometric Banner */}
             <div style={{ position: 'absolute', top: 0, left: '5%', width: '15%', height: '45%', zIndex: 0 }}>
                <svg viewBox="0 0 100 200" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
                  <polygon points="0,0 100,0 100,160 50,200 0,160" fill="var(--purple-900)" />
-                 <polygon points="100,140 100,180 80,160" fill="var(--teal-500)" />
+                 <polygon points="100,140 100,180 80,160" fill="#2BFFA0" />
                </svg>
+               <img src="/images/redesign/ralvo-light.svg" alt="Ralvo" style={{ position: 'absolute', top: '16%', left: '14%', width: '72%' }} />
             </div>
             {/* Bottom-right Geometric Shape */}
             <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20%', height: '25%', zIndex: 0 }}>
                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-                 <polygon points="100,0 100,100 0,100" fill="var(--purple-900)" />
+                 <polygon points="100,0 100,100 0,100" fill="#2BFFA0" />
                </svg>
             </div>
             
             {/* Header: Logos */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 1, padding: '5% 5% 2% 22%', marginBottom: 'auto', position: 'relative' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1.702cqw' }}>
                  {cert.org_logo ? (
-                   <img src={cert.org_logo} alt="Org Logo" style={{ maxWidth: '60px', maxHeight: '60px', objectFit: 'contain' }} />
+                   <img src={cert.org_logo} alt="Org Logo" style={{ maxWidth: '6.383cqw', maxHeight: '6.383cqw', objectFit: 'contain' }} />
                  ) : (
-                   <div style={{ width: '60px', height: '60px', backgroundColor: 'var(--purple-50)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-700)', fontWeight: 700, fontSize: '18px' }}>
+                   <div style={{ width: '6.383cqw', height: '6.383cqw', backgroundColor: 'var(--purple-50)', borderRadius: '0.851cqw', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-700)', fontWeight: 700, fontSize: '1.915cqw' }}>
                      {cert.org?.substring(0,2).toUpperCase()}
                    </div>
                  )}
-                 <span style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--ink)' }}>{cert.org || 'Organization Name'}</span>
+                 <span style={{ fontSize: '2.043cqw', fontWeight: 600, color: 'var(--ink)' }}>{cert.org || 'Organization Name'}</span>
               </div>
               
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-                 <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://Ralvo.com/verify/${cert.code}`} alt="QR Code" style={{ width: '80px', height: '80px' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.851cqw' }}>
+                 <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.ralvo.com.ng/verify/${cert.code}`} alt="QR Code" style={{ width: '8.511cqw', height: '8.511cqw' }} />
               </div>
             </div>
 
             {/* Title Section */}
             <div style={{ padding: '0 5% 0 22%', zIndex: 1, position: 'relative' }}>
-              <h1 style={{ fontFamily: 'var(--display)', fontSize: '1.8rem', color: 'var(--purple-900)', margin: '0 0 8px', letterSpacing: '0.05em', fontWeight: 600, textTransform: 'uppercase' }}>CERTIFICATE OF VOLUNTEER SERVICE</h1>
+              <h1 style={{ fontFamily: 'var(--display)', fontSize: '3.064cqw', color: 'var(--purple-900)', margin: '0 0 0.851cqw', letterSpacing: '0.05em', fontWeight: 600, textTransform: 'uppercase' }}>CERTIFICATE OF VOLUNTEER SERVICE</h1>
             </div>
 
             {/* Body Content */}
             <div style={{ zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2% 5% 2% 22%', position: 'relative' }}>
-              <p style={{ color: 'var(--muted)', fontSize: '1.1rem', margin: '0 0 8px', fontWeight: 500 }}>This is to acknowledge</p>
+              <p style={{ color: 'var(--muted)', fontSize: '1.872cqw', margin: '0 0 0.851cqw', fontWeight: 500 }}>This is to acknowledge</p>
               
-              <div style={{ fontFamily: 'var(--display)', fontSize: '3.2rem', color: 'var(--ink)', fontWeight: 600, paddingBottom: '8px', marginBottom: '16px', borderBottom: '2px solid #E4E1F5', textAlign: 'left' }}>
+              <div style={{ fontFamily: 'var(--display)', fontSize: '5.447cqw', lineHeight: 1.15, color: 'var(--ink)', fontWeight: 900, fontStretch: '118%', letterSpacing: '-0.04em', paddingBottom: '0.851cqw', marginBottom: '1.702cqw', borderBottom: '2px solid #D6E8DF', textAlign: 'left' }}>
                 {cert.name}
               </div>
               
-              <p style={{ color: 'var(--muted)', fontSize: '1.1rem', margin: '0 0 4px', fontWeight: 500 }}>has successfully completed</p>
-              <div style={{ fontSize: '1.5rem', color: 'var(--ink)', fontWeight: 600, marginBottom: '4px', textTransform: 'uppercase' }}>{cert.gig}</div>
-              <p style={{ color: 'var(--muted)', fontSize: '0.9rem', margin: '0 0 16px', fontWeight: 500 }}>by completing all required volunteer service hours with {cert.org}.</p>
+              <p style={{ color: 'var(--muted)', fontSize: '1.872cqw', margin: '0 0 0.426cqw', fontWeight: 500 }}>has successfully completed</p>
+              <div style={{ fontSize: '2.553cqw', color: 'var(--ink)', fontWeight: 600, marginBottom: '0.426cqw', textTransform: 'uppercase' }}>{cert.gig}</div>
+              <p style={{ color: 'var(--muted)', fontSize: '1.532cqw', margin: '0 0 1.702cqw', fontWeight: 500 }}>by completing all required volunteer service hours with {cert.org}.</p>
               
-              <div style={{ borderBottom: '2px solid #E4E1F5', paddingBottom: '8px', marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-                 <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {cert.hours} HOURS.</span>
+              <div style={{ borderBottom: '2px solid #D6E8DF', paddingBottom: '0.851cqw', marginBottom: '1.702cqw', display: 'flex', alignItems: 'center' }}>
+                 <span style={{ fontSize: '1.532cqw', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {cert.hours} HOURS.</span>
               </div>
             </div>
 
             {/* Footer */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', zIndex: 1, padding: '0 5% 5% 22%', marginTop: 'auto', position: 'relative' }}>
               <div style={{ flex: 1, textAlign: 'left' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ink)' }}>Authorized by Ralvo</div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>Verification Partner</div>
+                <div style={{ fontSize: '1.872cqw', fontWeight: 700, color: 'var(--ink)' }}>Authorized by Ralvo</div>
+                <div style={{ fontSize: '1.532cqw', color: 'var(--muted)' }}>Verification Partner</div>
               </div>
               
               <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ink)' }}>{cert.date}</div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>Issue Date</div>
+                <div style={{ fontSize: '1.872cqw', fontWeight: 700, color: 'var(--ink)' }}>{cert.date}</div>
+                <div style={{ fontSize: '1.532cqw', color: 'var(--muted)' }}>Issue Date</div>
               </div>
               
               <div style={{ flex: 1, textAlign: 'right' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ink)' }}>{certIdDisplay}</div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>Certificate ID</div>
+                <div style={{ fontSize: '1.872cqw', fontWeight: 700, color: 'var(--ink)' }}>{certIdDisplay}</div>
+                <div style={{ fontSize: '1.532cqw', color: '#0B1238' }}>Certificate ID</div>
               </div>
             </div>
           </div>

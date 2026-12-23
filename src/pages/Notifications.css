@@ -57,7 +57,7 @@
   padding: 0 32px;
   width: 100%;
   margin-top: 24px;
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #D6E8DF;
   background-color: var(--white);
   overflow-x: auto;
   scrollbar-width: none;
@@ -117,7 +117,7 @@
   display: flex;
   gap: 20px;
   padding: 24px 32px;
-  border-bottom: 1px solid #F0EDF8;
+  border-bottom: 1px solid #E6F3EC;
   transition: background-color 0.2s;
   align-items: flex-start;
   position: relative;
@@ -130,7 +130,7 @@
 }
 
 .notification-item.unread {
-  background-color: #FAFAFC;
+  background-color: #F3FBF7;
 }
 
 .notification-icon {
@@ -196,7 +196,7 @@
 .notification-dismiss {
   background: none;
   border: none;
-  color: #D1CEDF;
+  color: #B4D2C5;
   cursor: pointer;
   padding: 6px;
   border-radius: 8px;
@@ -208,7 +208,7 @@
 }
 
 .notification-dismiss:hover {
-  background-color: #FAFAFC;
+  background-color: #F3FBF7;
   color: var(--muted);
 }
 

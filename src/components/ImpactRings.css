@@ -5,7 +5,7 @@
   background: white;
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(11, 18, 56, 0.05);
   max-width: 300px;
   margin: 0 auto;
 }
@@ -18,13 +18,13 @@
 .impact-header h3 {
   margin: 0 0 4px 0;
   font-size: 1.2rem;
-  color: #333;
+  color: #0B1238;
 }
 
 .period-text {
   margin: 0;
   font-size: 0.85rem;
-  color: #666;
+  color: #3B4468;
 }
 
 .ring-wrapper {
@@ -61,18 +61,18 @@
 .current {
   font-size: 2rem;
   font-weight: bold;
-  color: #333;
+  color: #0B1238;
 }
 
 .divider {
   font-size: 1.2rem;
-  color: #999;
+  color: #5B6485;
   margin: 0 4px;
 }
 
 .target {
   font-size: 1.2rem;
-  color: #666;
+  color: #3B4468;
 }
 
 .impact-footer {
@@ -84,7 +84,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #666;
+  color: #3B4468;
   font-size: 0.9rem;
   margin: 0;
 }
@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #4CAF50;
+  color: #0B7A4B;
   font-weight: 600;
   font-size: 0.95rem;
   margin: 0;

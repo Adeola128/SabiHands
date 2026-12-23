@@ -1,3 +1,4 @@
+import { coverFor, letterMark } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -127,7 +128,7 @@ const OrganizationProfile: React.FC = () => {
       {/* ── HERO SECTION ── */}
       <div className="public-hero-card">
         {/* Cover Photo Area */}
-        <div className="public-cover-area" style={{ backgroundImage: org?.cover_url ? `url(${org.cover_url})` : undefined }}>
+        <div className="public-cover-area" style={{ backgroundImage: `url(${org?.cover_url || '/images/redesign/cover.svg'})` }}>
           {uploadingCover && <div className="uploading-overlay">Uploading...</div>}
           <label className="image-edit-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -176,7 +177,7 @@ const OrganizationProfile: React.FC = () => {
                   </>
                 )}
                 <span className="public-meta-dot">•</span>
-                <span style={{ fontWeight: 600, color: 'rgba(0,0,0,0.9)' }}>{(stats as any).followers || 0} followers</span>
+                <span style={{ fontWeight: 600, color: '#0B1238' }}>{(stats as any).followers || 0} followers</span>
               </div>
 
               <div className="public-hero-actions">
@@ -231,14 +232,14 @@ const OrganizationProfile: React.FC = () => {
                 gigs.map(gig => (
                   <div key={gig.id} className="li-post-card">
                     <div className="li-post-header">
-                      <img src={org?.logo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(org?.name || 'O')}`} alt={org?.name} className="li-post-logo" />
+                      <img src={org?.logo_url || letterMark(org?.name)} alt={org?.name} className="li-post-logo" />
                       <div className="li-post-meta">
                         <strong>{org?.name}</strong>
                         <span>{org?.location || 'Nigeria'}</span>
                         <span>Posted {new Date(gig.created_at).toLocaleDateString()}</span>
                       </div>
                       <div style={{ marginLeft: 'auto' }}>
-                        <span style={{ fontSize: '12px', fontWeight: 600, padding: '4px 8px', borderRadius: '4px', backgroundColor: gig.status === 'published' ? '#E6F4EA' : '#FCE8E6', color: gig.status === 'published' ? '#137333' : '#C5221F' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 600, padding: '4px 8px', borderRadius: '4px', backgroundColor: gig.status === 'published' ? '#E2FCF0' : '#FCE8E6', color: gig.status === 'published' ? '#0B5A38' : '#C5221F' }}>
                           {gig.status.toUpperCase()}
                         </span>
                       </div>
@@ -249,13 +250,7 @@ const OrganizationProfile: React.FC = () => {
                       <p>{gig.description ? gig.description.substring(0, 200) + '...' : 'Manage applicants for this role.'}</p>
                     </div>
                     
-                    {gig.image_url ? (
-                      <img src={gig.image_url} alt={gig.title} className="li-post-image" />
-                    ) : (
-                      <div className="li-post-image" style={{ backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(0,0,0,0.4)', fontSize: '24px', fontWeight: 600 }}>
-                        <span style={{ padding: '24px', textAlign: 'center' }}>{gig.title}</span>
-                      </div>
-                    )}
+                    <img src={coverFor(gig.image_url, gig.id)} alt="" className="li-post-image" />
 
                     <div className="li-post-footer">
                       <Link to={`/dashboard/org/gigs/${gig.id}`} className="li-post-action-btn">
@@ -285,13 +280,13 @@ const OrganizationProfile: React.FC = () => {
               <p className="bento-about-text">Monitor your organization's impact and reach on Ralvo.</p>
               
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginTop: '24px' }}>
-                <div style={{ padding: '24px', border: '1px solid #EBEBEB', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0a66c2' }}>{stats.gigs}</div>
-                  <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Total Roles Posted</div>
+                <div style={{ padding: '24px', border: '1px solid #D6E8DF', borderRadius: '8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0B1238' }}>{stats.gigs}</div>
+                  <div style={{ fontSize: '14px', color: '#4A5377' }}>Total Roles Posted</div>
                 </div>
-                <div style={{ padding: '24px', border: '1px solid #EBEBEB', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#01754f' }}>{stats.volunteers}</div>
-                  <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Total Volunteers Reached</div>
+                <div style={{ padding: '24px', border: '1px solid #D6E8DF', borderRadius: '8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0B7A4B' }}>{stats.volunteers}</div>
+                  <div style={{ fontSize: '14px', color: '#4A5377' }}>Total Volunteers Reached</div>
                 </div>
               </div>
             </div>
@@ -318,7 +313,7 @@ const OrganizationProfile: React.FC = () => {
                 </span>
               </div>
 
-              <div className="li-sidebar-item" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #EBEBEB' }}>
+              <div className="li-sidebar-item" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #D6E8DF' }}>
                 <span className="li-sidebar-label">Need Help?</span>
                 <span className="li-sidebar-value">
                   Contact support for assistance with managing your roles or volunteers.

@@ -19,7 +19,7 @@
 }
 
 .community-nav-item svg {
-  color: #A5A0C3;
+  color: #5B6485;
   transition: color 0.2s ease;
 }
 
@@ -44,12 +44,12 @@
 }
 .trending-topic span.hash {
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   font-size: 14px;
 }
 .trending-topic span.posts {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
 }
 
 .composer-card {
@@ -68,15 +68,15 @@
   background: var(--white);
   padding: 0 16px;
   border-radius: 24px;
-  border: 1px solid #e0dfdc;
+  border: 1px solid #D6E8DF;
   height: 48px;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 8px rgba(11, 18, 56, 0.02);
 }
 
 .community-search-bar:focus-within {
-  border-color: #0a66c2;
-  box-shadow: 0 0 0 1px #0a66c2, 0 4px 12px rgba(10, 102, 194, 0.1);
+  border-color: #0B1238;
+  box-shadow: 0 0 0 1px #0B1238, 0 4px 12px rgba(11, 18, 56, 0.1);
   transform: translateY(-1px);
 }
 
@@ -87,7 +87,7 @@
 }
 
 .community-search-bar:focus-within .community-search-icon {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 .community-search-input {
@@ -97,11 +97,11 @@
   height: 100%;
   font-size: 15px;
   background: transparent;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .community-search-input::placeholder {
-  color: rgba(0,0,0,0.5);
+  color: rgba(11, 18, 56, 0.5);
 }
 
 .community-sidebar-header {
@@ -128,7 +128,7 @@
   object-fit: cover;
   margin-top: -36px;
   background-color: var(--white);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(11, 18, 56, 0.1);
   z-index: 2;
 }
 
@@ -152,7 +152,7 @@
 .composer-textarea {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #b2b2b2;
+  border: 1px solid #B4D2C5;
   border-radius: 35px;
   padding: 12px 16px;
   font-size: 14px;
@@ -160,7 +160,7 @@
   font-weight: 600;
   resize: vertical;
   background: var(--white);
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   outline: none;
   transition: all 0.2s ease;
   cursor: text;
@@ -169,11 +169,11 @@
 .composer-textarea:focus,
 .composer-textarea:active,
 .composer-textarea.expanded {
-  border-color: #0a66c2;
-  box-shadow: 0 0 0 1px #0a66c2;
+  border-color: #0B1238;
+  box-shadow: 0 0 0 1px #0B1238;
   min-height: 100px;
   border-radius: 12px;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   font-weight: 400;
 }
 
@@ -197,17 +197,17 @@
   border-radius: 4px;
   border: none;
   background: transparent;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 .composer-tool-btn:hover {
-  background: rgba(0,0,0,0.08);
+  background: rgba(11, 18, 56, 0.08);
 }
-.composer-tool-btn.image svg { color: #378fe9; }
-.composer-tool-btn.video svg { color: #5f9b41; }
+.composer-tool-btn.image svg { color: #1E2F86; }
+.composer-tool-btn.video svg { color: #0B7A4B; }
 .composer-tool-btn.article svg { color: #e16745; }
 .composer-tool-btn.event svg { color: #c37d16; }
 
@@ -215,7 +215,7 @@
   padding: 6px 16px;
   border-radius: 16px;
   border: none;
-  background: #0a66c2;
+  background: #0B1238;
   color: var(--white);
   font-weight: 600;
   cursor: pointer;
@@ -223,11 +223,11 @@
   font-size: 14px;
 }
 .composer-submit:hover:not(:disabled) {
-  background: #004182;
+  background: #1E2F86;
 }
 .composer-submit:disabled {
-  background: rgba(0,0,0,0.08);
-  color: rgba(0,0,0,0.3);
+  background: rgba(11, 18, 56, 0.08);
+  color: rgba(11, 18, 56, 0.3);
   cursor: not-allowed;
 }
 
@@ -236,7 +236,7 @@
   margin-bottom: 8px;
   border-radius: 8px;
   background: var(--white);
-  border: 1px solid #e0dfdc;
+  border: 1px solid #D6E8DF;
 }
 
 .post-header {
@@ -267,7 +267,7 @@
 
 .post-author-name {
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   font-size: 14px;
   display: flex;
   align-items: center;
@@ -275,20 +275,20 @@
   text-decoration: none;
 }
 .post-author-name:hover {
-  color: #0a66c2;
+  color: #0B1238;
   text-decoration: underline;
 }
 
 .post-author-role {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   font-weight: 400;
   line-height: 1.2;
 }
 
 .post-time {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   margin-top: 2px;
   display: flex;
   align-items: center;
@@ -298,19 +298,19 @@
 .post-more-btn {
   background: none;
   border: none;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
   display: flex;
 }
 .post-more-btn:hover {
-  background: rgba(0,0,0,0.08);
+  background: rgba(11, 18, 56, 0.08);
 }
 
 .post-content {
   font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   line-height: 1.5;
   margin-bottom: 12px;
   padding: 0 16px;
@@ -321,7 +321,7 @@
   width: 100%;
   max-height: 500px;
   object-fit: contain;
-  background-color: #f8f8f8;
+  background-color: #F3FBF7;
   display: block;
 }
 
@@ -330,8 +330,8 @@
   justify-content: space-between;
   padding: 8px 16px;
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
-  border-bottom: 1px solid #ebebeb;
+  color: #4A5377;
+  border-bottom: 1px solid #D6E8DF;
 }
 
 .post-actions {
@@ -349,7 +349,7 @@
   border-radius: 4px;
   background: none;
   border: none;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -358,19 +358,19 @@
 }
 
 .post-action-btn:hover {
-  background: rgba(0,0,0,0.08);
-  color: rgba(0,0,0,0.9);
+  background: rgba(11, 18, 56, 0.08);
+  color: #0B1238;
 }
 
 .post-action-btn.active {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 /* Modern UI Additions & Comments */
 
 .community-glass-panel {
   background: var(--white);
-  border: 1px solid #e0dfdc;
+  border: 1px solid #D6E8DF;
   border-radius: 8px;
 }
 
@@ -399,7 +399,7 @@
 }
 
 .comment-body {
-  background: #f2f2f2;
+  background: #F3FBF7;
   padding: 8px 12px;
   border-radius: 0 8px 8px 8px;
   flex: 1;
@@ -414,22 +414,22 @@
 .comment-author-name {
   font-weight: 600;
   font-size: 13px;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .comment-author-role {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
 }
 
 .comment-time {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
 }
 
 .comment-text {
   font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   line-height: 1.4;
   margin-top: 4px;
 }
@@ -451,7 +451,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  border: 1px solid #b2b2b2;
+  border: 1px solid #B4D2C5;
   border-radius: 24px;
   background: var(--white);
   overflow: hidden;
@@ -469,7 +469,7 @@
 }
 
 .comment-submit-btn {
-  background: #0a66c2;
+  background: #0B1238;
   color: var(--white);
   border: none;
   padding: 4px 12px;
@@ -483,20 +483,20 @@
 }
 
 .comment-submit-btn:disabled {
-  background: #e0e0e0;
-  color: rgba(0,0,0,0.4);
+  background: #D6E8DF;
+  color: rgba(11, 18, 56, 0.4);
   cursor: not-allowed;
 }
 
 .comment-submit-btn:not(:disabled):hover {
-  background: #004182;
+  background: #1E2F86;
 }
 
 /* Sidebar Specific */
 .community-sidebar-card {
   background: var(--white);
   border-radius: 8px;
-  border: 1px solid #e0dfdc;
+  border: 1px solid #D6E8DF;
   overflow: hidden;
   margin-bottom: 8px;
 }
@@ -524,13 +524,13 @@
 .community-sidebar-info {
   padding: 48px 16px 16px;
   text-align: center;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid #D6E8DF;
 }
 
 .community-sidebar-name {
   font-size: 16px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   text-decoration: none;
 }
 .community-sidebar-name:hover {
@@ -539,13 +539,13 @@
 
 .community-sidebar-bio {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   margin-top: 4px;
 }
 
 .community-sidebar-stats {
   padding: 12px 0;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid #D6E8DF;
 }
 
 .community-sidebar-stat-row {
@@ -554,28 +554,28 @@
   padding: 4px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   text-decoration: none;
 }
 .community-sidebar-stat-row:hover {
-  background-color: rgba(0,0,0,0.08);
+  background-color: rgba(11, 18, 56, 0.08);
 }
 .community-sidebar-stat-row span:last-child {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 .community-sidebar-footer {
   padding: 12px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
 }
 .community-sidebar-footer:hover {
-  background-color: rgba(0,0,0,0.08);
+  background-color: rgba(11, 18, 56, 0.08);
 }
 
 /* Right Sidebar */
@@ -588,7 +588,7 @@
 .community-news-header h3 {
   font-size: 16px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   margin: 0;
 }
 
@@ -597,26 +597,26 @@
   cursor: pointer;
 }
 .community-news-item:hover {
-  background-color: rgba(0,0,0,0.08);
+  background-color: rgba(11, 18, 56, 0.08);
 }
 
 .community-news-title {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   margin-bottom: 4px;
   display: flex;
   align-items: center;
 }
 .community-news-title::before {
   content: '•';
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   margin-right: 8px;
 }
 
 .community-news-meta {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   padding-left: 14px;
 }
 
@@ -636,17 +636,17 @@
 .community-suggestion-name {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 .community-suggestion-bio {
   font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   margin-bottom: 8px;
 }
 .community-suggestion-btn {
-  border: 1px solid rgba(0,0,0,0.6);
+  border: 1px solid #4A5377;
   background: transparent;
-  color: rgba(0,0,0,0.6);
+  color: #4A5377;
   border-radius: 16px;
   padding: 4px 16px;
   font-size: 14px;
@@ -657,9 +657,9 @@
   gap: 4px;
 }
 .community-suggestion-btn:hover {
-  background: rgba(0,0,0,0.08);
-  border-color: rgba(0,0,0,0.9);
-  color: rgba(0,0,0,0.9);
+  background: rgba(11, 18, 56, 0.08);
+  border-color: #0B1238;
+  color: #0B1238;
 }
 
 /* Mobile Responsiveness */

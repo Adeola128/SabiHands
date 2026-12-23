@@ -204,23 +204,23 @@ const TeamMembers: React.FC = () => {
       <div className="main-content">
         {showInvite && (
           <div className="dash-card" style={{ marginBottom: '24px' }}>
-            <div className="dash-card-padding" style={{ borderBottom: '1px solid #E4E1F5' }}>
+            <div className="dash-card-padding" style={{ borderBottom: '1px solid #D6E8DF' }}>
               <h2 className="dash-card-title">Invite a New Team Member</h2>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Email Address</label>
-                  <input value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="colleague@example.com" style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', boxSizing: 'border-box' }} />
+                  <input value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="colleague@example.com" style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', boxSizing: 'border-box' }} />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Role</label>
-                  <select value={inviteRole} onChange={e => setInviteRole(e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #E4E1F5', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', boxSizing: 'border-box' }}>
+                  <select value={inviteRole} onChange={e => setInviteRole(e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', boxSizing: 'border-box' }}>
                     <option value="manager">Manager</option>
                     <option value="admin">Admin</option>
                   </select>
                 </div>
               </div>
             </div>
-            <div style={{ padding: '16px 24px', backgroundColor: '#FAFAFC', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+            <div style={{ padding: '16px 24px', backgroundColor: '#F3FBF7', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button onClick={() => setShowInvite(false)} style={{ padding: '10px 20px', backgroundColor: 'transparent', color: 'var(--body)', border: 'none', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>Cancel</button>
               <button onClick={handleInvite} disabled={inviting} style={{ padding: '10px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: inviting ? 'not-allowed' : 'pointer', opacity: inviting ? 0.7 : 1 }}>
                 {inviting ? 'Sending...' : 'Send Invitation'}
@@ -230,7 +230,7 @@ const TeamMembers: React.FC = () => {
         )}
 
         {inviteSuccess && (
-          <div style={{ padding: '16px', backgroundColor: '#F0FDF4', border: '1px solid #16A34A', color: '#16A34A', borderRadius: '8px', marginBottom: '24px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ padding: '16px', backgroundColor: '#E2FCF0', border: '1px solid #0B7A4B', color: '#0B7A4B', borderRadius: '8px', marginBottom: '24px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
             {inviteSuccess}
           </div>
@@ -248,14 +248,14 @@ const TeamMembers: React.FC = () => {
               const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
               
               return (
-                <div key={m.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0', borderBottom: i < members.length - 1 ? '1px solid #E4E1F5' : 'none' }}>
+                <div key={m.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0', borderBottom: i < members.length - 1 ? '1px solid #D6E8DF' : 'none' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: m.status === 'pending' ? '#F1F5F9' : 'var(--purple-100)', color: m.status === 'pending' ? '#94A3B8' : 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>
+                    <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: m.status === 'pending' ? '#F3FBF7' : 'var(--purple-100)', color: m.status === 'pending' ? '#5B6485' : 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>
                       {m.status === 'pending' ? '?' : initials}
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <h3 style={{ fontSize: '15px', fontWeight: 600, color: m.status === 'pending' ? '#64748B' : 'var(--ink)', margin: '0' }}>{name}</h3>
+                        <h3 style={{ fontSize: '15px', fontWeight: 600, color: m.status === 'pending' ? '#3B4468' : 'var(--ink)', margin: '0' }}>{name}</h3>
                         {m.role === 'owner' && <span style={{ fontSize: '11px', fontWeight: 700, backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)', padding: '2px 8px', borderRadius: '99px', textTransform: 'uppercase' }}>Owner</span>}
                         {m.status === 'pending' && <span style={{ fontSize: '11px', fontWeight: 700, backgroundColor: '#FFFBEB', color: '#B45309', padding: '2px 8px', borderRadius: '99px', textTransform: 'uppercase' }}>Pending</span>}
                       </div>

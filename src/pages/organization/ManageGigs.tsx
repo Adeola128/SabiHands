@@ -1,3 +1,4 @@
+import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -8,8 +9,8 @@ import EmptyState from '../../components/EmptyState';
 type Tab = 'all' | 'published' | 'draft' | 'completed';
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  published: { bg: '#D4EDDA', color: '#155724', label: 'Active' },
-  draft:     { bg: '#E4E1F5', color: 'var(--body)', label: 'Draft' },
+  published: { bg: '#C9FAE3', color: '#0B5A38', label: 'Active' },
+  draft:     { bg: '#D6E8DF', color: 'var(--body)', label: 'Draft' },
   completed: { bg: 'var(--teal-50)', color: 'var(--teal-900)', label: 'Completed' },
   closed:    { bg: '#FEE2E2', color: '#991B1B', label: 'Closed' },
 };
@@ -179,12 +180,12 @@ const ManageGigs: React.FC = () => {
               icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>}
               title={`No ${activeTab === 'all' ? '' : activeTab} gigs yet`}
               description="Post your first gig to start finding volunteers."
-              actionButton={<Link to="/dashboard/org/gigs/new" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(83,74,183,0.3)' }}>Post a Gig</Link>}
+              actionButton={<Link to="/dashboard/org/gigs/new" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>Post a Gig</Link>}
             />
           ) : (
             filtered.map(gig => (
               <div key={gig.id} className="gig-media-card">
-                <div className="gig-media-cover" style={{ backgroundImage: `url(${gig.image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(gig.title)}&background=random&size=400`})`, height: 'auto', minHeight: '120px' }} />
+                <div className="gig-media-cover" style={{ backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, height: 'auto', minHeight: '120px' }} />
                 <div className="gig-media-body">
                   <div className="gig-media-header">
                     <div>
@@ -197,7 +198,7 @@ const ManageGigs: React.FC = () => {
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <span className="tag status" style={{ backgroundColor: statusStyle[gig.status]?.bg || '#E4E1F5', color: statusStyle[gig.status]?.color || 'var(--body)' }}>
+                      <span className="tag status" style={{ backgroundColor: statusStyle[gig.status]?.bg || '#D6E8DF', color: statusStyle[gig.status]?.color || 'var(--body)' }}>
                         {statusStyle[gig.status]?.label || gig.status}
                       </span>
                       <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '6px' }}>Created {new Date(gig.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</div>
@@ -210,7 +211,7 @@ const ManageGigs: React.FC = () => {
                     {gig.status === 'completed' && (
                       <Link to={`/dashboard/org/gigs/${gig.id}/certificates`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Issue Certificates</Link>
                     )}
-                    <Link to={`/dashboard/org/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #E4E1F5', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
+                    <Link to={`/dashboard/org/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
                       {gig.status === 'draft' ? 'Continue Editing' : 'View Details'}
                     </Link>
                     {gig.status !== 'completed' && gig.status !== 'closed' && (
