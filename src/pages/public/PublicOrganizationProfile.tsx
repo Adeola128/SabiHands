@@ -295,8 +295,8 @@ const PublicOrganizationProfile: React.FC = () => {
 
               {gigs.length > 0 && (
                 <div className="r-gg r-all r-one">
-                  {gigs.map((gig, i) => (
-                    <GigTile key={gig.id} gig={gig} spare={i} />
+                  {gigs.map((gig) => (
+                    <GigTile key={gig.id} gig={gig} />
                   ))}
                 </div>
               )}

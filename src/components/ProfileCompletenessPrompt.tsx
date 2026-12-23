@@ -13,18 +13,18 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
   return (
     <div style={{
       backgroundColor: 'var(--white)',
-      border: '1px solid #E4E1F5',
-      borderRadius: '16px',
+      border: '1px solid #DCEFE6',
+      borderRadius: '26px',
       padding: '24px',
       marginBottom: '24px',
-      boxShadow: '0 4px 20px rgba(38,33,92,0.03)'
+      boxShadow: 'none'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
         <div>
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px 0' }}>
+          <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px 0' }}>
             Profile Completeness: {score}%
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0 }}>
+          <p style={{ fontSize: '16px', color: 'var(--body)', margin: 0 }}>
             A complete profile helps you stand out and build trust within the community.
           </p>
         </div>
@@ -36,7 +36,7 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
             padding: '8px 16px', 
             borderRadius: '99px', 
             textDecoration: 'none', 
-            fontSize: '13px', 
+            fontSize: '15px', 
             fontWeight: 700,
             display: 'inline-block',
             transition: 'background 0.2s'
@@ -50,7 +50,7 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
 
       <div style={{ 
         height: '8px', 
-        backgroundColor: '#F3F2F9', 
+        backgroundColor: '#EFFFF7', 
         borderRadius: '99px', 
         overflow: 'hidden',
         marginBottom: '16px'
@@ -65,7 +65,7 @@ const ProfileCompletenessPrompt: React.FC<ProfileCompletenessPromptProps> = ({ s
       </div>
 
       {nextStep && (
-        <div style={{ fontSize: '13px', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ fontSize: '15px', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-500)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
           <strong>Next step:</strong> Add your {nextStep} to increase your score.
         </div>

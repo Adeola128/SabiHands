@@ -95,7 +95,7 @@ serve(async (req: Request) => {
                 </div>
 
                 <div style="text-align: center; margin-top: 32px;">
-                  <a href="https://ralvo.com/dashboard/volunteer/gigs/\${gig.id}" style="display: inline-block; background-color: #534AB7; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px -1px rgba(83, 74, 183, 0.2);">View Gig Details</a>
+                  <a href="https://www.ralvo.com.ng/dashboard/volunteer/gigs/\${gig.id}" style="display: inline-block; background-color: #534AB7; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px -1px rgba(83, 74, 183, 0.2);">View Gig Details</a>
                 </div>
               </div>
 

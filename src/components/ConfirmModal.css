@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(38, 33, 92, 0.4);
+  background-color: rgba(11,18,56, 0.4);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 1000;
@@ -16,10 +16,10 @@
 
 .modal-content {
   background: var(--white);
-  border-radius: 24px;
+  border-radius: 30px;
   width: 100%;
   max-width: 440px;
-  box-shadow: 0 20px 40px rgba(38, 33, 92, 0.1), 0 0 0 1px #E4E1F5;
+  box-shadow: 0 20px 40px rgba(11,18,56, 0.1), 0 0 0 1px #DCEFE6;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -36,7 +36,7 @@
 .modal-icon {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -67,7 +67,7 @@
 }
 
 .modal-body p {
-  font-size: 16px;
+  font-size: 17px;
   color: var(--body);
   line-height: 1.6;
   margin: 0;
@@ -77,15 +77,15 @@
   display: flex;
   gap: 12px;
   padding: 24px 32px;
-  background-color: #FAFAFC;
-  border-top: 1px solid #E4E1F5;
+  background-color: #EFFFF7;
+  border-top: 1px solid #DCEFE6;
 }
 
 .modal-btn {
   flex: 1;
   padding: 14px 20px;
-  border-radius: 12px;
-  font-size: 16px;
+  border-radius: 18px;
+  font-size: 17px;
   font-weight: 700;
   font-family: var(--sans);
   cursor: pointer;
@@ -104,7 +104,7 @@
 .modal-btn.cancel {
   background-color: var(--white);
   color: var(--body);
-  box-shadow: 0 0 0 1px #D1CEDF;
+  box-shadow: 0 0 0 1px #DCEFE6;
 }
 
 .modal-btn.cancel:not(:disabled):hover {

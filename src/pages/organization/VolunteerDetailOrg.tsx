@@ -145,18 +145,18 @@ const VolunteerDetailOrg: React.FC = () => {
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Volunteer Actions</h2>
+            <h2 className="dash-card-title" style={{ fontSize: '17px', marginBottom: '16px' }}>Volunteer Actions</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <button 
                 onClick={handleMessageVolunteer}
                 disabled={isMessaging}
-                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', opacity: isMessaging ? 0.7 : 1 }}
+                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '14px', fontWeight: 600, fontSize: '16px', cursor: 'pointer', opacity: isMessaging ? 0.7 : 1 }}
               >
                 {isMessaging ? 'Starting...' : 'Message Volunteer'}
               </button>
               <button 
                 onClick={handleOpenInvite}
-                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}
+                style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1.5px solid #DCEFE6', borderRadius: '14px', fontWeight: 600, fontSize: '16px', cursor: 'pointer' }}
               >
                 Invite to Gig
               </button>
@@ -164,7 +164,7 @@ const VolunteerDetailOrg: React.FC = () => {
           </div>
         </div>
 
-        <button onClick={() => window.history.back()} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, padding: '8px 0', background: 'none', border: 'none', cursor: 'pointer' }}>
+        <button onClick={() => window.history.back()} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '16px', fontWeight: 600, padding: '8px 0', background: 'none', border: 'none', cursor: 'pointer' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           Back to Applicants
         </button>
@@ -180,9 +180,9 @@ const VolunteerDetailOrg: React.FC = () => {
           <div style={{ padding: '0 24px 24px', position: 'relative' }}>
             {/* Avatar */}
             {profile.avatar_url ? (
-              <img src={profile.avatar_url} alt={profile.full_name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '4px solid white', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} />
+              <img src={profile.avatar_url} alt={profile.full_name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '4px solid white', marginTop: '-50px', marginBottom: '16px', boxShadow: 'none' }} />
             ) : (
-              <div style={{ width: '100px', height: '100px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: 'white', border: '4px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 700, fontFamily: 'var(--display)', marginTop: '-50px', marginBottom: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+              <div style={{ width: '100px', height: '100px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: 'white', border: '4px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 700, fontFamily: 'var(--display)', marginTop: '-50px', marginBottom: '16px', boxShadow: 'none' }}>
                 {getInitials(profile.full_name)}
               </div>
             )}
@@ -191,7 +191,7 @@ const VolunteerDetailOrg: React.FC = () => {
               <div>
                 <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', margin: '0 0 4px' }}>{profile.full_name}</h1>
                 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: 'var(--muted)', marginTop: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '15px', color: 'var(--muted)', marginTop: '12px' }}>
                   {profile.location && (
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -206,18 +206,12 @@ const VolunteerDetailOrg: React.FC = () => {
                   )}
                 </div>
               </div>
-
-              {/* Verified badge - Default to true for now since we don't have identity verification system */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)', borderRadius: '99px', fontSize: '13px', fontWeight: 600 }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                Identity Verified
-              </div>
             </div>
 
             {profile.bio && (
-              <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #E4E1F5' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>About</h3>
-                <p style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
+              <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #DCEFE6' }}>
+                <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>About</h3>
+                <p style={{ fontSize: '16px', color: 'var(--body)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
                   {profile.bio}
                 </p>
               </div>
@@ -225,7 +219,7 @@ const VolunteerDetailOrg: React.FC = () => {
 
             {profile.interests && profile.interests.length > 0 && (
               <div style={{ marginTop: '24px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Skills & Interests</h3>
+                <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Skills & Interests</h3>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {profile.interests.map((sk: string) => (
                     <span key={sk} className="tag skilled">{sk}</span>
@@ -255,29 +249,29 @@ const VolunteerDetailOrg: React.FC = () => {
       {/* Invite Modal */}
       {showInviteModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="modal-content" style={{ background: 'white', padding: '32px', borderRadius: '16px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto' }}>
+          <div className="modal-content" style={{ background: 'white', padding: '32px', borderRadius: '26px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto' }}>
             <h3 style={{ marginTop: 0, marginBottom: '8px', fontSize: '20px', fontWeight: 700, color: 'var(--ink)' }}>Invite to Gig</h3>
-            <p style={{ color: 'var(--body)', fontSize: '14px', marginBottom: '24px' }}>Select an active gig to invite {profile.full_name} to.</p>
+            <p style={{ color: 'var(--body)', fontSize: '16px', marginBottom: '24px' }}>Select an active gig to invite {profile.full_name} to.</p>
             
             {activeGigs.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px', backgroundColor: 'var(--paper)', borderRadius: '8px' }}>
+              <div style={{ textAlign: 'center', padding: '24px', backgroundColor: 'var(--paper)', borderRadius: '14px' }}>
                 <p style={{ color: 'var(--muted)' }}>You don't have any upcoming active gigs.</p>
                 <Link to="/dashboard/org/gigs/new" style={{ color: 'var(--purple-600)', fontWeight: 600, textDecoration: 'none', marginTop: '8px', display: 'inline-block' }}>Create a Gig</Link>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {activeGigs.map(gig => (
-                  <div key={gig.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', border: '1px solid var(--border)', borderRadius: '8px' }}>
+                  <div key={gig.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', border: '1px solid var(--border)', borderRadius: '14px' }}>
                     <div>
-                      <h4 style={{ margin: '0 0 4px', fontSize: '15px' }}>{gig.title}</h4>
-                      <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                      <h4 style={{ margin: '0 0 4px', fontSize: '17px' }}>{gig.title}</h4>
+                      <span style={{ fontSize: '15px', color: 'var(--muted)' }}>
                         {gig.date_start ? new Date(gig.date_start).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'TBD'}
                       </span>
                     </div>
                     <button 
                       onClick={() => handleSendInvite(gig.id)}
                       disabled={isInviting}
-                      style={{ padding: '8px 16px', backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', opacity: isInviting ? 0.7 : 1 }}
+                      style={{ padding: '8px 16px', backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', borderRadius: '14px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', opacity: isInviting ? 0.7 : 1 }}
                     >
                       Invite
                     </button>
@@ -289,7 +283,7 @@ const VolunteerDetailOrg: React.FC = () => {
             <div style={{ marginTop: '24px', textAlign: 'right' }}>
               <button 
                 onClick={() => setShowInviteModal(false)}
-                style={{ padding: '10px 20px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
+                style={{ padding: '10px 20px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '14px', cursor: 'pointer', fontWeight: 600 }}
               >
                 Cancel
               </button>

@@ -123,7 +123,8 @@ const Messages: React.FC = () => {
   }, [user, activeConversationId]);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const feed = messagesEndRef.current?.parentElement;
+    feed?.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' });
   };
 
   const fetchConversations = async () => {
@@ -382,7 +383,7 @@ const Messages: React.FC = () => {
         
         <div className="messages-search">
           <div style={{ position: 'relative' }}>
-            <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#A5A0C3' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#5B6485' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input 
               type="text" 
               className="messages-search-input" 
@@ -408,16 +409,12 @@ const Messages: React.FC = () => {
                   className={`message-contact ${activeConversationId === conv.id ? 'active' : ''}`}
                   onClick={() => setActiveConversationId(conv.id)}
                 >
-                  <img 
-                    src={conv.otherUser.type === 'organization' ? '/images/diverse_gigs.png' : '/images/hero_illustration.png'} 
-                    alt={conv.otherUser.name} 
-                    className="contact-avatar" 
-                  />
+                  <span className="contact-avatar" aria-hidden="true">{conv.otherUser.name.trim().charAt(0).toUpperCase()}</span>
                   <div className="contact-info">
                     <div className="contact-header">
                       <span className="contact-name">
                         {conv.otherUser.name}
-                        <span style={{ fontSize: '11px', backgroundColor: 'var(--paper)', padding: '2px 6px', borderRadius: '4px', color: 'var(--muted)', marginLeft: '6px', fontWeight: 600, verticalAlign: 'middle' }}>
+                        <span style={{ fontSize: '14px', backgroundColor: 'var(--paper)', padding: '2px 6px', borderRadius: '10px', color: 'var(--muted)', marginLeft: '6px', fontWeight: 600, verticalAlign: 'middle' }}>
                           {conv.otherUser.type === 'organization' ? 'Org' : 'Vol'}
                         </span>
                       </span>
@@ -426,8 +423,8 @@ const Messages: React.FC = () => {
                       )}
                     </div>
                     {conv.gig && (
-                      <div style={{ fontSize: '12px', color: 'var(--purple-600)', fontWeight: 600, marginBottom: '4px' }}>
-                        Regarding: {conv.gig.title}
+                      <div style={{ fontSize: '15px', color: 'var(--purple-600)', fontWeight: 600, marginBottom: '4px' }}>
+                        {conv.gig.title}
                       </div>
                     )}
                     <div className={`contact-preview ${unread ? 'unread' : ''}`}>
@@ -451,17 +448,12 @@ const Messages: React.FC = () => {
               <button className="mobile-back-btn" onClick={() => setActiveConversationId(null)}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
-              <img 
-                src={activeConv.otherUser.type === 'organization' ? '/images/diverse_gigs.png' : '/images/hero_illustration.png'} 
-                alt={activeConv.otherUser.name} 
-                className="contact-avatar" 
-                style={{ width: '40px', height: '40px' }} 
-              />
+              <span className="contact-avatar" aria-hidden="true">{activeConv.otherUser.name.trim().charAt(0).toUpperCase()}</span>
               <div className="chat-status">
                 <span className="chat-status-name">{activeConv.otherUser.name}</span>
                 <span className="chat-status-text">
                   {activeConv.otherUser.type === 'organization' ? 'Organization' : 'Volunteer'}
-                  {activeConv.gig && <span style={{ color: 'var(--purple-600)', fontWeight: 600 }}> • Regarding: {activeConv.gig.title}</span>}
+                  {activeConv.gig && <span className="chat-about">{activeConv.gig.title}</span>}
                 </span>
               </div>
             </div>
@@ -474,10 +466,10 @@ const Messages: React.FC = () => {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
               </button>
               {showOptions && (
-                <div style={{ position: 'absolute', top: '40px', right: '0', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', padding: '8px 0', zIndex: 10, minWidth: '150px', border: '1px solid var(--border)' }}>
+                <div style={{ position: 'absolute', top: '40px', right: '0', backgroundColor: 'white', borderRadius: '14px', boxShadow: 'none', padding: '8px 0', zIndex: 10, minWidth: '150px', border: '1px solid var(--border)' }}>
                   <button 
                     onClick={() => { setShowBlockModal(true); setShowOptions(false); }}
-                    style={{ width: '100%', padding: '10px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'var(--red)', fontWeight: 500, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                    style={{ width: '100%', padding: '10px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'var(--red)', fontWeight: 500, fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
                     Block User
@@ -606,26 +598,26 @@ const Messages: React.FC = () => {
       
       {showReportModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="modal-content" style={{ background: 'white', padding: '32px', borderRadius: '16px', width: '90%', maxWidth: '400px' }}>
+          <div className="modal-content" style={{ background: 'white', padding: '32px', borderRadius: '26px', width: '90%', maxWidth: '400px' }}>
             <h3 style={{ marginTop: 0, marginBottom: '16px', fontSize: '20px', fontWeight: 700, color: 'var(--ink)' }}>Report Message</h3>
-            <p style={{ color: 'var(--body)', fontSize: '14px', marginBottom: '16px' }}>Please tell us why you are reporting this message. This helps our moderation team take appropriate action.</p>
+            <p style={{ color: 'var(--body)', fontSize: '16px', marginBottom: '16px' }}>Please tell us why you are reporting this message. This helps our moderation team take appropriate action.</p>
             <textarea 
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="E.g., Spam, harassment, inappropriate content..."
-              style={{ width: '100%', minHeight: '100px', padding: '12px', border: '1px solid var(--border)', borderRadius: '8px', marginBottom: '24px', fontFamily: 'inherit' }}
+              style={{ width: '100%', minHeight: '100px', padding: '12px', border: '1px solid var(--border)', borderRadius: '14px', marginBottom: '24px', fontFamily: 'inherit' }}
             />
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <button 
                 onClick={() => { setShowReportModal(false); setReportReason(''); setReportingMsgId(null); }}
-                style={{ padding: '10px 20px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
+                style={{ padding: '10px 20px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '14px', cursor: 'pointer', fontWeight: 600 }}
               >
                 Cancel
               </button>
               <button 
                 onClick={handleReportMessage}
                 disabled={isProcessing || !reportReason.trim()}
-                style={{ padding: '10px 20px', border: 'none', background: 'var(--red)', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, opacity: (!reportReason.trim() || isProcessing) ? 0.5 : 1 }}
+                style={{ padding: '10px 20px', border: 'none', background: 'var(--red)', color: 'white', borderRadius: '14px', cursor: 'pointer', fontWeight: 600, opacity: (!reportReason.trim() || isProcessing) ? 0.5 : 1 }}
               >
                 {isProcessing ? 'Submitting...' : 'Submit Report'}
               </button>

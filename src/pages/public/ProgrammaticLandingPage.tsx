@@ -206,8 +206,8 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
 
           {gigs.length > 0 && (
             <div className="r-gg r-all">
-              {gigs.map((gig, i) => (
-                <GigTile key={gig.id} gig={gig} spare={i} />
+              {gigs.map((gig) => (
+                <GigTile key={gig.id} gig={gig} />
               ))}
             </div>
           )}

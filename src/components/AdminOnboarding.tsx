@@ -40,9 +40,9 @@ const AdminOnboarding: React.FC = () => {
       right: '24px',
       width: '320px',
       backgroundColor: '#FFFFFF',
-      borderRadius: '12px',
-      boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
-      border: '1px solid #E2E8F0',
+      borderRadius: '18px',
+      boxShadow: 'none',
+      border: '1px solid #DCEFE6',
       zIndex: 100,
       overflow: 'hidden',
       transition: 'transform 0.3s ease-in-out',
@@ -53,7 +53,7 @@ const AdminOnboarding: React.FC = () => {
         onClick={() => setIsMinimized(!isMinimized)}
         style={{ 
           padding: '16px', 
-          backgroundColor: '#3B82F6', 
+          backgroundColor: '#0B1238', 
           color: 'white', 
           display: 'flex', 
           justifyContent: 'space-between', 
@@ -61,7 +61,7 @@ const AdminOnboarding: React.FC = () => {
           cursor: 'pointer'
         }}
       >
-        <div style={{ fontWeight: 600, fontSize: '14px' }}>
+        <div style={{ fontWeight: 600, fontSize: '16px' }}>
           Getting Started {completedCount}/{tasks.length}
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
@@ -79,7 +79,7 @@ const AdminOnboarding: React.FC = () => {
       {/* Body */}
       {!isMinimized && (
         <div style={{ padding: '16px' }}>
-          <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: '#64748B' }}>
+          <p style={{ margin: '0 0 16px 0', fontSize: '15px', color: '#5B6485' }}>
             Welcome to the new admin dashboard. Here are a few things to check out first.
           </p>
           
@@ -91,9 +91,9 @@ const AdminOnboarding: React.FC = () => {
                   style={{
                     width: '20px',
                     height: '20px',
-                    borderRadius: '6px',
-                    border: `2px solid ${task.completed ? '#10B981' : '#CBD5E1'}`,
-                    backgroundColor: task.completed ? '#10B981' : 'transparent',
+                    borderRadius: '12px',
+                    border: `2px solid ${task.completed ? '#0B7A4B' : '#BCD3C9'}`,
+                    backgroundColor: task.completed ? '#0B7A4B' : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -106,8 +106,8 @@ const AdminOnboarding: React.FC = () => {
                   )}
                 </div>
                 <span style={{ 
-                  fontSize: '14px', 
-                  color: task.completed ? '#94A3B8' : '#0F172A',
+                  fontSize: '16px', 
+                  color: task.completed ? '#5B6485' : '#0B1238',
                   textDecoration: task.completed ? 'line-through' : 'none',
                   transition: 'all 0.2s'
                 }}>
@@ -118,7 +118,7 @@ const AdminOnboarding: React.FC = () => {
           </div>
 
           {allDone && (
-            <div style={{ marginTop: '20px', padding: '12px', backgroundColor: '#F0FDF4', borderRadius: '8px', border: '1px solid #BBF7D0', color: '#166534', fontSize: '13px', fontWeight: 600, textAlign: 'center' }}>
+            <div style={{ marginTop: '20px', padding: '12px', backgroundColor: '#EFFFF7', borderRadius: '14px', border: '1px solid #BBF7D0', color: '#0B7A4B', fontSize: '15px', fontWeight: 600, textAlign: 'center' }}>
               You're all set! 🎉
             </div>
           )}

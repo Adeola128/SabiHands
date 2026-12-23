@@ -146,8 +146,8 @@ const EditProfile: React.FC = () => {
   return (
     <div style={{ width: '100%', backgroundColor: 'transparent', paddingBottom: '80px', paddingTop: '24px' }}>
       <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 24px', marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'rgba(0,0,0,0.9)', marginBottom: '4px' }}>Settings & Privacy</h1>
-        <p style={{ color: 'rgba(0,0,0,0.6)', fontSize: '14px', margin: 0 }}>Manage your personal details, preferences, and security settings.</p>
+        <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: '#0B1238', marginBottom: '4px' }}>Settings & Privacy</h1>
+        <p style={{ color: '#4B5478', fontSize: '16px', margin: 0 }}>Manage your personal details, preferences, and security settings.</p>
       </div>
       
       <div className="linkedin-settings-grid">
@@ -159,7 +159,7 @@ const EditProfile: React.FC = () => {
               onClick={() => setActiveTab('profile')}
               style={{ 
                 padding: '12px 16px', 
-                borderRadius: '8px', 
+                borderRadius: '14px', 
                 border: 'none', 
                 background: activeTab === 'profile' ? 'var(--purple-50)' : 'transparent', 
                 color: activeTab === 'profile' ? 'var(--purple-600)' : 'var(--body)', 
@@ -179,7 +179,7 @@ const EditProfile: React.FC = () => {
               onClick={() => setActiveTab('preferences')}
               style={{ 
                 padding: '12px 16px', 
-                borderRadius: '8px', 
+                borderRadius: '14px', 
                 border: 'none', 
                 background: activeTab === 'preferences' ? 'var(--purple-50)' : 'transparent', 
                 color: activeTab === 'preferences' ? 'var(--purple-600)' : 'var(--body)', 
@@ -199,7 +199,7 @@ const EditProfile: React.FC = () => {
               onClick={() => setActiveTab('security')}
               style={{ 
                 padding: '12px 16px', 
-                borderRadius: '8px', 
+                borderRadius: '14px', 
                 border: 'none', 
                 background: activeTab === 'security' ? 'var(--purple-50)' : 'transparent', 
                 color: activeTab === 'security' ? 'var(--purple-600)' : 'var(--body)', 
@@ -225,13 +225,13 @@ const EditProfile: React.FC = () => {
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '80px' }}>
               <div className="linkedin-card">
                 <h2 className="linkedin-card-title">Basic Information</h2>
-                <p style={{ color: 'rgba(0,0,0,0.6)', marginBottom: '32px', fontSize: '14px' }}>This is how you will appear to organizations on the platform.</p>
+                <p style={{ color: '#4B5478', marginBottom: '32px', fontSize: '16px' }}>This is how you will appear to organizations on the platform.</p>
                 
                 {/* Cover and Avatar Section (Premium LinkedIn Style) */}
                 <div style={{ position: 'relative', marginBottom: '60px' }}>
                   {/* Cover */}
-                  <div style={{ position: 'relative', width: '100%', height: '160px', backgroundImage: profile.cover_url ? `url(${profile.cover_url})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#D1CEDF', borderRadius: '12px', overflow: 'hidden', border: '1px solid #EBEBEB' }}>
-                    <label style={{ position: 'absolute', top: '16px', right: '16px', backgroundColor: 'rgba(255, 255, 255, 0.9)', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: 'rgba(0,0,0,0.9)', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+                  <div style={{ position: 'relative', width: '100%', height: '160px', backgroundImage: profile.cover_url ? `url(${profile.cover_url})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#DCEFE6', borderRadius: '18px', overflow: 'hidden', border: '1px solid #DCEFE6' }}>
+                    <label style={{ position: 'absolute', top: '16px', right: '16px', backgroundColor: 'rgba(255, 255, 255, 0.9)', padding: '8px 16px', borderRadius: '14px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', color: '#0B1238', boxShadow: 'none' }}>
                       {uploadingCover ? 'Uploading...' : 'Change Cover'}
                       <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                         if (e.target.files && e.target.files[0]) {
@@ -246,13 +246,13 @@ const EditProfile: React.FC = () => {
                   </div>
                   
                   {/* Avatar Overlay */}
-                  <div style={{ position: 'absolute', bottom: '-40px', left: '24px', width: '120px', height: '120px', borderRadius: '50%', border: '4px solid #FFF', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '32px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+                  <div style={{ position: 'absolute', bottom: '-40px', left: '24px', width: '120px', height: '120px', borderRadius: '50%', border: '4px solid #FFF', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '32px', overflow: 'hidden', boxShadow: 'none' }}>
                     {profile.avatar_url ? (
                       <img src={profile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       profile.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'ME'
                     )}
-                    <label style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '40px', backgroundColor: 'rgba(0,0,0,0.6)', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, cursor: 'pointer', opacity: 0, transition: 'opacity 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.opacity = '1'} onMouseLeave={(e) => e.currentTarget.style.opacity = '0'}>
+                    <label style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '40px', backgroundColor: '#4B5478', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', fontWeight: 600, cursor: 'pointer', opacity: 0, transition: 'opacity 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.opacity = '1'} onMouseLeave={(e) => e.currentTarget.style.opacity = '0'}>
                       {uploadingAvatar ? '...' : 'Edit'}
                       <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                         if (e.target.files && e.target.files[0]) {
@@ -281,12 +281,12 @@ const EditProfile: React.FC = () => {
                 <div className="premium-form-group" style={{ marginBottom: '24px' }}>
                   <label className="premium-label">Public Profile URL</label>
                   <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <span style={{ padding: '12px', backgroundColor: '#F3F2EF', border: '1px solid #D1CEDF', borderRight: 'none', borderRadius: '8px 0 0 8px', color: 'rgba(0,0,0,0.6)', fontSize: '14px' }}>
+                    <span style={{ padding: '12px', backgroundColor: '#EFFFF7', border: '1px solid #DCEFE6', borderRight: 'none', borderRadius: '8px 0 0 8px', color: '#4B5478', fontSize: '16px' }}>
                       {window.location.origin}/volunteer/
                     </span>
                     <input type="text" name="slug" className="premium-input" style={{ borderRadius: '0 8px 8px 0' }} value={profile.slug} onChange={handleChange} placeholder="your-custom-url" />
                   </div>
-                  <p style={{ fontSize: '12px', color: 'rgba(0,0,0,0.6)', marginTop: '4px' }}>Customize your public profile URL for better SEO and easier sharing.</p>
+                  <p style={{ fontSize: '15px', color: '#4B5478', marginTop: '4px' }}>Customize your public profile URL for better SEO and easier sharing.</p>
                 </div>
 
                 <div className="grid-2col" style={{ gap: '24px', marginBottom: '24px' }}>
@@ -331,7 +331,7 @@ const EditProfile: React.FC = () => {
                     <label className="premium-label">Skills</label>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                       {profile.skills.map((skill: string) => (
-                        <span key={skill} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', borderRadius: '99px', fontSize: '13px', fontWeight: 600 }}>
+                        <span key={skill} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', borderRadius: '99px', fontSize: '15px', fontWeight: 600 }}>
                           {skill}
                           <button type="button" onClick={() => setProfile(prev => ({ ...prev, skills: prev.skills.filter(s => s !== skill) }))} style={{ background: 'none', border: 'none', color: 'var(--purple-500)', cursor: 'pointer', padding: 0, display: 'flex' }}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -351,13 +351,13 @@ const EditProfile: React.FC = () => {
                   <div className="premium-form-group">
                     <label className="premium-label">Resume Upload (PDF/DOC)</label>
                     {profile.resume_url ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: '1px solid #E4E1F5', borderRadius: '8px', backgroundColor: 'var(--white)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: '1px solid #DCEFE6', borderRadius: '14px', backgroundColor: 'var(--white)' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        <a href={profile.resume_url} target="_blank" rel="noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--purple-600)', textDecoration: 'none', flex: 1 }}>View Uploaded Resume</a>
-                        <button type="button" onClick={() => setProfile(prev => ({ ...prev, resume_url: '' }))} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 500, fontSize: '13px' }}>Remove</button>
+                        <a href={profile.resume_url} target="_blank" rel="noreferrer" style={{ fontSize: '15px', fontWeight: 600, color: 'var(--purple-600)', textDecoration: 'none', flex: 1 }}>View Uploaded Resume</a>
+                        <button type="button" onClick={() => setProfile(prev => ({ ...prev, resume_url: '' }))} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 500, fontSize: '15px' }}>Remove</button>
                       </div>
                     ) : (
-                      <label style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px dashed #D1CEDF', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', color: 'var(--ink)' }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px dashed #DCEFE6', borderRadius: '14px', fontWeight: 600, fontSize: '16px', cursor: 'pointer', color: 'var(--ink)' }}>
                         {uploadingResume ? 'Uploading...' : 'Upload Resume'}
                         <input type="file" accept=".pdf,.doc,.docx" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {
@@ -395,8 +395,8 @@ const EditProfile: React.FC = () => {
               </div>
 
 
-              <div style={{ position: 'fixed', bottom: '32px', right: '32px', zIndex: 10 }}>
-                <button type="submit" style={{ padding: '12px 24px', backgroundColor: 'var(--blue-600)', color: 'white', borderRadius: '100px', fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)' }} disabled={saving}>
+              <div className="a-save">
+                <button type="submit" className="a-btn" disabled={saving}>
                   {saving ? 'Saving...' : 'Save Profile'}
                 </button>
               </div>
@@ -406,7 +406,7 @@ const EditProfile: React.FC = () => {
           {activeTab === 'preferences' && (
             <div className="linkedin-card">
               <h2 className="linkedin-card-title">Matching Preferences</h2>
-              <p style={{ color: 'var(--body)', marginBottom: '32px', fontSize: '15px' }}>Help us recommend the best opportunities for you.</p>
+              <p style={{ color: 'var(--body)', marginBottom: '32px', fontSize: '17px' }}>Help us recommend the best opportunities for you.</p>
               
               <form onSubmit={handleSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
@@ -445,7 +445,7 @@ const EditProfile: React.FC = () => {
                 </div>
 
                 <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <button type="submit" style={{ padding: '12px 24px', backgroundColor: 'var(--blue-600)', color: 'white', borderRadius: '100px', fontWeight: 600, border: 'none', cursor: 'pointer' }} disabled={saving}>
+                  <button type="submit" className="a-btn" disabled={saving}>
                     {saving ? 'Saving...' : 'Save Preferences'}
                   </button>
                 </div>
@@ -456,7 +456,7 @@ const EditProfile: React.FC = () => {
           {activeTab === 'security' && (
             <div className="linkedin-card">
               <h2 className="linkedin-card-title" style={{ marginBottom: '32px' }}>Security</h2>
-              <p style={{ color: 'rgba(0,0,0,0.6)' }}>Password and security settings coming soon.</p>
+              <p style={{ color: '#4B5478' }}>Password and security settings coming soon.</p>
             </div>
           )}
 

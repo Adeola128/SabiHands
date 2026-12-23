@@ -112,10 +112,10 @@ const OrgSettings: React.FC = () => {
   return (
     <>
       {/* â”€â”€ SIDEBAR â”€â”€ */}
-      <aside className="context-col">
+      <aside className="context-col is-first">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Settings</h2>
+            <h2 className="dash-card-title" style={{ fontSize: '17px', marginBottom: '16px' }}>Settings</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {[
                 { id: 'profile', label: 'Organization Profile', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
@@ -128,10 +128,10 @@ const OrgSettings: React.FC = () => {
                   onClick={() => setActiveTab(t.id as any)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '10px',
-                    width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none',
+                    width: '100%', padding: '10px 12px', borderRadius: '14px', border: 'none',
                     backgroundColor: activeTab === t.id ? 'var(--purple-50)' : 'transparent',
                     color: activeTab === t.id ? 'var(--purple-600)' : 'var(--body)',
-                    fontWeight: activeTab === t.id ? 700 : 500, fontSize: '14px', cursor: 'pointer',
+                    fontWeight: activeTab === t.id ? 700 : 500, fontSize: '16px', cursor: 'pointer',
                     transition: 'all 0.15s ease', textAlign: 'left',
                   }}
                 >
@@ -158,7 +158,7 @@ const OrgSettings: React.FC = () => {
 
           <div style={{ padding: '24px' }}>
             {message && (
-              <div style={{ padding: '12px', backgroundColor: message.includes('Error') ? 'var(--pink-50)' : 'var(--teal-50)', color: message.includes('Error') ? 'var(--pink-700)' : 'var(--teal-700)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 600 }}>
+              <div style={{ padding: '12px', backgroundColor: message.includes('Error') ? 'var(--pink-50)' : 'var(--teal-50)', color: message.includes('Error') ? 'var(--pink-700)' : 'var(--teal-700)', borderRadius: '14px', marginBottom: '24px', fontSize: '16px', fontWeight: 600 }}>
                 {message}
               </div>
             )}
@@ -166,7 +166,7 @@ const OrgSettings: React.FC = () => {
             <form onSubmit={handleSubmit}>
               {activeTab === 'profile' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #E4E1F5' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #DCEFE6' }}>
                     <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '24px', fontFamily: 'var(--display)', overflow: 'hidden' }}>
                       {org.logo_url ? (
                         <img src={org.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -175,7 +175,7 @@ const OrgSettings: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
+                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #DCEFE6', borderRadius: '14px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', color: 'var(--ink)' }}>
                         {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
                         <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {
@@ -191,19 +191,19 @@ const OrgSettings: React.FC = () => {
                           }
                         }} disabled={uploadingLogo} />
                       </label>
-                      <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '8px' }}>JPG, PNG or GIF. Max size 2MB.</div>
+                      <div style={{ fontSize: '15px', color: 'var(--muted)', marginTop: '8px' }}>JPG, PNG or GIF. Max size 2MB.</div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #E4E1F5' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #DCEFE6' }}>
                     <div style={{ flex: 1 }}>
                       <label className="premium-label" style={{ marginBottom: '8px', display: 'block' }}>Cover Image</label>
                       {org.cover_url ? (
-                        <div style={{ width: '100%', height: '120px', borderRadius: '12px', backgroundImage: `url(${org.cover_url})`, backgroundSize: 'cover', backgroundPosition: 'center', marginBottom: '12px' }} />
+                        <div style={{ width: '100%', height: '120px', borderRadius: '18px', backgroundImage: `url(${org.cover_url})`, backgroundSize: 'cover', backgroundPosition: 'center', marginBottom: '12px' }} />
                       ) : (
-                        <div style={{ width: '100%', height: '120px', borderRadius: '12px', backgroundColor: '#FAFAFC', border: '1.5px dashed #D1CEDF', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', color: 'var(--muted)', fontSize: '13px' }}>No cover image uploaded</div>
+                        <div style={{ width: '100%', height: '120px', borderRadius: '18px', backgroundColor: '#EFFFF7', border: '1.5px dashed #DCEFE6', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', color: 'var(--muted)', fontSize: '15px' }}>No cover image uploaded</div>
                       )}
-                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--ink)' }}>
+                      <label style={{ display: 'inline-block', padding: '8px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #DCEFE6', borderRadius: '14px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', color: 'var(--ink)' }}>
                         {uploadingCover ? 'Uploading...' : 'Upload Cover Image'}
                         <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {
@@ -247,7 +247,7 @@ const OrgSettings: React.FC = () => {
                   </div>
                   
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                    <button type="submit" className="btn-primary" disabled={saving}>
+                    <button type="submit" className="a-btn" disabled={saving}>
                       {saving ? 'Saving...' : 'Save Profile'}
                     </button>
                   </div>
@@ -283,7 +283,7 @@ const OrgSettings: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                    <button type="submit" className="btn-primary" disabled={saving}>
+                    <button type="submit" className="a-btn" disabled={saving}>
                       {saving ? 'Saving...' : 'Save Contact Info'}
                     </button>
                   </div>
@@ -293,23 +293,23 @@ const OrgSettings: React.FC = () => {
               {activeTab === 'verification' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {org.verification_status === 'verified' ? (
-                    <div style={{ padding: '16px', backgroundColor: 'var(--teal-50)', borderRadius: '12px', display: 'flex', alignItems: 'flex-start', gap: '16px', border: '1px solid var(--teal-200)' }}>
+                    <div style={{ padding: '16px', backgroundColor: 'var(--teal-50)', borderRadius: '18px', display: 'flex', alignItems: 'flex-start', gap: '16px', border: '1px solid var(--teal-200)' }}>
                       <div style={{ color: 'var(--teal-600)', marginTop: '2px' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--teal-900)', margin: '0 0 4px' }}>Your Organization is Verified</h3>
-                        <p style={{ fontSize: '13px', color: 'var(--teal-900)', margin: 0, opacity: 0.8 }}>Ralvo has verified your registration details. Volunteers trust verified organizations more.</p>
+                        <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--teal-900)', margin: '0 0 4px' }}>Your Organization is Verified</h3>
+                        <p style={{ fontSize: '15px', color: 'var(--teal-900)', margin: 0, opacity: 0.8 }}>Ralvo has verified your registration details. Volunteers trust verified organizations more.</p>
                       </div>
                     </div>
                   ) : (
-                    <div style={{ padding: '16px', backgroundColor: '#FFF8E7', borderRadius: '12px', display: 'flex', alignItems: 'flex-start', gap: '16px', border: '1px solid #F6E0A6' }}>
+                    <div style={{ padding: '16px', backgroundColor: '#FFF8E7', borderRadius: '18px', display: 'flex', alignItems: 'flex-start', gap: '16px', border: '1px solid #F6E0A6' }}>
                       <div style={{ color: '#D97706', marginTop: '2px' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>Verification Pending or Not Started</h3>
-                        <p style={{ fontSize: '13px', color: '#92400E', margin: 0, opacity: 0.8 }}>Provide your CAC details to get verified. Verified NGOs get 3x more applications.</p>
+                        <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>Verification Pending or Not Started</h3>
+                        <p style={{ fontSize: '15px', color: '#92400E', margin: 0, opacity: 0.8 }}>Provide your CAC details to get verified. Verified NGOs get 3x more applications.</p>
                       </div>
                     </div>
                   )}
@@ -320,7 +320,7 @@ const OrgSettings: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                    <button type="submit" className="btn-primary" disabled={saving}>
+                    <button type="submit" className="a-btn" disabled={saving}>
                       {saving ? 'Saving...' : 'Save & Request Verification'}
                     </button>
                   </div>
@@ -329,7 +329,7 @@ const OrgSettings: React.FC = () => {
 
               {activeTab === 'notifications' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <p style={{ color: 'var(--body)', fontSize: '15px' }}>Email and SMS notification preferences coming soon.</p>
+                  <p style={{ color: 'var(--body)', fontSize: '17px' }}>Email and SMS notification preferences coming soon.</p>
                 </div>
               )}
             </form>

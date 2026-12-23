@@ -132,7 +132,7 @@ const ApplyGig: React.FC = () => {
     }
   };
 
-  if (loading) return <LoadingScreen message="Loading..." fullScreen={true} />;
+  if (loading) return <LoadingScreen message="Opening the form" fullScreen={true} />;
   
   if (!gig) {
     return (
@@ -147,13 +147,9 @@ const ApplyGig: React.FC = () => {
   return (
     <div className="apply-page-wrapper">
       
-      <nav className="apply-nav">
-        <div className="apply-nav-inner">
-          <svg className="apply-nav-mark" viewBox="0 0 100 100"><path d="M20 15 L75 50" fill="none" stroke="#7F77DD" strokeWidth="16" strokeLinecap="round"/><path d="M20 85 L75 50" fill="none" stroke="#1D9E75" strokeWidth="16" strokeLinecap="round"/></svg>
-          <span className="apply-nav-name">Ralvo</span>
-          <Link to={`/gig/${gig.slug || gig.id}`} className="apply-nav-back">← Back to gig</Link>
-        </div>
-      </nav>
+      <Link to={`/dashboard/volunteer/gigs/${gig.id}`} className="a-more-link">
+        Back to the gig
+      </Link>
 
       <div className="apply-layout">
 
@@ -161,21 +157,21 @@ const ApplyGig: React.FC = () => {
         <aside className="gig-card">
           <div className="org">
             {gig.organizations?.logo_url && <img src={gig.organizations.logo_url} alt={gig.organizations?.name} />}
-            Posted by {gig.organizations?.name || 'Organization'}
+            With {gig.organizations?.name || 'Organization'}
           </div>
           <h1>{gig.title}</h1>
 
           <div className="gig-meta">
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#7F77DD' }}></span>
-              <div><span className="label">Type</span><span className="value">{gig.type === 'skilled' ? 'Skilled' : 'Physical'}</span></div>
+              <span className="dot" style={{ background: '#0B1238' }}></span>
+              <div><span className="label">Type</span><span className="value">{gig.type === 'skilled' ? 'Skilled' : 'Hands-on'}</span></div>
             </div>
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#1D9E75' }}></span>
+              <span className="dot" style={{ background: '#0B7A4B' }}></span>
               <div><span className="label">Location</span><span className="value">{gig.location || 'Remote'}</span></div>
             </div>
             <div className="gig-meta-row">
-              <span className="dot" style={{ background: '#5DCAA5' }}></span>
+              <span className="dot" style={{ background: '#0B7A4B' }}></span>
               <div><span className="label">Commitment</span><span className="value">{gig.hours_required ? `${gig.hours_required} Hours` : 'Flexible'}</span></div>
             </div>
           </div>
@@ -188,7 +184,7 @@ const ApplyGig: React.FC = () => {
           {!showSuccess ? (
             <div id="form-view">
               <h2>Apply for this gig</h2>
-              <p className="lede">Takes about 3 minutes. Organizations typically review applications within a few days.</p>
+              <p className="lede">It takes a few minutes. You’ll see the answer in Applications.</p>
 
               <form onSubmit={handleSubmit} noValidate>
 

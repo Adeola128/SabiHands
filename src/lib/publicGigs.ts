@@ -6,6 +6,7 @@ export interface PublicGig {
   title: string;
   location: string | null;
   date_start: string | null;
+  date_end?: string | null;
   hours_required: number | null;
   image_url: string | null;
   volunteers_needed?: number | null;
@@ -48,3 +49,6 @@ export const gigTime = (gig: PublicGig) => {
   if (gig.hours_required) parts.push(`${gig.hours_required} hour${gig.hours_required === 1 ? '' : 's'}`);
   return parts.join(', ');
 };
+
+/** True once a gig's last day has passed. */
+export const hasEnded = (gig: { date_end?: string | null }) => !!gig.date_end && new Date(gig.date_end) < new Date();

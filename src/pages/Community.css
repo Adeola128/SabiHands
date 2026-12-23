@@ -11,7 +11,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 14px;
   color: var(--body);
   font-weight: 500;
   text-decoration: none;
@@ -19,7 +19,7 @@
 }
 
 .community-nav-item svg {
-  color: #A5A0C3;
+  color: #5B6485;
   transition: color 0.2s ease;
 }
 
@@ -44,17 +44,17 @@
 }
 .trending-topic span.hash {
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
-  font-size: 14px;
+  color: #0B1238;
+  font-size: 16px;
 }
 .trending-topic span.posts {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
 }
 
 .composer-card {
   margin-bottom: 8px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 /* Modern Search Bar */
@@ -67,16 +67,16 @@
   align-items: center;
   background: var(--white);
   padding: 0 16px;
-  border-radius: 24px;
-  border: 1px solid #e0dfdc;
+  border-radius: 30px;
+  border: 1px solid #DCEFE6;
   height: 48px;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0,0,0,0.02);
 }
 
 .community-search-bar:focus-within {
-  border-color: #0a66c2;
-  box-shadow: 0 0 0 1px #0a66c2, 0 4px 12px rgba(10, 102, 194, 0.1);
+  border-color: #0B1238;
+  box-shadow: 0 0 0 1px #0B1238, 0 4px 12px rgba(11,18,56, 0.1);
   transform: translateY(-1px);
 }
 
@@ -87,7 +87,7 @@
 }
 
 .community-search-bar:focus-within .community-search-icon {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 .community-search-input {
@@ -95,9 +95,9 @@
   outline: none;
   width: 100%;
   height: 100%;
-  font-size: 15px;
+  font-size: 17px;
   background: transparent;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .community-search-input::placeholder {
@@ -155,12 +155,12 @@
   border: 1px solid #b2b2b2;
   border-radius: 35px;
   padding: 12px 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-family: inherit;
   font-weight: 600;
   resize: vertical;
   background: var(--white);
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   outline: none;
   transition: all 0.2s ease;
   cursor: text;
@@ -169,11 +169,11 @@
 .composer-textarea:focus,
 .composer-textarea:active,
 .composer-textarea.expanded {
-  border-color: #0a66c2;
-  box-shadow: 0 0 0 1px #0a66c2;
+  border-color: #0B1238;
+  box-shadow: 0 0 0 1px #0B1238;
   min-height: 100px;
-  border-radius: 12px;
-  color: rgba(0,0,0,0.9);
+  border-radius: 18px;
+  color: #0B1238;
   font-weight: 400;
 }
 
@@ -194,12 +194,12 @@
   align-items: center;
   gap: 8px;
   padding: 12px;
-  border-radius: 4px;
+  border-radius: 10px;
   border: none;
   background: transparent;
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
@@ -213,17 +213,17 @@
 
 .composer-submit {
   padding: 6px 16px;
-  border-radius: 16px;
+  border-radius: 26px;
   border: none;
-  background: #0a66c2;
+  background: #0B1238;
   color: var(--white);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
-  font-size: 14px;
+  font-size: 16px;
 }
 .composer-submit:hover:not(:disabled) {
-  background: #004182;
+  background: #1E2F86;
 }
 .composer-submit:disabled {
   background: rgba(0,0,0,0.08);
@@ -234,9 +234,9 @@
 /* Community Post Card */
 .community-post {
   margin-bottom: 8px;
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--white);
-  border: 1px solid #e0dfdc;
+  border: 1px solid #DCEFE6;
 }
 
 .post-header {
@@ -267,28 +267,28 @@
 
 .post-author-name {
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
-  font-size: 14px;
+  color: #0B1238;
+  font-size: 16px;
   display: flex;
   align-items: center;
   gap: 4px;
   text-decoration: none;
 }
 .post-author-name:hover {
-  color: #0a66c2;
+  color: #0B1238;
   text-decoration: underline;
 }
 
 .post-author-role {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
   font-weight: 400;
   line-height: 1.2;
 }
 
 .post-time {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
   margin-top: 2px;
   display: flex;
   align-items: center;
@@ -298,7 +298,7 @@
 .post-more-btn {
   background: none;
   border: none;
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -309,8 +309,8 @@
 }
 
 .post-content {
-  font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  font-size: 16px;
+  color: #0B1238;
   line-height: 1.5;
   margin-bottom: 12px;
   padding: 0 16px;
@@ -329,9 +329,9 @@
   display: flex;
   justify-content: space-between;
   padding: 8px 16px;
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
-  border-bottom: 1px solid #ebebeb;
+  font-size: 15px;
+  color: #4B5478;
+  border-bottom: 1px solid #DCEFE6;
 }
 
 .post-actions {
@@ -346,12 +346,12 @@
   justify-content: center;
   gap: 6px;
   padding: 10px 8px;
-  border-radius: 4px;
+  border-radius: 10px;
   background: none;
   border: none;
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   transition: background-color 0.15s ease;
   flex: 1;
@@ -359,19 +359,19 @@
 
 .post-action-btn:hover {
   background: rgba(0,0,0,0.08);
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 
 .post-action-btn.active {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 /* Modern UI Additions & Comments */
 
 .community-glass-panel {
   background: var(--white);
-  border: 1px solid #e0dfdc;
-  border-radius: 8px;
+  border: 1px solid #DCEFE6;
+  border-radius: 14px;
 }
 
 .post-comments-section {
@@ -413,23 +413,23 @@
 
 .comment-author-name {
   font-weight: 600;
-  font-size: 13px;
-  color: rgba(0,0,0,0.9);
+  font-size: 15px;
+  color: #0B1238;
 }
 
 .comment-author-role {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
 }
 
 .comment-time {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
 }
 
 .comment-text {
-  font-size: 14px;
-  color: rgba(0,0,0,0.9);
+  font-size: 16px;
+  color: #0B1238;
   line-height: 1.4;
   margin-top: 4px;
 }
@@ -452,7 +452,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid #b2b2b2;
-  border-radius: 24px;
+  border-radius: 30px;
   background: var(--white);
   overflow: hidden;
 }
@@ -463,19 +463,19 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 14px;
+  font-size: 16px;
   font-family: inherit;
   resize: none;
 }
 
 .comment-submit-btn {
-  background: #0a66c2;
+  background: #0B1238;
   color: var(--white);
   border: none;
   padding: 4px 12px;
-  border-radius: 16px;
+  border-radius: 26px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 15px;
   margin: 8px;
   align-self: flex-end;
   cursor: pointer;
@@ -483,20 +483,20 @@
 }
 
 .comment-submit-btn:disabled {
-  background: #e0e0e0;
+  background: #DCEFE6;
   color: rgba(0,0,0,0.4);
   cursor: not-allowed;
 }
 
 .comment-submit-btn:not(:disabled):hover {
-  background: #004182;
+  background: #1E2F86;
 }
 
 /* Sidebar Specific */
 .community-sidebar-card {
   background: var(--white);
-  border-radius: 8px;
-  border: 1px solid #e0dfdc;
+  border-radius: 14px;
+  border: 1px solid #DCEFE6;
   overflow: hidden;
   margin-bottom: 8px;
 }
@@ -524,13 +524,13 @@
 .community-sidebar-info {
   padding: 48px 16px 16px;
   text-align: center;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid #DCEFE6;
 }
 
 .community-sidebar-name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   text-decoration: none;
 }
 .community-sidebar-name:hover {
@@ -538,37 +538,37 @@
 }
 
 .community-sidebar-bio {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
   margin-top: 4px;
 }
 
 .community-sidebar-stats {
   padding: 12px 0;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid #DCEFE6;
 }
 
 .community-sidebar-stat-row {
   display: flex;
   justify-content: space-between;
   padding: 4px 16px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   text-decoration: none;
 }
 .community-sidebar-stat-row:hover {
   background-color: rgba(0,0,0,0.08);
 }
 .community-sidebar-stat-row span:last-child {
-  color: #0a66c2;
+  color: #0B1238;
 }
 
 .community-sidebar-footer {
   padding: 12px 16px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -586,9 +586,9 @@
   align-items: center;
 }
 .community-news-header h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   margin: 0;
 }
 
@@ -601,22 +601,22 @@
 }
 
 .community-news-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   margin-bottom: 4px;
   display: flex;
   align-items: center;
 }
 .community-news-title::before {
   content: '•';
-  color: rgba(0,0,0,0.6);
+  color: #4B5478;
   margin-right: 8px;
 }
 
 .community-news-meta {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
   padding-left: 14px;
 }
 
@@ -634,22 +634,22 @@
   flex: 1;
 }
 .community-suggestion-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
 }
 .community-suggestion-bio {
-  font-size: 12px;
-  color: rgba(0,0,0,0.6);
+  font-size: 15px;
+  color: #4B5478;
   margin-bottom: 8px;
 }
 .community-suggestion-btn {
-  border: 1px solid rgba(0,0,0,0.6);
+  border: 1px solid #4B5478;
   background: transparent;
-  color: rgba(0,0,0,0.6);
-  border-radius: 16px;
+  color: #4B5478;
+  border-radius: 26px;
   padding: 4px 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -658,8 +658,8 @@
 }
 .community-suggestion-btn:hover {
   background: rgba(0,0,0,0.08);
-  border-color: rgba(0,0,0,0.9);
-  color: rgba(0,0,0,0.9);
+  border-color: #0B1238;
+  color: #0B1238;
 }
 
 /* Mobile Responsiveness */
@@ -676,7 +676,7 @@
   }
   .post-action-btn {
     padding: 8px 4px;
-    font-size: 12px;
+    font-size: 15px;
   }
   .composer-input-area {
     flex-direction: row;

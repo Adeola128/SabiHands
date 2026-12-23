@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MainLayout from './layouts/MainLayout';
 import MinimalProfileLayout from './layouts/MinimalProfileLayout';
+import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
 
@@ -39,7 +40,6 @@ const VolunteerInvitations = React.lazy(() => import('./pages/volunteer/Voluntee
 const ApplyGig = React.lazy(() => import('./pages/volunteer/ApplyGig'));
 const GigDetail = React.lazy(() => import('./pages/volunteer/GigDetail'));
 const MyGigs = React.lazy(() => import('./pages/volunteer/MyGigs'));
-const GigCheckIn = React.lazy(() => import('./pages/volunteer/GigCheckIn'));
 const MyCertificates = React.lazy(() => import('./pages/volunteer/MyCertificates'));
 const CertificateDetail = React.lazy(() => import('./pages/volunteer/CertificateDetail'));
 const VolunteerProfile = React.lazy(() => import('./pages/volunteer/VolunteerProfile'));
@@ -83,13 +83,12 @@ const ReportsAnalytics = React.lazy(() => import('./pages/admin/ReportsAnalytics
 import PermissionDenied from './pages/system/PermissionDenied';
 import Maintenance from './pages/system/Maintenance';
 
-const SupportChatWidget = React.lazy(() => import('./components/SupportChatWidget'));
 
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <React.Suspense fallback={<div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>Loading...</div>}>
+        <React.Suspense fallback={<LoadingScreen cover message="Opening Ralvo" />}>
         <Routes>
           <Route path="/" element={<MainLayout />} errorElement={<ErrorPage />}>
           <Route index element={<Home />} />
@@ -99,6 +98,7 @@ const App: React.FC = () => {
           <Route path="membership" element={<Membership />} />
           <Route path="about" element={<About />} />
           <Route path="verify" element={<CertificateVerification />} />
+          <Route path="verify/:code" element={<CertificateVerification />} />
           <Route path="faq" element={<FAQ />} />
           <Route path="contact" element={<Contact />} />
           <Route path="terms" element={<Legal type="terms" />} />
@@ -156,7 +156,7 @@ const App: React.FC = () => {
           <Route path="invitations" element={<VolunteerInvitations />} />
           <Route path="my-gigs" element={<MyGigs />} />
           <Route path="gigs/:applicationId/submit" element={<SubmitWork />} />
-          <Route path="check-in" element={<GigCheckIn />} />
+          <Route path="check-in" element={<Navigate to="/dashboard/volunteer/my-gigs" replace />} />
           <Route path="certificates" element={<MyCertificates />} />
           <Route path="certificates/:id" element={<CertificateDetail />} />
           <Route path="profile" element={<VolunteerProfile />} />
@@ -212,10 +212,9 @@ const App: React.FC = () => {
         position="bottom-right" 
         toastOptions={{ 
           duration: 4000, 
-          style: { borderRadius: '12px', padding: '16px', color: 'var(--ink)' }
+          style: { borderRadius: '18px', padding: '14px 18px', background: '#0B1238', color: '#fff', fontFamily: 'Archivo, Arial, sans-serif', fontWeight: 700 }
         }} 
       />
-        <React.Suspense fallback={null}><SupportChatWidget /></React.Suspense>
       </BrowserRouter>
     </ErrorBoundary>
   );

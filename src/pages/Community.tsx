@@ -102,7 +102,7 @@ const Community: React.FC = () => {
           element.scrollIntoView({ behavior: 'smooth', block: 'center' });
           // Optional: Add a temporary highlight class
           element.style.transition = 'box-shadow 0.5s ease-in-out';
-          element.style.boxShadow = '0 0 0 4px var(--primary-color, #4F46E5)';
+          element.style.boxShadow = '0 0 0 4px var(--primary-color, #0B1238)';
           setTimeout(() => {
             element.style.boxShadow = 'none';
           }, 2000);
@@ -377,12 +377,12 @@ const Community: React.FC = () => {
 
   const getAuthorAvatar = (author: Author) => {
     if (author?.role === 'organization' && author.organizations?.length > 0) {
-      return author.organizations[0].logo_url || '/images/automated_certificates.png';
+      return author.organizations[0].logo_url || '/icon-192.png';
     }
     if (author?.volunteer_profiles?.length > 0) {
-      return author.volunteer_profiles[0].avatar_url || '/images/diverse_gigs.png';
+      return author.volunteer_profiles[0].avatar_url || '/icon-192.png';
     }
-    return '/images/diverse_gigs.png';
+    return '/icon-192.png';
   };
 
   return (
@@ -397,11 +397,11 @@ const Community: React.FC = () => {
                 className="community-sidebar-cover" 
                 style={{ 
                   background: userProfile?.cover_url ? `url(${userProfile.cover_url}) center/cover no-repeat` : 'var(--gray-100)',
-                  borderBottom: userProfile?.cover_url ? 'none' : '1px solid #f3f4f6'
+                  borderBottom: userProfile?.cover_url ? 'none' : '1px solid #EFFFF7'
                 }}
               ></div>
               <img 
-                src={userProfile?.avatar_url || '/images/hero_illustration.png'} 
+                src={userProfile?.avatar_url || '/icon-192.png'} 
                 alt="Profile" 
                 className="community-sidebar-avatar" 
               />
@@ -439,10 +439,10 @@ const Community: React.FC = () => {
         ) : (
           <div className="community-sidebar-card" style={{ padding: '24px', textAlign: 'center' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '12px' }}>Welcome to Ralvo</h3>
-            <p style={{ color: 'var(--gray-500)', fontSize: '14px', marginBottom: '16px' }}>Join our community to connect with volunteers and organizations making a difference.</p>
+            <p style={{ color: 'var(--gray-500)', fontSize: '16px', marginBottom: '16px' }}>Join our community to connect with volunteers and organizations making a difference.</p>
             <Link to="/signup" className="composer-submit" style={{ textDecoration: 'none', display: 'block', width: '100%', marginBottom: '12px' }}>Sign Up</Link>
-            <p style={{ color: 'var(--gray-500)', fontSize: '14px', margin: 0 }}>
-              Already have an account? <Link to="/login" style={{ color: 'var(--primary-color, #4F46E5)', fontWeight: 600 }}>Log in</Link>
+            <p style={{ color: 'var(--gray-500)', fontSize: '16px', margin: 0 }}>
+              Already have an account? <Link to="/login" style={{ color: 'var(--primary-color, #0B1238)', fontWeight: 600 }}>Log in</Link>
             </p>
           </div>
         )}
@@ -475,7 +475,7 @@ const Community: React.FC = () => {
           <motion.div variants={fadeUpVariant} className="composer-card community-glass-panel">
             <div className="dash-card-padding" style={{ padding: '12px 16px' }}>
               <div className="composer-input-area">
-                <img src={userProfile?.avatar_url || "/images/hero_illustration.png"} alt="Current User" className="composer-avatar" style={{ width: '48px', height: '48px', objectFit: 'cover' }} />
+                <img src={userProfile?.avatar_url || "/icon-192.png"} alt="Current User" className="composer-avatar" style={{ width: '48px', height: '48px', objectFit: 'cover' }} />
                 <div className="composer-input-wrapper">
                   <textarea 
                     className={`composer-textarea ${postText || selectedImage ? 'expanded' : ''}`} 
@@ -485,10 +485,10 @@ const Community: React.FC = () => {
                   />
                   {selectedImage && (
                     <div style={{ marginTop: '8px', position: 'relative', display: 'inline-block' }}>
-                      <img src={URL.createObjectURL(selectedImage)} alt="Selected" style={{ maxHeight: '150px', borderRadius: '8px' }} />
+                      <img src={URL.createObjectURL(selectedImage)} alt="Selected" style={{ maxHeight: '150px', borderRadius: '14px' }} />
                       <button 
                         onClick={() => setSelectedImage(null)}
-                        style={{ position: 'absolute', top: '4px', right: '4px', background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer' }}
+                        style={{ position: 'absolute', top: '4px', right: '4px', background: '#4B5478', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer' }}
                       >
                         &times;
                       </button>
@@ -583,11 +583,11 @@ const Community: React.FC = () => {
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
                     </button>
                     {activeDropdown === post.id && (
-                      <div className="post-dropdown-menu" style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--white)', border: '1px solid #e0dfdc', borderRadius: '4px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', zIndex: 10, minWidth: '120px' }}>
+                      <div className="post-dropdown-menu" style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--white)', border: '1px solid #DCEFE6', borderRadius: '10px', boxShadow: 'none', zIndex: 10, minWidth: '120px' }}>
                         {currentUser?.id === post.author_id && (
-                          <button onClick={() => handleDeletePost(post.id)} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'red', fontSize: '14px' }}>Delete post</button>
+                          <button onClick={() => handleDeletePost(post.id)} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'red', fontSize: '16px' }}>Delete post</button>
                         )}
-                        <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/community#post-${post.id}`); setActiveDropdown(null); alert('Link copied!'); }} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '14px' }}>Copy Link</button>
+                        <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/community#post-${post.id}`); setActiveDropdown(null); alert('Link copied!'); }} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '16px' }}>Copy Link</button>
                       </div>
                     )}
                   </div>
@@ -668,7 +668,7 @@ const Community: React.FC = () => {
 
                         {/* Comment Composer */}
                         <div className="comment-composer">
-                          <img src="/images/hero_illustration.png" alt="You" className="comment-composer-avatar" />
+                          <img src="/icon-192.png" alt="You" className="comment-composer-avatar" />
                           <div className="comment-input-wrapper">
                             <input 
                               type="text" 
@@ -687,7 +687,7 @@ const Community: React.FC = () => {
                               onClick={() => handleCommentSubmit(post.id)}
                             >
                               {isSubmittingComment[post.id] ? (
-                                <span style={{ fontSize: '12px', padding: '0 4px' }}>...</span>
+                                <span style={{ fontSize: '15px', padding: '0 4px' }}>...</span>
                               ) : (
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                               )}
@@ -713,7 +713,7 @@ const Community: React.FC = () => {
           </div>
           {suggestions.map((item, index) => (
             <div key={index} className="community-suggestion-item">
-              <img src={item.display_avatar || "/images/hero_illustration.png"} alt={item.display_name} style={{ objectFit: 'cover' }} />
+              <img src={item.display_avatar || "/icon-192.png"} alt={item.display_name} style={{ objectFit: 'cover' }} />
               <div className="community-suggestion-info">
                 <Link to={item.isOrg ? `/organization/${item.id}` : `/volunteer/${item.id}`} className="community-suggestion-name" style={{ textDecoration: 'none', color: 'inherit' }}>{item.display_name}</Link>
                 <div className="community-suggestion-bio">{truncateBio(item.bio)}</div>
@@ -725,7 +725,7 @@ const Community: React.FC = () => {
             </div>
           ))}
           {suggestions.length === 0 && (
-            <div style={{ padding: '0 16px 12px', fontSize: '12px', color: 'var(--gray-500)' }}>No suggestions available.</div>
+            <div style={{ padding: '0 16px 12px', fontSize: '15px', color: 'var(--gray-500)' }}>No suggestions available.</div>
           )}
           <Link to="/dashboard/community/recommendations" className="community-sidebar-footer" style={{ justifyContent: 'center', textDecoration: 'none' }}>
             View all recommendations <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
@@ -743,7 +743,7 @@ const Community: React.FC = () => {
           >
             <motion.div 
               initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-              style={{ background: 'var(--white)', padding: '24px', borderRadius: '12px', width: '90%', maxWidth: '500px' }}
+              style={{ background: 'var(--white)', padding: '24px', borderRadius: '18px', width: '90%', maxWidth: '500px' }}
               onClick={e => e.stopPropagation()}
             >
               <h2 style={{ marginBottom: '16px', fontSize: '20px', fontWeight: 600 }}>Create an Event</h2>
@@ -764,7 +764,7 @@ const Community: React.FC = () => {
           >
             <motion.div 
               initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-              style={{ background: 'var(--white)', padding: '24px', borderRadius: '12px', width: '90%', maxWidth: '500px' }}
+              style={{ background: 'var(--white)', padding: '24px', borderRadius: '18px', width: '90%', maxWidth: '500px' }}
               onClick={e => e.stopPropagation()}
             >
               <h2 style={{ marginBottom: '16px', fontSize: '20px', fontWeight: 600 }}>Write an Article</h2>

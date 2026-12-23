@@ -30,7 +30,7 @@
 }
 
 .notifications-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -38,12 +38,12 @@
 .notifications-mark-read {
   background: none;
   border: none;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--purple-600);
   cursor: pointer;
   font-weight: 600;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 14px;
   transition: background-color 0.2s;
 }
 
@@ -57,7 +57,7 @@
   padding: 0 32px;
   width: 100%;
   margin-top: 24px;
-  border-bottom: 1px solid #E4E1F5;
+  border-bottom: 1px solid #DCEFE6;
   background-color: var(--white);
   overflow-x: auto;
   scrollbar-width: none;
@@ -70,7 +70,7 @@
   background: none;
   border: none;
   padding: 12px 20px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   color: var(--muted);
@@ -94,7 +94,7 @@
 }
 
 .notification-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   background-color: var(--paper);
   color: var(--muted);
@@ -130,13 +130,13 @@
 }
 
 .notification-item.unread {
-  background-color: #FAFAFC;
+  background-color: #EFFFF7;
 }
 
 .notification-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -157,7 +157,7 @@
 }
 
 .notification-item-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--ink);
   margin: 0;
@@ -180,7 +180,7 @@
 }
 
 .notification-time {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
   flex-shrink: 0;
   margin-top: 2px;
@@ -196,10 +196,10 @@
 .notification-dismiss {
   background: none;
   border: none;
-  color: #D1CEDF;
+  color: #DCEFE6;
   cursor: pointer;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 14px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -208,7 +208,7 @@
 }
 
 .notification-dismiss:hover {
-  background-color: #FAFAFC;
+  background-color: #EFFFF7;
   color: var(--muted);
 }
 
@@ -233,5 +233,26 @@
   .notification-item {
     padding: 20px;
     gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .notifications-container {
+    padding: 0;
+  }
+  .notifications-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .notifications-mark-read {
+    padding: 8px 0;
+  }
+  .notifications-tabs {
+    gap: 0;
+    overflow-x: auto;
+  }
+  .notification-header {
+    flex-direction: column;
+    gap: 2px;
   }
 }

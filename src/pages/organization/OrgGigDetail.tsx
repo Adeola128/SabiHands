@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { gigPhoto } from '../../redesign/helpers';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
 import ShareGigButton from '../../components/ShareGigButton';
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  accepted: { bg: '#D4EDDA', color: '#155724', label: 'Accepted' },
+  accepted: { bg: '#C9FAE3', color: '#0B1238', label: 'Accepted' },
   pending:  { bg: 'var(--paper)', color: 'var(--body)', label: 'Pending' },
   declined: { bg: '#fef2f2', color: '#dc2626', label: 'Declined' },
 };
@@ -77,19 +78,19 @@ const OrgGigDetail: React.FC = () => {
   return (
     <>
       {/* ── SIDEBAR ── */}
-      <aside className="context-col">
+      <aside className="context-col is-first">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <span className="tag status" style={{ backgroundColor: gig.status === 'published' ? '#D4EDDA' : '#E4E1F5', color: gig.status === 'published' ? '#155724' : 'var(--body)', marginBottom: '14px', display: 'inline-block', textTransform: 'capitalize' }}>{gig.status}</span>
-            <h2 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '4px' }}>{gig.title}</h2>
-            <p style={{ fontSize: '13px', color: 'var(--body)', marginBottom: '20px' }}>{gig.organizations?.name}</p>
+            <span className="tag status" style={{ backgroundColor: gig.status === 'published' ? '#C9FAE3' : '#DCEFE6', color: gig.status === 'published' ? '#0B1238' : 'var(--body)', marginBottom: '14px', display: 'inline-block', textTransform: 'capitalize' }}>{gig.status}</span>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '4px' }}>{gig.title}</h2>
+            <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '20px' }}>{gig.organizations?.name}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
                 { label: 'Applicants', value: `${applicants.length}` },
-                { label: 'Spots', value: gig.type === 'skilled' ? '1 filled' : 'Unlimited' },
+                { label: 'People needed', value: gig.volunteers_needed || 'Not set' },
                 { label: 'Date', value: gig.date_start ? new Date(gig.date_start).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'TBD' },
               ].map(r => (
-                <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
+                <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px' }}>
                   <span style={{ color: 'var(--muted)', fontWeight: 500 }}>{r.label}</span>
                   <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{r.value}</span>
                 </div>
@@ -116,7 +117,7 @@ const OrgGigDetail: React.FC = () => {
               )
             )}
 
-            <Link to={`/dashboard/org/gigs/${gig.id}/edit`} className="gig-action" style={{ textDecoration: 'none', textAlign: 'center', display: 'block', background: 'none', border: '1.5px solid #E4E1F5', color: 'var(--body)' }}>Edit Gig</Link>
+            <Link to={`/dashboard/org/gigs/${gig.id}/edit`} className="gig-action" style={{ textDecoration: 'none', textAlign: 'center', display: 'block', background: 'none', border: '1.5px solid #DCEFE6', color: 'var(--body)' }}>Edit Gig</Link>
             
             <div style={{ marginTop: '4px' }}>
               <ShareGigButton gigId={gig.id} title={gig.title} buttonText="Share Public Link" />
@@ -128,7 +129,7 @@ const OrgGigDetail: React.FC = () => {
           </div>
         </div>
 
-        <Link to="/dashboard/org/gigs" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, padding: '8px 0' }}>
+        <Link to="/dashboard/org/gigs" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '16px', fontWeight: 600, padding: '8px 0' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           Back to Manage Gigs
         </Link>
@@ -138,7 +139,7 @@ const OrgGigDetail: React.FC = () => {
       <div className="main-content">
         {/* Cover hero */}
         <div className="dash-card" style={{ marginBottom: '24px', overflow: 'hidden' }}>
-          <div style={{ height: '220px', backgroundImage: `url(${gig.image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(gig.title)}&background=random&size=800`})`, backgroundSize: 'cover', backgroundPosition: 'center', position: 'relative' }}>
+          <div style={{ height: '220px', backgroundImage: `url(${gigPhoto(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center', position: 'relative' }}>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 30%, rgba(15,12,41,0.7) 100%)' }} />
             <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px' }}>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
@@ -147,12 +148,12 @@ const OrgGigDetail: React.FC = () => {
               <h1 style={{ fontSize: '26px', fontFamily: 'var(--display)', color: '#ffffff', margin: 0, lineHeight: 1.2 }}>{gig.title}</h1>
             </div>
           </div>
-          <div style={{ padding: '16px 24px', borderBottom: '1px solid #E4E1F5', display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+          <div style={{ padding: '16px 24px', borderBottom: '1px solid #DCEFE6', display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
             {[
               { icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, text: gig.date_start ? new Date(gig.date_start).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'TBD' },
               { icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>, text: gig.location || 'Remote' },
             ].map((m, i) => (
-              <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--body)', fontWeight: 500 }}>{m.icon}{m.text}</span>
+              <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '15px', color: 'var(--body)', fontWeight: 500 }}>{m.icon}{m.text}</span>
             ))}
           </div>
         </div>
@@ -161,7 +162,7 @@ const OrgGigDetail: React.FC = () => {
         <div className="dash-card" style={{ marginBottom: '24px' }}>
           <div className="dash-card-padding">
             <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--ink)', marginBottom: '14px' }}>About this Gig</h2>
-            <p style={{ fontSize: '15px', color: 'var(--body)', lineHeight: 1.7, marginBottom: '16px', whiteSpace: 'pre-wrap' }}>{gig.description}</p>
+            <p style={{ fontSize: '17px', color: 'var(--body)', lineHeight: 1.7, marginBottom: '16px', whiteSpace: 'pre-wrap' }}>{gig.description}</p>
           </div>
         </div>
 
@@ -169,15 +170,15 @@ const OrgGigDetail: React.FC = () => {
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-card-title">Applicants</h2>
-            <Link to={`/dashboard/org/gigs/${gig.id}/applicants`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Review All</Link>
+            <Link to={`/dashboard/org/gigs/${gig.id}/applicants`} className="gig-action" style={{ textDecoration: 'none', fontSize: '15px', padding: '8px 16px' }}>Review All</Link>
           </div>
           {applicants.length === 0 ? (
             <div style={{ padding: '32px 24px', textAlign: 'center' }}>
               <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--purple-50)', color: 'var(--purple-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>No Applicants Yet</h3>
-              <p style={{ fontSize: '14px', color: 'var(--body)', marginBottom: '24px' }}>Share your gig to reach more volunteers and get your first applicant.</p>
+              <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>No Applicants Yet</h3>
+              <p style={{ fontSize: '16px', color: 'var(--body)', marginBottom: '24px' }}>Share your gig to reach more volunteers and get your first applicant.</p>
               <div style={{ display: 'inline-block' }}>
                 <ShareGigButton gigId={gig.id} title={gig.title} buttonText="Share Gig" />
               </div>
@@ -186,19 +187,19 @@ const OrgGigDetail: React.FC = () => {
             const name = a.volunteer_profiles?.full_name || 'Volunteer';
             const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
             return (
-              <div key={a.id} className="gig-media-card" style={{ alignItems: 'center' }}>
+              <div key={a.id} className="gig-media-card a-person" style={{ alignItems: 'center' }}>
                 <div style={{ width: '48px', minWidth: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', fontFamily: 'var(--display)' }}>{initials}</div>
+                  <div style={{ width: '44px', minWidth: '44px', height: '44px', borderRadius: '15px', backgroundColor: 'var(--purple-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '16px', fontFamily: 'var(--display)' }}>{initials}</div>
                 </div>
                 <div className="gig-media-body" style={{ padding: '14px 16px' }}>
                   <div className="gig-media-header" style={{ marginBottom: '6px' }}>
                     <div>
-                      <h3 className="gig-media-title" style={{ fontSize: '15px', marginBottom: '2px' }}>{name}</h3>
-                      <p style={{ fontSize: '13px', color: 'var(--body)', margin: 0 }}>{a.volunteer_profiles?.bio || 'No bio provided.'}</p>
+                      <h3 className="gig-media-title" style={{ fontSize: '17px', marginBottom: '2px' }}>{name}</h3>
+                      <p style={{ fontSize: '15px', color: 'var(--body)', margin: 0 }}>{a.volunteer_profiles?.bio || 'No bio provided.'}</p>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <span className="tag status" style={{ backgroundColor: statusStyle[a.status]?.bg || '#E4E1F5', color: statusStyle[a.status]?.color || 'var(--body)', textTransform: 'capitalize' }}>{a.status}</span>
-                      <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>{new Date(a.applied_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</div>
+                      <span className="tag status" style={{ backgroundColor: statusStyle[a.status]?.bg || '#DCEFE6', color: statusStyle[a.status]?.color || 'var(--body)', textTransform: 'capitalize' }}>{a.status}</span>
+                      <div style={{ fontSize: '15px', color: 'var(--muted)', marginTop: '4px' }}>{new Date(a.applied_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>

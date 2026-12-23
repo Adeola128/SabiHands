@@ -22,7 +22,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
   margin-bottom: 14px;
@@ -44,7 +44,7 @@
 }
 
 .rec-subtitle {
-  font-size: 15px;
+  font-size: 17px;
   color: var(--body);
   line-height: 1.6;
   margin-bottom: 8px;
@@ -52,7 +52,7 @@
 }
 
 .rec-relevance-note {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -103,10 +103,10 @@
   width: 100%;
   height: 42px;
   padding: 0 38px 0 42px;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1.5px solid var(--border);
   background: var(--white);
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -144,11 +144,11 @@
   gap: 6px;
   height: 42px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1.5px solid var(--border);
   background: var(--white);
   color: var(--body);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
@@ -177,7 +177,7 @@
   border: 1.5px solid var(--border);
   background: var(--white);
   color: var(--body);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -194,7 +194,7 @@
   box-shadow: 0 2px 6px rgba(8, 118, 99, 0.25);
 }
 .rec-tab-count {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.25);
   padding: 1px 6px;
@@ -210,7 +210,7 @@
 .rec-filters-panel {
   background: var(--white);
   border: 1.5px solid var(--border);
-  border-radius: 12px;
+  border-radius: 18px;
   padding: 14px 18px;
   display: flex;
   gap: 16px;
@@ -225,7 +225,7 @@
 }
 
 .rec-filter-label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -243,7 +243,7 @@
   border-radius: 999px;
   border: 1.5px solid var(--border);
   background: var(--white);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--body);
   cursor: pointer;
@@ -271,7 +271,7 @@
 }
 
 .rec-result-count {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
 }
 .rec-result-count strong {
@@ -282,15 +282,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--body);
 }
 .rec-sort-select {
   border: 1px solid var(--border);
   background: var(--white);
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 4px 28px 4px 10px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
@@ -306,7 +306,7 @@
 }
 
 .rec-clear-filters-link {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--teal-600);
   background: none;
@@ -375,7 +375,7 @@
 }
 
 .rec-card-avatar.org {
-  border-radius: 10px;
+  border-radius: 16px;
 }
 
 .rec-card-body {
@@ -396,7 +396,7 @@
 }
 
 .rec-card-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
@@ -415,24 +415,24 @@
 }
 
 .rec-card-type-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   margin-bottom: 5px;
 }
 
 .rec-card-relevance {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--teal-700);
   background: var(--teal-50);
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 3px 8px;
   margin-bottom: 7px;
   font-weight: 500;
 }
 
 .rec-card-bio {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--body);
   line-height: 1.5;
   margin-bottom: 8px;
@@ -468,7 +468,7 @@
 }
 
 .rec-card-meta {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 12px;
   display: flex;
@@ -499,7 +499,7 @@
   border-radius: 999px;
   background: var(--teal-600);
   color: #fff;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   border: none;
@@ -524,7 +524,7 @@
   background: transparent;
   border: 1.5px solid var(--teal-600);
   color: var(--teal-700);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
@@ -575,7 +575,7 @@
 
 .rec-skeleton-line {
   height: 11px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--border);
   animation: rec-pulse 1.6s ease-in-out infinite;
 }
@@ -628,12 +628,12 @@
   opacity: 0.7;
 }
 .rec-no-match h3 {
-  font-size: 17px;
+  font-size: 18px;
   color: var(--ink);
   margin-bottom: 6px;
 }
 .rec-no-match p {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--body);
   margin-bottom: 20px;
 }
@@ -646,7 +646,7 @@
   border-radius: 999px;
   background: var(--teal-600);
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
   border: none;
@@ -669,7 +669,7 @@
   background: transparent;
   border: 1.5px solid var(--border);
   color: var(--body);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;

@@ -161,7 +161,7 @@ const PublicGigDetail: React.FC = () => {
       <section className="r-sec">
         <div className="r-in r-jobs">
           <div className="r-prose">
-            <img className="r-cov" src={gigPhoto(gig.image_url)} alt="" />
+            <img className="r-cov" src={gigPhoto(gig.image_url, gig.id)} alt="" />
             <h2>What you’ll do</h2>
             <p className="r-pre">{gig.description || 'The organisation has not added a description yet.'}</p>
 

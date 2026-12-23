@@ -112,9 +112,9 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
   if (!isOpen) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={onClose}>
-      <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '500px', margin: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #EBEBEB', paddingBottom: '16px' }}>
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: '#4B5478', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }} onClick={onClose}>
+      <div style={{ backgroundColor: 'white', borderRadius: '18px', padding: '24px', width: '100%', maxWidth: '500px', margin: '24px', boxShadow: 'none' }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #DCEFE6', paddingBottom: '16px' }}>
           <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 600, color: 'var(--ink)' }}>Invite {volunteerName}</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -126,16 +126,16 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
         ) : gigs.length === 0 ? (
           <div style={{ padding: '24px 0', textAlign: 'center' }}>
             <p style={{ color: 'var(--ink)', fontWeight: 500, marginBottom: '8px' }}>No active gigs found.</p>
-            <p style={{ color: 'var(--muted)', fontSize: '14px', margin: 0 }}>You need to create and open a gig before you can invite volunteers.</p>
+            <p style={{ color: 'var(--muted)', fontSize: '16px', margin: 0 }}>You need to create and open a gig before you can invite volunteers.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Select Gig</label>
+              <label style={{ display: 'block', fontSize: '16px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Select Gig</label>
               <select 
                 value={selectedGigId} 
                 onChange={(e) => setSelectedGigId(e.target.value)}
-                style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #D1CEDF', fontSize: '15px' }}
+                style={{ width: '100%', padding: '12px', borderRadius: '14px', border: '1px solid #DCEFE6', fontSize: '17px' }}
                 required
               >
                 {gigs.map(gig => (
@@ -145,12 +145,12 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
             </div>
             
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Personal Message (Optional)</label>
+              <label style={{ display: 'block', fontSize: '16px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Personal Message (Optional)</label>
               <textarea 
                 value={message} 
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Hi, I saw your profile and thought you'd be a great fit for our upcoming opportunity..."
-                style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #D1CEDF', fontSize: '15px', minHeight: '100px', resize: 'vertical' }}
+                style={{ width: '100%', padding: '12px', borderRadius: '14px', border: '1px solid #DCEFE6', fontSize: '17px', minHeight: '100px', resize: 'vertical' }}
               />
             </div>
             
@@ -158,7 +158,7 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
               <button 
                 type="button" 
                 onClick={onClose}
-                style={{ padding: '10px 20px', borderRadius: '100px', border: '1px solid #D1CEDF', background: 'transparent', fontWeight: 600, cursor: 'pointer', color: 'var(--ink)' }}
+                style={{ padding: '10px 20px', borderRadius: '100px', border: '1px solid #DCEFE6', background: 'transparent', fontWeight: 600, cursor: 'pointer', color: 'var(--ink)' }}
               >
                 Cancel
               </button>

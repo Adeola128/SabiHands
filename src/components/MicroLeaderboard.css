@@ -1,6 +1,6 @@
 .micro-leaderboard {
   background: white;
-  border-radius: 16px;
+  border-radius: 26px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   max-width: 400px;
@@ -34,8 +34,8 @@
   display: flex;
   align-items: center;
   padding: 12px;
-  border-radius: 12px;
-  background: #f8f9fa;
+  border-radius: 18px;
+  background: #EFFFF7;
   transition: transform 0.2s;
 }
 
@@ -45,7 +45,7 @@
 }
 
 .leaderboard-row.current-user {
-  background: #e3f2fd;
+  background: #EFFFF7;
   border: 1px solid #bbdefb;
 }
 
@@ -78,5 +78,5 @@
 
 .points {
   font-weight: bold;
-  color: #4a90e2;
+  color: #0B1238;
 }

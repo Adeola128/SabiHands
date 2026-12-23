@@ -88,9 +88,9 @@ const ShareGigButton: React.FC<ShareGigButtonProps> = ({
       justifyContent: 'center',
       gap: '8px',
       padding: '10px 16px',
-      borderRadius: '8px',
+      borderRadius: '14px',
       fontWeight: 600,
-      fontSize: '14px',
+      fontSize: '16px',
       cursor: 'pointer',
       transition: 'all 0.2s ease',
       textDecoration: 'none',
@@ -114,7 +114,7 @@ const ShareGigButton: React.FC<ShareGigButtonProps> = ({
       onMouseOver={e => {
         if (variant === 'primary') e.currentTarget.style.backgroundColor = 'var(--purple-700)';
         else if (variant === 'outline') e.currentTarget.style.backgroundColor = 'var(--purple-50)';
-        else e.currentTarget.style.backgroundColor = '#E4E1F5';
+        else e.currentTarget.style.backgroundColor = '#DCEFE6';
       }}
       onMouseOut={e => {
         if (variant === 'primary') e.currentTarget.style.backgroundColor = 'var(--purple-600)';

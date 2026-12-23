@@ -55,7 +55,7 @@ serve(async (req: Request) => {
     const token = inviteData.invite_token;
 
     // Use Origin header to construct link
-    const origin = req.headers.get('origin') || 'https://ralvo.com';
+    const origin = req.headers.get('origin') || 'https://www.ralvo.com.ng';
     const inviteLink = `${origin}/join-team?token=${token}`;
     const subject = `You've been invited to join ${orgName} on Ralvo`;
     

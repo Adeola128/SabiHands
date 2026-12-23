@@ -1,58 +1,53 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { gigDay, gigTime, hasEnded, isRemote } from '../../lib/publicGigs';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
-import { motion } from 'framer-motion';
-import GigCard from '../../components/GigCard';
+import { GigTile } from '../../redesign/GigTile';
+import { img } from '../../redesign/helpers';
+
+const DONE = ['completed', 'certified'];
+const GOALS = [
+  { title: 'First five gigs', target: 5 },
+  { title: 'Community champion', target: 10 },
+  { title: 'Local hero', target: 25 },
+];
+
+/** Why this gig was picked, in a few words. */
+const reason = (gig: any) =>
+  gig.matchedSkills?.length ? `Uses your ${gig.matchedSkills[0].toLowerCase()}` : gig.locationFit ? (isRemote(gig) ? 'Do it from home' : 'Near you') : gig.openToAllSkills ? 'Open to everyone' : 'See the gig';
+
+/** What volunteers still have to add before their profile is complete. */
+const missing = (profile: any) =>
+  [!profile?.avatar_url && 'a photo', !profile?.bio && 'a few words about you', !profile?.skills?.length && 'your skills'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 const VolunteerDashboard: React.FC = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
-  const [stats, setStats] = useState({ gigsDone: 0, certs: 0 });
+  const [applications, setApplications] = useState<any[]>([]);
+  const [certificates, setCertificates] = useState(0);
   const [recommended, setRecommended] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       if (!user) return;
+      try {
+        const [{ data: profileData }, { data: applied }, { count }, { data: gigsData }] = await Promise.all([
+          supabase.from('volunteer_profiles').select('*').eq('user_id', user.id).single(),
+          supabase.from('applications').select('id, status, gigs(id, title, location, date_start, date_end, hours_required, organizations(name))').eq('volunteer_id', user.id),
+          supabase.from('certificates').select('*', { count: 'exact', head: true }).eq('volunteer_id', user.id),
+          supabase.from('gigs').select('*, organizations(name)').eq('status', 'published').order('created_at', { ascending: false }).limit(40),
+        ]);
 
-      // Fetch profile
-      const { data: profileData } = await supabase
-        .from('volunteer_profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-      
-      if (profileData) setProfile(profileData);
+        setProfile(profileData);
+        setApplications(applied ?? []);
+        setCertificates(count ?? 0);
 
-      // Fetch stats
-      const { count: gigsDone } = await supabase
-        .from('applications')
-        .select('*', { count: 'exact', head: true })
-        .eq('volunteer_id', user.id)
-        .in('status', ['completed', 'certified']);
-
-      const { count: certs } = await supabase
-        .from('certificates')
-        .select('*', { count: 'exact', head: true })
-        .eq('volunteer_id', user.id);
-
-      setStats({
-        gigsDone: gigsDone || 0,
-        certs: certs || 0
-      });
-
-      // Fetch recommended gigs
-      const { data: gigsData } = await supabase
-        .from('gigs')
-        .select('*, organizations(name)')
-        .eq('status', 'published')
-        .limit(10); // fetch more to allow filtering
-
-      if (gigsData) {
-        const filteredGigs = gigsData
-          .filter((g: any) => g.title && g.title.length >= 5 && g.description && g.description.length >= 20)
+        const already = new Set((applied ?? []).map((a: any) => a.gigs?.id));
+        const picked = (gigsData ?? [])
+          .filter((g: any) => g.title?.length >= 5 && g.description?.length >= 20 && !hasEnded(g) && !already.has(g.id))
           .map((g: any) => {
             let score = 0;
             let matchedSkills: string[] = [];
@@ -103,190 +98,144 @@ const VolunteerDashboard: React.FC = () => {
             };
           })
           .sort((a: any, b: any) => b.matchScore - a.matchScore)
-          .slice(0, 3);
-          
-        setRecommended(filteredGigs);
+          .slice(0, 4);
+        setRecommended(picked);
+      } catch (error) {
+        console.error('Could not load the home screen', error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchDashboardData();
   }, [user]);
 
-  if (loading) {
-    return <LoadingScreen message="Loading dashboard..." fullScreen={true} />;
-  }
+  if (loading) return <LoadingScreen message="Opening your home" fullScreen />;
 
-  const getMilestone = (completed: number) => {
-    if (completed < 5) return { title: 'First 5 Gigs', target: 5, current: completed, text: `You're making a huge impact! Complete just ${5 - completed} more gigs to unlock this prestigious badge and exclusive perks.` };
-    if (completed < 10) return { title: 'Community Champion', target: 10, current: completed, text: `You're making a huge impact! Complete just ${10 - completed} more gigs to unlock this prestigious badge and exclusive perks.` };
-    if (completed < 25) return { title: 'Local Hero', target: 25, current: completed, text: `You're making a huge impact! Complete just ${25 - completed} more gigs to unlock this prestigious badge and exclusive perks.` };
-    return { title: 'Super Volunteer', target: completed, current: completed, text: 'You have reached the highest tier! Keep up the great work!' };
-  };
+  const done = applications.filter((a) => DONE.includes(a.status));
+  const hours = done.reduce((sum, a) => sum + (Number(a.gigs?.hours_required) || 0), 0);
+  const waiting = applications.filter((a) => a.status === 'pending').length;
+  const next = applications
+    .filter((a) => a.status === 'accepted' && a.gigs && !hasEnded(a.gigs))
+    .map((a) => a.gigs)
+    .sort((a, b) => (a.date_start ?? '9').localeCompare(b.date_start ?? '9'))[0];
 
-  const milestone = getMilestone(stats.gigsDone);
-  const progressPercent = milestone.target > milestone.current ? (milestone.current / milestone.target) * 100 : 100;
+  const goal = GOALS.find(({ target }) => done.length < target);
+  const progress = goal ? done.length / goal.target : 1;
+  const firstName = (profile?.full_name || user?.user_metadata?.full_name || '').trim().split(' ')[0];
+  const todo = missing(profile);
 
   return (
-    <>
-      <aside className="context-col">
-        <motion.div 
-          className="dash-card glass-card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <div className="dash-card-padding">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--teal-600)' }}></div>
-              <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)' }}>Ready to volunteer</span>
-            </div>
-            
-            <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>Your Impact</h2>
-            
-            <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '32px', fontWeight: 700, fontFamily: 'var(--display)', color: 'var(--ink)', margin: '0 0 16px 0', letterSpacing: '-0.02em' }}>0 RC</h3>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: '#FAFAFC', borderRadius: '12px' }}>
-                  <div style={{ width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--purple-100)', borderRadius: '8px', color: 'var(--purple-700)' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)' }}>0 RC</div>
-                    <div style={{ fontSize: '13px', color: 'var(--body)' }}>from volunteering</div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: '#FAFAFC', borderRadius: '12px' }}>
-                  <div style={{ width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--teal-100)', borderRadius: '8px', color: 'var(--teal-700)' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)' }}>0 RC</div>
-                    <div style={{ fontSize: '13px', color: 'var(--body)' }}>from giving</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', textAlign: 'center' }}>
-              <div style={{ padding: '16px 8px', backgroundColor: '#FAFAFC', borderRadius: '12px' }}>
-                <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px' }}>{stats.gigsDone}</div>
-                <div style={{ fontSize: '12px', color: 'var(--body)', fontWeight: 500 }}>Gigs Done</div>
-              </div>
-              <div style={{ padding: '16px 8px', backgroundColor: '#FAFAFC', borderRadius: '12px' }}>
-                <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px' }}>{stats.certs}</div>
-                <div style={{ fontSize: '12px', color: 'var(--body)', fontWeight: 500 }}>Certificates</div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-        
-        <motion.div 
-          className="dash-card glass-card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
-          <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '12px', color: 'var(--ink)' }}>Show all your impact: Track your volunteering outside of Ralvo</h2>
-            <button style={{ width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '8px', color: 'var(--ink)', fontWeight: 600, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              Submit hours
-            </button>
-          </div>
-        </motion.div>
-      </aside>
-
-      <div className="main-content">
-        
-        <motion.div 
-          className="hero-section"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="hero-greeting">Let's make a difference, {profile?.full_name ? profile.full_name.split(' ')[0] : 'Volunteer'}!</h1>
-          <div className="hero-actions">
-            <Link to="/dashboard/volunteer/gigs?type=physical" className="hero-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Volunteer in-person
-            </Link>
-            <Link to="/dashboard/volunteer/gigs?type=virtual" className="hero-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-              Volunteer virtually
-            </Link>
-            <button className="hero-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              Donate
-            </button>
-          </div>
-        </motion.div>
-
-        <motion.div 
-          className="dash-card glass-card" 
-          style={{ marginBottom: '40px', background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.9) 0%, rgba(76, 29, 149, 0.9) 100%)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--white)', overflow: 'hidden', position: 'relative' }}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {/* Decorative Background Elements */}
-          <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(139, 92, 246, 0) 70%)', borderRadius: '50%' }}></div>
-          <div style={{ position: 'absolute', bottom: '-20%', left: '10%', width: '200px', height: '200px', background: 'radial-gradient(circle, rgba(45, 212, 191, 0.3) 0%, rgba(45, 212, 191, 0) 70%)', borderRadius: '50%' }}></div>
-          
-          <div className="dash-card-padding" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '32px 24px', gap: '24px', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 200px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <span style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Next Milestone</span>
-              </div>
-              <h2 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 8px 0', fontFamily: 'var(--display)', letterSpacing: '-0.01em', wordBreak: 'break-word' }}>{milestone.title}</h2>
-              <p style={{ fontSize: '15px', margin: '0 0 24px 0', opacity: 0.9, lineHeight: 1.5, maxWidth: '100%' }}>
-                {milestone.text}
+    <div className="a-home">
+      <section className="a-hello">
+        <div className="a-say">
+          <h1>Hi{firstName && ` ${firstName}`}.</h1>
+          {next ? (
+            <div className="a-next">
+              <p>Next up</p>
+              <b>{next.title}</b>
+              <p>
+                {gigDay(next)}. {gigTime(next)}
+                {gigTime(next) && '. '}
+                {isRemote(next) ? 'Remote' : next.location?.trim()}
               </p>
-              
-              <div style={{ maxWidth: '400px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
-                  <span>Progress</span>
-                  <span>{milestone.current} / {milestone.target} Gigs</span>
-                </div>
-                <div style={{ width: '100%', height: '8px', backgroundColor: 'rgba(255, 255, 255, 0.2)', borderRadius: '4px', overflow: 'hidden' }}>
-                  <div style={{ width: `${progressPercent}%`, height: '100%', backgroundColor: '#2DD4BF', borderRadius: '4px', boxShadow: '0 0 10px rgba(45, 212, 191, 0.5)' }}></div>
-                </div>
+              <div className="a-acts">
+                <Link className="a-btn" to={`/dashboard/volunteer/gigs/${next.id}`}>
+                  See the details
+                </Link>
+                <Link className="a-btn a-soft" to="/dashboard/volunteer/my-gigs">
+                  My gigs
+                </Link>
               </div>
             </div>
-            
-            <div style={{ width: '100px', height: '100px', backgroundColor: 'rgba(255, 255, 255, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '2px dashed rgba(255, 255, 255, 0.3)' }}>
-              <div style={{ width: '70px', height: '70px', borderRadius: '50%', background: 'linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(245, 158, 11, 0.4)' }}>
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--white)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"></path></svg>
+          ) : (
+            <div className="a-next">
+              <b>
+                {waiting > 0
+                  ? `${waiting} ${waiting === 1 ? 'application is' : 'applications are'} waiting for an answer.`
+                  : done.length
+                    ? 'Ready for another one?'
+                    : 'Your first gig is behind this door.'}
+              </b>
+              <div className="a-acts">
+                <Link className="a-btn" to="/dashboard/volunteer/gigs">
+                  Find a gig
+                </Link>
+                {waiting > 0 && (
+                  <Link className="a-btn a-soft" to="/dashboard/volunteer/applications">
+                    See applications
+                  </Link>
+                )}
               </div>
             </div>
+          )}
+        </div>
+        <div className="a-door" style={{ '--p': progress } as React.CSSProperties} aria-hidden="true">
+          <div className="a-hole">
+            <img src={img('pair')} alt="" />
           </div>
-        </motion.div>
+          <div className="a-leaf" />
+        </div>
+      </section>
 
-        <motion.div 
-          className="gig-carousel-wrapper"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <div className="gig-carousel-header">
-            <h2 className="gig-carousel-title">Recommended for You</h2>
-          </div>
-          
-          <div className="gig-carousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-            {recommended.length > 0 ? recommended.map(gig => (
-              <GigCard key={gig.id} gig={gig} userRole="volunteer" layout="grid" />
-            )) : (
-              <div style={{ padding: '24px', color: 'var(--muted)', textAlign: 'center', width: '100%' }}>No gigs available at the moment.</div>
-            )}
-          </div>
-        </motion.div>
+      <section className="a-stats" aria-label="What you have done">
+        <Link className="a-stat" to="/dashboard/volunteer/my-gigs">
+          <b>{done.length}</b>
+          {done.length === 1 ? 'Gig done' : 'Gigs done'}
+        </Link>
+        <div className="a-stat">
+          <b>{hours}</b>
+          {hours === 1 ? 'Hour given' : 'Hours given'}
+        </div>
+        <Link className="a-stat" to="/dashboard/volunteer/certificates">
+          <b>{certificates}</b>
+          {certificates === 1 ? 'Certificate' : 'Certificates'}
+        </Link>
+      </section>
 
+      <section className="a-goal">
+        <p>
+          <span>{goal ? goal.title : 'You’ve opened every door so far.'}</span>
+          <span>{goal ? `${done.length} of ${goal.target} gigs` : `${done.length} gigs`}</span>
+        </p>
+        <div>
+          <i style={{ width: `${progress * 100}%` }} />
+        </div>
+      </section>
+
+      {todo && (
+        <section className="a-card a-nudge">
+          <div>
+            <h2>Finish your profile</h2>
+            <p>Organisations look at it before they choose. Add {todo}.</p>
+          </div>
+          <Link className="a-btn" to="/dashboard/volunteer/settings">
+            Add them
+          </Link>
+        </section>
+      )}
+
+      <div className="a-head">
+        <h2>Picked for you</h2>
+        <Link to="/dashboard/volunteer/gigs">See all gigs</Link>
       </div>
-    </>
+      {recommended.length > 0 ? (
+        <div className="rv a-tiles">
+          <div className="r-gg r-all">
+            {recommended.map((gig) => (
+              <GigTile key={gig.id} gig={gig} to={`/dashboard/volunteer/gigs/${gig.id}`} note={reason(gig)} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="a-card a-none">
+          <div className="a-shut" aria-hidden="true" />
+          <h2>No open gigs right now</h2>
+          <p>New ones appear here as soon as an organisation posts them.</p>
+        </div>
+      )}
+    </div>
   );
 };
 
 export default VolunteerDashboard;
-

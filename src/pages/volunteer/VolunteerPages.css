@@ -48,14 +48,14 @@
 
 .linkedin-card {
   background-color: #FFFFFF;
-  border-radius: 8px;
+  border-radius: 14px;
   padding: 24px;
-  border: 1px solid #EBEBEB;
+  border: 1px solid #DCEFE6;
 }
 .linkedin-card-title {
   font-size: 20px;
   font-weight: 600;
-  color: rgba(0,0,0,0.9);
+  color: #0B1238;
   margin: 0;
 }
 
@@ -102,10 +102,10 @@
 /* Common Card */
 .vol-card {
   background-color: var(--white);
-  border-radius: 20px;
+  border-radius: 28px;
   padding: 32px;
-  border: 1px solid #E4E1F5;
-  box-shadow: 0 8px 24px -12px rgba(38, 33, 92, 0.1);
+  border: 1px solid #DCEFE6;
+  box-shadow: 0 8px 24px -12px rgba(11,18,56, 0.1);
 }
 
 .vol-card-header {
@@ -131,15 +131,15 @@
   justify-content: space-between;
   gap: 20px;
   background-color: var(--white);
-  border-radius: 16px;
+  border-radius: 26px;
   padding: 24px;
-  border: 1px solid #E4E1F5;
+  border: 1px solid #DCEFE6;
   transition: box-shadow 0.2s ease;
   cursor: pointer;
 }
 
 .cert-list-item:hover {
-  box-shadow: 0 12px 32px -12px rgba(38, 33, 92, 0.15);
+  box-shadow: 0 12px 32px -12px rgba(11,18,56, 0.15);
 }
 
 .cert-list-item-left {
@@ -151,7 +151,7 @@
 .cert-icon-wrapper {
   min-width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: 26px;
   background: linear-gradient(135deg, var(--teal-50) 0%, var(--teal-100) 100%);
   display: flex;
   align-items: center;
@@ -191,7 +191,7 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 30px;
   background-color: var(--white);
 }
 
@@ -248,7 +248,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px dashed #E4E1F5;
+    border-top: 1px dashed #DCEFE6;
     padding-top: 16px;
   }
 

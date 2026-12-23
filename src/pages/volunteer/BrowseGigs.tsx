@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
+import { Search } from 'lucide-react';
+import { hasEnded } from '../../lib/publicGigs';
 import GigCard from '../../components/GigCard';
 
 const NIGERIA_STATES = [
@@ -15,6 +17,7 @@ const NIGERIA_STATES = [
 
 const BrowseGigs: React.FC = () => {
   const [gigs, setGigs] = useState<any[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string[]>(['skilled', 'physical']);
@@ -24,7 +27,7 @@ const BrowseGigs: React.FC = () => {
   const [sortBy, setSortBy] = useState('newest');
   
   const [currentPage, setCurrentPage] = useState(1);
-  const ITEMS_PER_PAGE = 5;
+  const ITEMS_PER_PAGE = 12;
 
   const hasActiveFilters = locationFilter !== '' || dateFrom !== '' || dateTo !== '' || typeFilter.length < 2;
 
@@ -86,232 +89,122 @@ const BrowseGigs: React.FC = () => {
         .eq('status', 'published')
         .order('created_at', { ascending: false });
 
-      if (data) setGigs(data);
+      if (data) setGigs(data.filter((gig) => !hasEnded(gig)));
       setLoading(false);
     };
     fetchGigs();
   }, []);
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%', padding: '10px 12px', borderRadius: '8px',
-    border: '1.5px solid #E4E1F5', fontSize: '14px', color: 'var(--ink)',
-    outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)',
-    transition: 'border-color 0.2s',
-  };
+  const filterCount = (typeFilter.length < 2 ? 1 : 0) + (locationFilter ? 1 : 0) + (dateFrom || dateTo ? 1 : 0);
 
   return (
-    <>
-      {/* ── SIDEBAR ── */}
-      <aside className="context-col">
-        <div className="dash-card">
-          <div className="dash-card-padding">
+    <div className="a-home">
+      <h1>Find a gig</h1>
 
-            {/* Header + clear */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-              <h2 className="dash-card-title" style={{ fontSize: '16px', margin: 0 }}>Filters</h2>
-              {hasActiveFilters && (
-                <button
-                  onClick={clearFilters}
-                  style={{ fontSize: '13px', fontWeight: 600, color: 'var(--purple-600)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px', transition: 'background 0.15s' }}
-                  onMouseOver={e => (e.currentTarget.style.background = 'var(--purple-50)')}
-                  onMouseOut={e => (e.currentTarget.style.background = 'none')}
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
+      <div className="a-find">
+        <label className="a-search">
+          <Search size={22} strokeWidth={2.6} aria-hidden="true" />
+          <span className="a-sr">Search gigs</span>
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="A task, a skill or an organisation" />
+        </label>
+        <select aria-label="Order" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+          <option value="newest">Newest first</option>
+          <option value="closing">Soonest first</option>
+        </select>
+        <button type="button" className="a-btn a-soft" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+          Filters{filterCount > 0 && ` ${filterCount}`}
+        </button>
+      </div>
 
-            {/* Active filter badges */}
-            {hasActiveFilters && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px' }}>
-                {typeFilter.length < 2 && typeFilter.map(t => (
-                  <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--purple-50)', color: 'var(--purple-700)', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    {t === 'skilled' ? 'Skilled' : 'Physical'}
-                    <button onClick={() => toggleType(t)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--purple-500)', lineHeight: 1, padding: 0 }}>×</button>
-                  </span>
-                ))}
-                {locationFilter && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    📍 {locationFilter}
-                    <button onClick={() => setLocationFilter('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--teal-500)', lineHeight: 1, padding: 0 }}>×</button>
-                  </span>
-                )}
-                {(dateFrom || dateTo) && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: '#FFF8E7', color: '#92640A', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    📅 {dateFrom || '…'} → {dateTo || '…'}
-                    <button onClick={() => { setDateFrom(''); setDateTo(''); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B7791F', lineHeight: 1, padding: 0 }}>×</button>
-                  </span>
-                )}
-              </div>
-            )}
-
-            {/* Gig Type */}
-            <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Gig Type</h3>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: '10px', cursor: 'pointer' }}>
-                <input type="checkbox" checked={typeFilter.includes('skilled')} onChange={() => toggleType('skilled')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Skilled Volunteer
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}>
-                <input type="checkbox" checked={typeFilter.includes('physical')} onChange={() => toggleType('physical')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Physical / Event
-              </label>
-            </div>
-
-            {/* Location — All of Nigeria */}
-            <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Location</h3>
-              <div style={{ position: 'relative' }}>
-                <svg style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#A5A0C3', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <select
-                  value={locationFilter}
-                  onChange={e => setLocationFilter(e.target.value)}
-                  style={{ ...inputStyle, paddingLeft: '34px', appearance: 'none', cursor: 'pointer', color: locationFilter ? 'var(--ink)' : 'var(--muted)' }}
-                  onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                  onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
-                >
-                  <option value="">All of Nigeria</option>
-                  {NIGERIA_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-            </div>
-
-            {/* Date Range */}
-            <div style={{ marginBottom: '8px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date Range</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, marginBottom: '4px', display: 'block' }}>From</label>
-                  <input
-                    type="date"
-                    value={dateFrom}
-                    onChange={e => setDateFrom(e.target.value)}
-                    style={inputStyle}
-                    onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                    onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, marginBottom: '4px', display: 'block' }}>To</label>
-                  <input
-                    type="date"
-                    value={dateTo}
-                    min={dateFrom}
-                    onChange={e => setDateTo(e.target.value)}
-                    style={inputStyle}
-                    onFocus={e => (e.currentTarget.style.borderColor = 'var(--purple-400)')}
-                    onBlur={e => (e.currentTarget.style.borderColor = '#E4E1F5')}
-                  />
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </aside>
-
-      {/* ── MAIN CONTENT ── */}
-      <div className="main-content">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px 0' }}>Explore Opportunities</h1>
-            <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0 }}>
-              {loading ? 'Loading...' : `${sorted.length} open gig${sorted.length !== 1 ? 's' : ''} across Nigeria`}
-            </p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '14px', color: 'var(--body)' }}>Sort by:</span>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1CEDF', background: 'var(--white)', fontSize: '14px', color: 'var(--ink)', outline: 'none', cursor: 'pointer' }}>
-              <option value="newest">Newest First</option>
-              <option value="closing">Closing Soon</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="dash-card">
-          {/* Search bar */}
-          <div className="dash-card-padding" style={{ borderBottom: '1px solid #E4E1F5', backgroundColor: '#FAFAFC', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ flex: 1, position: 'relative' }}>
-              <svg style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#A5A0C3' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search by title, skill, or organization..."
-                style={{ width: '100%', padding: '14px 20px 14px 48px', border: '1px solid #D1CEDF', borderRadius: '8px', fontSize: '15px', background: 'var(--white)', outline: 'none' }}
-              />
-            </div>
-            {search && (
-              <button onClick={() => setSearch('')} style={{ padding: '14px 16px', background: '#F3F2F9', border: 'none', borderRadius: '8px', cursor: 'pointer', color: 'var(--body)', fontWeight: 600, fontSize: '13px', whiteSpace: 'nowrap' }}>
-                Clear
+      {showFilters && (
+        <div className="a-card a-filters">
+          <div role="group" aria-label="Kind of work">
+            <b>Kind of work</b>
+            <div className="a-pills">
+              <button type="button" aria-pressed={typeFilter.includes('physical')} onClick={() => toggleType('physical')}>
+                Hands-on
               </button>
-            )}
+              <button type="button" aria-pressed={typeFilter.includes('skilled')} onClick={() => toggleType('skilled')}>
+                Skilled
+              </button>
+            </div>
           </div>
-
-          {/* Results */}
-          {loading ? (
-            <LoadingScreen message="Loading gigs across Nigeria..." fullScreen={false} />
-          ) : sorted.length === 0 ? (
-            <EmptyState
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>}
-              title="No Gigs Found"
-              description={
-                hasActiveFilters || search
-                  ? "No gigs match your current filters. Try clearing some filters or broadening your search."
-                  : "There are no open gigs at the moment. Check back soon!"
-              }
-              actionButton={
-                hasActiveFilters || search ? (
-                  <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(83,74,183,0.3)' }}>
-                    Clear All Filters
-                  </button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <>
-              {paginatedGigs.map(gig => (
-                <GigCard key={gig.id} gig={gig} userRole="volunteer" />
+          <label>
+            <b>State</b>
+            <select value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)}>
+              <option value="">All of Nigeria</option>
+              {NIGERIA_STATES.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
               ))}
-              
-              {/* Pagination Controls */}
-              {totalPages > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderTop: '1px solid #E4E1F5', backgroundColor: '#FAFAFC', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px' }}>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, sorted.length)} of {sorted.length} gigs
-                  </span>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button 
-                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      style={{ padding: '8px 12px', border: '1px solid #D1CEDF', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1, color: 'var(--ink)' }}
-                    >
-                      Previous
-                    </button>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          style={{ width: '32px', height: '32px', border: 'none', background: currentPage === page ? 'var(--purple-600)' : 'transparent', color: currentPage === page ? 'white' : 'var(--ink)', borderRadius: '8px', cursor: 'pointer', fontWeight: currentPage === page ? 600 : 400 }}
-                        >
-                          {page}
-                        </button>
-                      ))}
-                    </div>
-                    <button 
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                      style={{ padding: '8px 12px', border: '1px solid #D1CEDF', background: 'var(--white)', borderRadius: '8px', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', opacity: currentPage === totalPages ? 0.5 : 1, color: 'var(--ink)' }}
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
+            </select>
+          </label>
+          <label>
+            <b>From</b>
+            <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+          </label>
+          <label>
+            <b>To</b>
+            <input type="date" value={dateTo} min={dateFrom} onChange={(event) => setDateTo(event.target.value)} />
+          </label>
+          {hasActiveFilters && (
+            <button type="button" className="a-hide" onClick={clearFilters}>
+              Clear filters
+            </button>
           )}
         </div>
-      </div>
-    </>
+      )}
+
+      {loading ? (
+        <LoadingScreen message="Looking for gigs" />
+      ) : sorted.length === 0 ? (
+        <EmptyState
+          title={hasActiveFilters || search ? 'Nothing matches' : 'No open gigs right now'}
+          description={hasActiveFilters || search ? 'Try fewer filters, or another word.' : 'New ones appear here as soon as an organisation posts them.'}
+          actionButton={
+            (hasActiveFilters || search) && (
+              <button
+                type="button"
+                className="a-btn"
+                onClick={() => {
+                  clearFilters();
+                  setSearch('');
+                }}
+              >
+                Show everything
+              </button>
+            )
+          }
+        />
+      ) : (
+        <>
+          <p role="status">
+            {sorted.length} open {sorted.length === 1 ? 'gig' : 'gigs'}
+          </p>
+          <div className="rv a-tiles">
+            <div className="r-gg r-all">
+              {paginatedGigs.map((gig) => (
+                <GigCard key={gig.id} gig={gig} />
+              ))}
+            </div>
+          </div>
+          {totalPages > 1 && (
+            <nav className="a-pages" aria-label="Pages">
+              <button type="button" className="a-btn a-soft" disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)}>
+                Back
+              </button>
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              <button type="button" className="a-btn a-soft" disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)}>
+                Next
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+    </div>
   );
 };
 

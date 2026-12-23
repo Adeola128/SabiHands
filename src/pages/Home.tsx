@@ -90,7 +90,7 @@ const Gigs: React.FC = () => {
           <>
             <div className={`r-gg${shown.length < 3 ? ' r-solo' : ''}`}>
               {shown.map((gig, i) => (
-                <GigTile key={`${filter}-${gig.id}`} gig={gig} spare={i} big={shown.length >= 3 && i === 0} />
+                <GigTile key={`${filter}-${gig.id}`} gig={gig} big={shown.length >= 3 && i === 0} />
               ))}
             </div>
             <p className="r-nt">

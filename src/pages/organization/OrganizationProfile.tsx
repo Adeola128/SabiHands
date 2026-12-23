@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { gigPhoto } from '../../redesign/helpers';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useProfileCompleteness } from '../../hooks/useProfileCompleteness';
@@ -176,7 +177,7 @@ const OrganizationProfile: React.FC = () => {
                   </>
                 )}
                 <span className="public-meta-dot">•</span>
-                <span style={{ fontWeight: 600, color: 'rgba(0,0,0,0.9)' }}>{(stats as any).followers || 0} followers</span>
+                <span style={{ fontWeight: 600, color: '#0B1238' }}>{(stats as any).followers || 0} followers</span>
               </div>
 
               <div className="public-hero-actions">
@@ -231,14 +232,18 @@ const OrganizationProfile: React.FC = () => {
                 gigs.map(gig => (
                   <div key={gig.id} className="li-post-card">
                     <div className="li-post-header">
-                      <img src={org?.logo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(org?.name || 'O')}`} alt={org?.name} className="li-post-logo" />
+                      {org?.logo_url ? (
+                        <img src={org.logo_url} alt="" className="li-post-logo" />
+                      ) : (
+                        <span className="li-post-logo is-letter" aria-hidden="true">{(org?.name || 'O').charAt(0)}</span>
+                      )}
                       <div className="li-post-meta">
                         <strong>{org?.name}</strong>
                         <span>{org?.location || 'Nigeria'}</span>
                         <span>Posted {new Date(gig.created_at).toLocaleDateString()}</span>
                       </div>
                       <div style={{ marginLeft: 'auto' }}>
-                        <span style={{ fontSize: '12px', fontWeight: 600, padding: '4px 8px', borderRadius: '4px', backgroundColor: gig.status === 'published' ? '#E6F4EA' : '#FCE8E6', color: gig.status === 'published' ? '#137333' : '#C5221F' }}>
+                        <span style={{ fontSize: '15px', fontWeight: 600, padding: '4px 8px', borderRadius: '10px', backgroundColor: gig.status === 'published' ? '#E6F4EA' : '#FCE8E6', color: gig.status === 'published' ? '#137333' : '#C5221F' }}>
                           {gig.status.toUpperCase()}
                         </span>
                       </div>
@@ -249,13 +254,7 @@ const OrganizationProfile: React.FC = () => {
                       <p>{gig.description ? gig.description.substring(0, 200) + '...' : 'Manage applicants for this role.'}</p>
                     </div>
                     
-                    {gig.image_url ? (
-                      <img src={gig.image_url} alt={gig.title} className="li-post-image" />
-                    ) : (
-                      <div className="li-post-image" style={{ backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(0,0,0,0.4)', fontSize: '24px', fontWeight: 600 }}>
-                        <span style={{ padding: '24px', textAlign: 'center' }}>{gig.title}</span>
-                      </div>
-                    )}
+                    <img src={gigPhoto(gig.image_url, gig.id)} alt="" className="li-post-image" />
 
                     <div className="li-post-footer">
                       <Link to={`/dashboard/org/gigs/${gig.id}`} className="li-post-action-btn">
@@ -285,13 +284,13 @@ const OrganizationProfile: React.FC = () => {
               <p className="bento-about-text">Monitor your organization's impact and reach on Ralvo.</p>
               
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginTop: '24px' }}>
-                <div style={{ padding: '24px', border: '1px solid #EBEBEB', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0a66c2' }}>{stats.gigs}</div>
-                  <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Total Roles Posted</div>
+                <div style={{ padding: '24px', border: '1px solid #DCEFE6', borderRadius: '14px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0B1238' }}>{stats.gigs}</div>
+                  <div style={{ fontSize: '16px', color: '#4B5478' }}>Total Roles Posted</div>
                 </div>
-                <div style={{ padding: '24px', border: '1px solid #EBEBEB', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#01754f' }}>{stats.volunteers}</div>
-                  <div style={{ fontSize: '14px', color: 'rgba(0,0,0,0.6)' }}>Total Volunteers Reached</div>
+                <div style={{ padding: '24px', border: '1px solid #DCEFE6', borderRadius: '14px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '32px', fontWeight: 700, color: '#0B7A4B' }}>{stats.volunteers}</div>
+                  <div style={{ fontSize: '16px', color: '#4B5478' }}>Total Volunteers Reached</div>
                 </div>
               </div>
             </div>
@@ -318,7 +317,7 @@ const OrganizationProfile: React.FC = () => {
                 </span>
               </div>
 
-              <div className="li-sidebar-item" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #EBEBEB' }}>
+              <div className="li-sidebar-item" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #DCEFE6' }}>
                 <span className="li-sidebar-label">Need Help?</span>
                 <span className="li-sidebar-value">
                   Contact support for assistance with managing your roles or volunteers.

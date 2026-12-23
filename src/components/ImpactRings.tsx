@@ -53,7 +53,7 @@ export const ImpactRings: React.FC<ImpactRingsProps> = ({
           {/* Background Ring */}
           <circle
             className="progress-ring-bg"
-            stroke="#e0e0e0"
+            stroke="#DCEFE6"
             strokeWidth="12"
             fill="transparent"
             r={radius}
@@ -63,7 +63,7 @@ export const ImpactRings: React.FC<ImpactRingsProps> = ({
           {/* Animated Progress Ring */}
           <motion.circle
             className={`progress-ring-fill ${isComplete ? 'complete' : ''}`}
-            stroke={isComplete ? '#4CAF50' : '#4a90e2'}
+            stroke={isComplete ? '#0B7A4B' : '#0B1238'}
             strokeWidth="12"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
@@ -87,7 +87,7 @@ export const ImpactRings: React.FC<ImpactRingsProps> = ({
               transition={{ delay: 1, type: "spring" }}
               className="complete-icon"
             >
-              <Trophy size={32} color="#4CAF50" />
+              <Trophy size={32} color="#0B7A4B" />
             </motion.div>
           ) : (
             <div className="progress-text">

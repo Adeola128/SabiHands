@@ -53,13 +53,13 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, gigId, revie
     <AnimatePresence>
       <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(15,23,42,0.6)' }} />
-        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '440px', backgroundColor: 'white', borderRadius: '16px', padding: '32px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '440px', backgroundColor: 'white', borderRadius: '26px', padding: '32px', boxShadow: 'none' }}>
           <button onClick={onClose} style={{ position: 'absolute', top: '24px', right: '24px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
           
           <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Rate Your Experience</h2>
-          <p style={{ fontSize: '14px', color: 'var(--body)', marginBottom: '24px' }}>How was volunteering with {orgName}?</p>
+          <p style={{ fontSize: '16px', color: 'var(--body)', marginBottom: '24px' }}>How was volunteering with {orgName}?</p>
           
           <div style={{ display: 'flex', gap: '8px', cursor: 'pointer', marginBottom: '24px', justifyContent: 'center' }}>
             {[1, 2, 3, 4, 5].map(star => (
@@ -77,17 +77,17 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, gigId, revie
             ))}
           </div>
 
-          <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Write a review (optional)</label>
+          <label style={{ display: 'block', fontSize: '15px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Write a review (optional)</label>
           <textarea 
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share details about your experience..."
-            style={{ width: '100%', padding: '12px', border: '1.5px solid #E4E1F5', borderRadius: '10px', minHeight: '100px', resize: 'vertical', fontSize: '14px', fontFamily: 'var(--sans)', outline: 'none', marginBottom: '24px' }}
+            style={{ width: '100%', padding: '12px', border: '1.5px solid #DCEFE6', borderRadius: '16px', minHeight: '100px', resize: 'vertical', fontSize: '16px', fontFamily: 'var(--sans)', outline: 'none', marginBottom: '24px' }}
           />
 
           <div style={{ display: 'flex', gap: '12px' }}>
-            <button onClick={onClose} style={{ flex: 1, padding: '12px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: 'none', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-            <button onClick={handleSubmit} disabled={isSubmitting || rating === 0} style={{ flex: 2, padding: '12px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 600, cursor: 'pointer', opacity: (isSubmitting || rating === 0) ? 0.7 : 1 }}>
+            <button onClick={onClose} style={{ flex: 1, padding: '12px', backgroundColor: 'var(--paper)', color: 'var(--ink)', border: 'none', borderRadius: '16px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+            <button onClick={handleSubmit} disabled={isSubmitting || rating === 0} style={{ flex: 2, padding: '12px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 600, cursor: 'pointer', opacity: (isSubmitting || rating === 0) ? 0.7 : 1 }}>
               {isSubmitting ? 'Submitting...' : 'Submit Review'}
             </button>
           </div>

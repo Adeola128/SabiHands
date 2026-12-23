@@ -5,13 +5,20 @@ import type { PublicGig } from '../lib/publicGigs';
 import { gigPhoto } from './helpers';
 import { Arrow } from './parts';
 
-/** One gig: its picture, when, how long, what, where and who with. `spare` picks a photo when it has none. */
-export const GigTile: React.FC<{ gig: PublicGig; spare?: number; big?: boolean }> = ({ gig, spare = 0, big = false }) => {
+/** One gig: its picture, when, how long, what, where and who with. */
+export const GigTile: React.FC<{
+  gig: PublicGig;
+  big?: boolean;
+  /** Where it leads. The public page, unless told otherwise. */
+  to?: string;
+  /** Shown at the bottom instead of the number of people needed. */
+  note?: string;
+}> = ({ gig, big = false, to, note }) => {
   const org = gig.organizations?.name;
   return (
-    <Link className={`r-gig r-in-view${big ? ' r-big' : ''}`} to={`/gig/${gig.slug || gig.id}`}>
+    <Link className={`r-gig r-in-view${big ? ' r-big' : ''}`} to={to ?? `/gig/${gig.slug || gig.id}`}>
       <span className="r-im">
-        <img src={gigPhoto(gig.image_url, spare)} alt="" loading="lazy" />
+        <img src={gigPhoto(gig.image_url, gig.id)} alt="" loading="lazy" />
       </span>
       <span className="r-bd">
         <span className="r-dt">{gigDay(gig)}</span>
@@ -22,7 +29,7 @@ export const GigTile: React.FC<{ gig: PublicGig; spare?: number; big?: boolean }
           {org && `. With ${org.trim()}.`}
         </span>
         <span className="r-ft">
-          {gig.volunteers_needed ? `${gig.volunteers_needed} needed` : 'See the gig'}
+          {note ?? (gig.volunteers_needed ? `${gig.volunteers_needed} needed` : 'See the gig')}
           <span className="r-go">
             <Arrow />
           </span>

@@ -1,236 +1,213 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation, Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Award, Bell, Briefcase, ChartNoAxesColumn, CircleQuestionMark, House, LogOut, Menu, MessageCircle, Plus, Search, Send, Settings, UserRound, Users, UsersRound } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import LoadingScreen from '../components/LoadingScreen';
+import { Logo } from '../redesign/parts';
+import '../redesign/base.css';
+import '../redesign/landing.css';
+import '../redesign/app.css';
 import './DashboardLayout.css';
 
 interface DashboardLayoutProps {
   role?: 'volunteer' | 'organization';
 }
 
-const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' }) => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [checkingProfile, setCheckingProfile] = useState(true);
-  const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
-  const [isBannerDismissed, setIsBannerDismissed] = useState(false);
+interface Item {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  /** Also marked as current on the pages below it. */
+  deep?: boolean;
+}
 
+const VOLUNTEER: Item[] = [
+  { to: '/dashboard/volunteer', label: 'Home', icon: House },
+  { to: '/dashboard/volunteer/gigs', label: 'Find gigs', icon: Search, deep: true },
+  { to: '/dashboard/volunteer/my-gigs', label: 'My gigs', icon: Briefcase },
+  { to: '/dashboard/volunteer/applications', label: 'Applications', icon: Send },
+  { to: '/dashboard/volunteer/certificates', label: 'Certificates', icon: Award, deep: true },
+];
+const ORGANISATION: Item[] = [
+  { to: '/dashboard/org', label: 'Home', icon: House },
+  { to: '/dashboard/org/gigs', label: 'Gigs', icon: Briefcase, deep: true },
+  { to: '/dashboard/org/impact', label: 'Impact', icon: ChartNoAxesColumn },
+  { to: '/dashboard/org/team', label: 'Team', icon: Users },
+  { to: '/dashboard/org/settings', label: 'Settings', icon: Settings },
+];
+const SHARED: Item[] = [
+  { to: '/dashboard/messages', label: 'Messages', icon: MessageCircle },
+  { to: '/dashboard/community', label: 'Community', icon: UsersRound, deep: true },
+];
+const POST: Item = { to: '/dashboard/org/gigs/new', label: 'Post', icon: Plus };
+const HELP: Item = { to: '/contact', label: 'Get help', icon: CircleQuestionMark };
+const ALERTS: Item = { to: '/dashboard/notifications', label: 'Notifications', icon: Bell };
+
+const FULL_WIDTH = ['/dashboard/messages', '/dashboard/organization/profile', '/dashboard/org/gigs/new', '/dashboard/notifications', '/dashboard/volunteer/profile', '/dashboard/volunteer/settings', '/dashboard/community/recommendations'];
+
+const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' }) => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
+  const [checkingProfile, setCheckingProfile] = useState(true);
+  const [unread, setUnread] = useState(0);
+  const more = useRef<HTMLDialogElement>(null);
 
   const actualRole = user?.user_metadata?.role || role;
   const isVolunteer = actualRole === 'volunteer';
 
+  // People who haven't answered the first questions go back to them
   useEffect(() => {
     if (!user) {
       setCheckingProfile(false);
       return;
     }
-
     const checkProfile = async () => {
       try {
         if (actualRole === 'volunteer') {
-          const { data } = await supabase
-            .from('volunteer_profiles')
-            .select('interests, primary_goals, bio, avatar_url, skills')
-            .eq('user_id', user.id)
-            .single();
-          
-          // If no data, or if both interests and primary_goals are empty, redirect to onboarding
-          if (!data || ((!data.interests || data.interests.length === 0) && (!data.primary_goals || data.primary_goals.length === 0))) {
+          const { data } = await supabase.from('volunteer_profiles').select('interests, primary_goals').eq('user_id', user.id).single();
+          if (!data || (!data.interests?.length && !data.primary_goals?.length)) {
             navigate('/onboarding/volunteer', { replace: true });
             return;
           }
-
-          // Check for incomplete profile
-          if (!data.bio || !data.avatar_url || !data.skills || data.skills.length === 0) {
-            setIsProfileIncomplete(true);
-          } else {
-            setIsProfileIncomplete(false);
-          }
         } else if (actualRole === 'organization') {
-          const { data } = await supabase
-            .from('organizations')
-            .select('location, focus_area')
-            .eq('user_id', user.id)
-            .single();
-            
+          const { data } = await supabase.from('organizations').select('location, focus_area').eq('user_id', user.id).single();
           if (!data || (!data.location && !data.focus_area)) {
             navigate('/onboarding/organization', { replace: true });
             return;
           }
         }
       } catch (err) {
-        console.error("Error checking profile:", err);
+        console.error('Error checking profile:', err);
       } finally {
         setCheckingProfile(false);
       }
     };
-
     checkProfile();
-  }, [user, role, navigate]);
+  }, [user, actualRole, navigate]);
 
-  const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+  useEffect(() => {
+    more.current?.close?.();
+    if (!user) return;
+    let open = true;
+    supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('is_read', false)
+      .then(({ count }) => open && setUnread(count ?? 0));
+    return () => {
+      open = false;
+    };
+  }, [user, pathname]);
 
-  if (loading || checkingProfile) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'var(--display)' }}>Loading Ralvo...</div>;
-  }
+  if (loading || checkingProfile) return <LoadingScreen cover message="Opening Ralvo" />;
+  if (!user) return <Navigate to="/login" replace />;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  const name: string = user.user_metadata?.full_name || 'My profile';
+  const profile: Item = { to: isVolunteer ? '/dashboard/volunteer/profile' : '/dashboard/organization/profile', label: 'Profile', icon: UserRound };
+  const main = isVolunteer ? VOLUNTEER : ORGANISATION;
+  const isOn = ({ to, deep, label }: Item) => pathname === to || (!!deep && pathname.startsWith(`${to}/`) && pathname !== POST.to && !pathname.endsWith('/submit')) || (label === 'My gigs' && pathname.endsWith('/submit'));
 
-  const isFullWidthRoute = location.pathname.includes('/dashboard/messages') || 
-    location.pathname.includes('/dashboard/organization/profile') || 
-    location.pathname.endsWith('/apply') || 
-    location.pathname.includes('/dashboard/org/gigs/new') || 
-    location.pathname.endsWith('/edit') || 
-    location.pathname.includes('/dashboard/notifications') || 
-    location.pathname.includes('/dashboard/volunteer/profile') || 
-    location.pathname.includes('/dashboard/volunteer/settings') ||
-    location.pathname.includes('/dashboard/community/recommendations');
+  const link = (item: Item, count = 0) => (
+    <Link key={item.to} to={item.to} aria-current={isOn(item) ? 'page' : undefined}>
+      <item.icon size={22} strokeWidth={2.4} aria-hidden="true" />
+      {item.label}
+      {count > 0 && (
+        <b className="a-count">
+          {count > 9 ? '9+' : count}
+          <span className="a-sr"> unread</span>
+        </b>
+      )}
+    </Link>
+  );
 
-  const needsMaxWidth = location.pathname.includes('/dashboard/organization/profile') || 
-    location.pathname.endsWith('/apply') || 
-    location.pathname.includes('/dashboard/org/gigs/new') || 
-    location.pathname.endsWith('/edit') || 
-    location.pathname.includes('/dashboard/volunteer/profile') || 
-    location.pathname.includes('/dashboard/volunteer/settings');
+  const tabs: Item[] = isVolunteer ? [VOLUNTEER[0], VOLUNTEER[1], VOLUNTEER[2], SHARED[0]] : [ORGANISATION[0], ORGANISATION[1], POST, SHARED[0]];
+  const rest = [...main, ...SHARED].filter((item) => !tabs.includes(item));
+
+  const isWide = FULL_WIDTH.some((path) => pathname.startsWith(path)) || pathname.endsWith('/apply') || pathname.endsWith('/edit');
+  const isMessages = pathname.startsWith('/dashboard/messages');
+  const isCommunity = pathname.startsWith('/dashboard/community');
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <div className="dashboard-header-inner">
-          <Link to="/dashboard" className="dashboard-logo">
-            <img src="/logo.png" alt="Ralvo Logo" style={{ height: '24px', width: 'auto' }} />
-            <span>Ralvo</span>
+    <div className="app-skin a-app">
+      <aside className="a-side">
+        <Link to="/dashboard" className="a-logo">
+          <Logo tone="light" height={36} />
+        </Link>
+        {!isVolunteer && (
+          <Link to={POST.to} className="a-btn a-mint a-post" aria-current={isOn(POST) ? 'page' : undefined}>
+            <Plus size={20} strokeWidth={3} aria-hidden="true" />
+            Post a gig
           </Link>
-          
-          <nav className="dashboard-nav">
-            <Link to="/dashboard/notifications" className="nav-item" style={{ position: 'relative' }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span style={{ position: 'absolute', top: '8px', right: '10px', width: '8px', height: '8px', backgroundColor: 'var(--pink-500)', borderRadius: '50%', border: '2px solid var(--white)' }}></span>
-            </Link>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <Link to={isVolunteer ? "/dashboard/volunteer/profile" : "/dashboard/organization/profile"} className="dashboard-profile-btn" style={{ textDecoration: 'none' }}>
-                <div className="profile-text">
-                  {user?.user_metadata?.full_name || 'My Profile'} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                </div>
-              </Link>
-              <button 
-                onClick={signOut}
-                style={{ background: 'transparent', border: '1px solid #E4E1F5', borderRadius: '8px', padding: '6px 12px', fontSize: '13px', fontWeight: 600, color: 'var(--ink)', cursor: 'pointer' }}
-              >
-                Log Out
-              </button>
-            </div>
-          </nav>
-
-          <button className="mobile-menu-btn" onClick={toggleMobileMenu}>
-            {isMobileMenuOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-            )}
+        )}
+        <nav aria-label="Main">
+          {main.map((item) => link(item))}
+          <hr />
+          {SHARED.map((item) => link(item))}
+          {link(ALERTS, unread)}
+          {link(HELP)}
+        </nav>
+        <div className="a-me">
+          <Link to={profile.to} aria-current={isOn(profile) ? 'page' : undefined}>
+            <i aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</i>
+            <span>{name}</span>
+          </Link>
+          <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out">
+            <LogOut size={20} strokeWidth={2.4} aria-hidden="true" />
           </button>
         </div>
+      </aside>
+
+      <header className="a-bar">
+        <Link to="/dashboard">
+          <Logo height={32} />
+        </Link>
+        <Link to={ALERTS.to} className="a-bell" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+          <Bell size={24} strokeWidth={2.4} aria-hidden="true" />
+          {unread > 0 && <b className="a-count">{unread > 9 ? '9+' : unread}</b>}
+        </Link>
       </header>
 
-      {isVolunteer && isProfileIncomplete && !isBannerDismissed && (
-        <div className="profile-incomplete-wrapper">
-          <div className="profile-incomplete-banner">
-            <button onClick={() => setIsBannerDismissed(true)} style={{ position: 'absolute', top: '12px', right: '12px', background: 'none', border: 'none', color: 'var(--amber-500)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', transition: 'background-color 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--amber-100)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-            <div className="profile-incomplete-content">
-              <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--amber-100)', color: 'var(--amber-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </div>
-              <div>
-                <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--amber-900)', margin: '0 0 4px 0' }}>Your profile is incomplete!</h4>
-                <p style={{ fontSize: '14px', color: 'var(--amber-800)', margin: 0 }}>Add a bio, skills, and an avatar to stand out.</p>
-              </div>
-            </div>
-            <Link to="/dashboard/volunteer/settings" className="profile-incomplete-btn">
-              Complete Profile
-            </Link>
-          </div>
-        </div>
-      )}
-
-      <nav className={`dashboard-secondary-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-        <div className="dashboard-secondary-nav-inner">
-          {isVolunteer ? (
-            <>
-              <Link to="/dashboard/volunteer" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer' ? 'active' : ''}`}>
-                Home
-              </Link>
-              <Link to="/dashboard/volunteer/gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/gigs' ? 'active' : ''}`}>
-                Browse Gigs
-              </Link>
-              <Link to="/dashboard/volunteer/applications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/applications' ? 'active' : ''}`}>
-                Applications
-              </Link>
-              <Link to="/dashboard/volunteer/my-gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/my-gigs' ? 'active' : ''}`}>
-                My Gigs
-              </Link>
-              <Link to="/dashboard/volunteer/certificates" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/certificates' ? 'active' : ''}`}>
-                Certificates
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/dashboard/org" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org' ? 'active' : ''}`}>
-                Overview
-              </Link>
-              <Link to="/dashboard/org/gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname.includes('/dashboard/org/gigs') ? 'active' : ''}`}>
-                Manage Gigs
-              </Link>
-              <Link to="/dashboard/org/impact" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/impact' ? 'active' : ''}`}>
-                Impact
-              </Link>
-              <Link to="/dashboard/org/team" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/team' ? 'active' : ''}`}>
-                Team
-              </Link>
-              <Link to="/dashboard/org/settings" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/org/settings' ? 'active' : ''}`}>
-                Settings
-              </Link>
-            </>
-          )}
-          <Link to="/dashboard/messages" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/messages' ? 'active' : ''}`}>
-            Messages
-          </Link>
-          <Link to="/dashboard/community" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/community' ? 'active' : ''}`}>
-            Community
-          </Link>
-          
-          {/* Mobile Only: Profile and Notifications */}
-          <div className="mobile-only-nav-items" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E4E1F5', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <Link to="/dashboard/notifications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/notifications' ? 'active' : ''}`}>
-              Notifications
-            </Link>
-            <Link to="/dashboard/volunteer/profile" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/profile' ? 'active' : ''}`}>
-              Profile
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      <main className={`dashboard-main ${location.pathname.includes('/dashboard/messages') ? 'messages-main' : ''} ${location.pathname.includes('/dashboard/community') ? 'community-main' : ''}`}>
-        {isFullWidthRoute ? (
-          <div style={{ width: '100%', maxWidth: needsMaxWidth ? '1440px' : 'none', display: 'flex', justifyContent: 'center' }}>
+      <main className={`a-main${isMessages ? ' messages-main' : ''}${isCommunity ? ' community-main' : ''}`}>
+        {isWide ? (
+          <div className="a-wide">
             <Outlet />
           </div>
         ) : (
-          <div className={location.pathname.includes('/dashboard/community') ? "dashboard-grid-community" : "dashboard-grid-immersive"}>
+          <div className={isCommunity ? 'dashboard-grid-community' : 'dashboard-grid-immersive'}>
             <Outlet />
           </div>
         )}
       </main>
+
+      <nav className="a-tabs" aria-label="Main">
+        {tabs.map((item) => link(item))}
+        <button type="button" onClick={() => more.current?.showModal()}>
+          <Menu size={22} strokeWidth={2.4} aria-hidden="true" />
+          More
+        </button>
+      </nav>
+
+      <dialog className="a-more" ref={more} aria-label="More" onClick={(event) => event.target === more.current && more.current?.close()}>
+        <div>
+          {rest.map((item) => link(item))}
+          {link(ALERTS, unread)}
+          {link(profile)}
+          {link(HELP)}
+          <button type="button" onClick={signOut}>
+            <LogOut size={22} strokeWidth={2.4} aria-hidden="true" />
+            Sign out
+          </button>
+          <button type="button" className="a-btn" onClick={() => more.current?.close()}>
+            Close
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 };
 
 export default DashboardLayout;
-

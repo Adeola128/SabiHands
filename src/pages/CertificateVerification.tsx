@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { CertificateCheck } from '../redesign/CertificateCheck';
 import { Closing } from '../redesign/PageParts';
 import '../redesign/pages.css';
@@ -10,7 +11,12 @@ const FACTS = [
   ['When', 'The date the certificate was issued.'],
 ];
 
-const CertificateVerification: React.FC = () => (
+const CertificateVerification: React.FC = () => {
+  const { code } = useParams();
+  const [search] = useSearchParams();
+  const startWith = code ?? search.get('code') ?? '';
+
+  return (
   <div className="rv r-pg">
     <Helmet>
       <title>Check a Certificate | Ralvo</title>
@@ -18,7 +24,7 @@ const CertificateVerification: React.FC = () => (
       <link rel="canonical" href="https://www.ralvo.com.ng/verify" />
     </Helmet>
 
-    <CertificateCheck asPage />
+    <CertificateCheck key={startWith} asPage startWith={startWith} />
 
     <section className="r-sec">
       <div className="r-in">
@@ -37,6 +43,7 @@ const CertificateVerification: React.FC = () => (
 
     <Closing tone="mint" title="Need people like this?" text="Post a gig and choose from the volunteers who apply." to="/organizations" label="See how it works" />
   </div>
-);
+  );
+};
 
 export default CertificateVerification;

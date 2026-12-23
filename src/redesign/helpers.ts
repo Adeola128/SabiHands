@@ -2,12 +2,15 @@ import React from 'react';
 
 export const img = (name: string) => `/images/redesign/${name}.webp`;
 
-const SPARE_PHOTOS = ['health', 'laptop', 'kids'];
+const SPARE_PHOTOS = ['health', 'laptop', 'kids', 'friends'];
 const OLD_DEFAULT_COVER = '/images/hero_illustration.png';
 
-/** The gig's own picture, or one of ours when it has none. */
-export const gigPhoto = (own: string | null | undefined, spare = 0) =>
-  own && own !== OLD_DEFAULT_COVER ? own : img(SPARE_PHOTOS[spare % SPARE_PHOTOS.length]);
+/** The gig's own picture. When it has none, one of ours, picked from its id so it is the same on every page. */
+export const gigPhoto = (own: string | null | undefined, id = '') => {
+  if (own && own !== OLD_DEFAULT_COVER) return own;
+  const sum = [...id].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return img(SPARE_PHOTOS[sum % SPARE_PHOTOS.length]);
+};
 
 /** True when the person has asked their device for less movement. */
 export const prefersLessMotion = () =>

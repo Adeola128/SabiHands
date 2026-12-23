@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
+import { CertificateSheet } from '../../redesign/CertificateSheet';
 import LoadingScreen from '../../components/LoadingScreen';
 
 const StarRating: React.FC<{ rating: number, onChange: (rating: number) => void }> = ({ rating, onChange }) => {
@@ -204,22 +205,22 @@ const IssueCertificates: React.FC = () => {
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Certificate Details</h2>
+            <h2 className="dash-card-title" style={{ fontSize: '17px', marginBottom: '16px' }}>Certificate Details</h2>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '4px' }}>Gig Name</div>
-                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{gig.title}</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--muted)', marginBottom: '4px' }}>Gig Name</div>
+                <div style={{ fontSize: '16px', color: 'var(--ink)', fontWeight: 600 }}>{gig.title}</div>
               </div>
               
               <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '4px' }}>Hours to award</div>
-                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length > 0 ? attendees[0].hours : 0} hours</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--muted)', marginBottom: '4px' }}>Hours to award</div>
+                <div style={{ fontSize: '16px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length > 0 ? attendees[0].hours : 0} hours</div>
               </div>
 
               <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '4px' }}>Recipients</div>
-                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length} volunteers</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--muted)', marginBottom: '4px' }}>Recipients</div>
+                <div style={{ fontSize: '16px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length} volunteers</div>
               </div>
             </div>
           </div>
@@ -227,36 +228,36 @@ const IssueCertificates: React.FC = () => {
         
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Organization Logo</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Organization Logo</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '8px', backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #E4E1F5' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #DCEFE6' }}>
                 {gig.organizations?.logo_url ? (
                   <img src={gig.organizations.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <span style={{ fontWeight: 700, color: 'var(--purple-600)', fontSize: '16px' }}>{gig.organizations?.name?.substring(0,2).toUpperCase()}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--purple-600)', fontSize: '17px' }}>{gig.organizations?.name?.substring(0,2).toUpperCase()}</span>
                 )}
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: 'var(--white)', border: '1.5px solid #E4E1F5', borderRadius: '6px', fontWeight: 600, fontSize: '12px', cursor: 'pointer', color: 'var(--ink)' }}>
+                <label style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: 'var(--white)', border: '1.5px solid #DCEFE6', borderRadius: '12px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', color: 'var(--ink)' }}>
                   {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoUpload} disabled={uploadingLogo} />
                 </label>
               </div>
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0 }}>This logo will appear on all certificates issued by your organization.</p>
+            <p style={{ fontSize: '15px', color: 'var(--muted)', margin: 0 }}>This logo will appear on all certificates issued by your organization.</p>
           </div>
         </div>
 
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>How it works</h3>
-            <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.5, margin: 0 }}>
-              Certificates are automatically generated and cryptographically signed by Ralvo, making them verifiable and secure.
+            <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>How it works</h3>
+            <p style={{ fontSize: '15px', color: 'var(--body)', lineHeight: 1.5, margin: 0 }}>
+              Each certificate gets its own code. Anyone can scan it, or type the code on Ralvo, to see that it’s real.
             </p>
           </div>
         </div>
 
-        <Link to={`/dashboard/org/gigs/${gig.id}/attendance`} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, padding: '8px 0' }}>
+        <Link to={`/dashboard/org/gigs/${gig.id}/attendance`} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '16px', fontWeight: 600, padding: '8px 0' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           Back to Attendance
         </Link>
@@ -270,7 +271,7 @@ const IssueCertificates: React.FC = () => {
               <div className="dash-card">
                 <div className="dash-card-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '12px' }}>
                   <h2 className="dash-card-title">Issue Certificates</h2>
-                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0 }}>Review the list of recipients and the certificate preview before issuing.</p>
+                  <p style={{ fontSize: '16px', color: 'var(--body)', margin: 0 }}>Review the list of recipients and the certificate preview before issuing.</p>
                 </div>
                 
                 {allIssued && attendees.length === 0 ? (
@@ -278,24 +279,24 @@ const IssueCertificates: React.FC = () => {
                      <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '50%', backgroundColor: 'var(--teal-50)', color: 'var(--teal-600)', marginBottom: '16px' }}>
                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                      </div>
-                     <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>All Certificates Issued!</h3>
-                     <p style={{ fontSize: '14px', color: 'var(--body)' }}>All attendees for this gig have already been issued their certificates.</p>
+                     <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>All Certificates sent.</h3>
+                     <p style={{ fontSize: '16px', color: 'var(--body)' }}>All attendees for this gig have already been issued their certificates.</p>
                    </div>
                 ) : (
                   <div style={{ display: 'flex', gap: '24px', padding: '24px', flexWrap: 'wrap' }}>
                     {/* Left col: Recipients */}
                     <div style={{ flex: '1 1 250px' }}>
-                      <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recipients</h3>
+                      <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px', }}>Recipients</h3>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {attendees.length === 0 && <div style={{ fontSize: '13px', color: 'var(--muted)' }}>No attendees marked present.</div>}
+                        {attendees.length === 0 && <div style={{ fontSize: '15px', color: 'var(--muted)' }}>No attendees marked present.</div>}
                         {attendees.map(app => {
                           const volId = app.volunteer_id || app.id;
                           const name = names[volId] || 'Volunteer';
                           const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
                           const isPreview = previewId === volId;
                           return (
-                          <div key={app.id} onClick={() => setPreviewId(volId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: isPreview ? 'var(--purple-50)' : 'var(--paper)', borderRadius: '10px', border: `1px solid ${isPreview ? 'var(--purple-400)' : '#E4E1F5'}`, cursor: 'pointer', transition: 'all 0.2s' }}>
-                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', fontFamily: 'var(--display)', flexShrink: 0 }}>
+                          <div key={app.id} onClick={() => setPreviewId(volId)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: isPreview ? 'var(--purple-50)' : 'var(--paper)', borderRadius: '16px', border: `1px solid ${isPreview ? 'var(--purple-400)' : '#DCEFE6'}`, cursor: 'pointer', transition: 'all 0.2s' }}>
+                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '15px', fontFamily: 'var(--display)', flexShrink: 0 }}>
                               {initials}
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
@@ -305,11 +306,11 @@ const IssueCertificates: React.FC = () => {
                                 onChange={(e) => setNames(prev => ({ ...prev, [volId]: e.target.value }))}
                                 onClick={(e) => { e.stopPropagation(); setPreviewId(volId); }}
                                 onFocus={() => setPreviewId(volId)}
-                                style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', border: '1px solid transparent', borderBottom: '1px solid #D1CEDF', outline: 'none', background: 'transparent', padding: '2px 0', width: '100%' }}
+                                style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)', border: '1px solid transparent', borderBottom: '1px solid #DCEFE6', outline: 'none', background: 'transparent', padding: '2px 0', width: '100%' }}
                                 placeholder="Certificate Name"
                               />
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-                                <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Rate volunteer:</span>
+                                <span style={{ fontSize: '14px', color: 'var(--muted)' }}>Rate volunteer:</span>
                                 <div onClick={(e) => { e.stopPropagation(); setPreviewId(volId); }}>
                                   <StarRating 
                                     rating={ratings[volId] || 0} 
@@ -324,7 +325,7 @@ const IssueCertificates: React.FC = () => {
                                   onChange={(e) => setComments(prev => ({ ...prev, [volId]: e.target.value }))}
                                   onClick={(e) => { e.stopPropagation(); setPreviewId(volId); }}
                                   onFocus={() => setPreviewId(volId)}
-                                  style={{ marginTop: '8px', padding: '8px', fontSize: '12px', border: '1px solid #D1CEDF', borderRadius: '4px', resize: 'vertical', minHeight: '40px', width: '100%', fontFamily: 'var(--sans)' }}
+                                  style={{ marginTop: '8px', padding: '8px', fontSize: '15px', border: '1px solid #DCEFE6', borderRadius: '10px', resize: 'vertical', minHeight: '40px', width: '100%', fontFamily: 'var(--sans)' }}
                                 />
                               ) : null}
                             </div>
@@ -338,90 +339,24 @@ const IssueCertificates: React.FC = () => {
 
                     {/* Right col: Preview */}
                     <div style={{ flex: '2 1 400px' }}>
-                      <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preview</h3>
+                      <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px', }}>Preview</h3>
                       
-                      {/* Mini Cert Preview (Premium redesign) */}
-                      <div style={{ backgroundColor: '#ffffff', position: 'relative', border: '1px solid #E4E1F5', borderRadius: '4px', boxShadow: '0 20px 40px -10px rgba(83,74,183,0.15)', overflow: 'hidden', aspectRatio: '1.414 / 1', display: 'flex', flexDirection: 'column', fontSize: '0.6rem' }}>
-                        
-                        {/* Top-left Geometric Banner */}
-                        <div style={{ position: 'absolute', top: 0, left: '5%', width: '15%', height: '45%', zIndex: 0 }}>
-                           <svg viewBox="0 0 100 200" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-                             <polygon points="0,0 100,0 100,160 50,200 0,160" fill="var(--purple-900)" />
-                             <polygon points="100,140 100,180 80,160" fill="var(--teal-500)" />
-                           </svg>
-                        </div>
-                        {/* Bottom-right Geometric Shape */}
-                        <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20%', height: '25%', zIndex: 0 }}>
-                           <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-                             <polygon points="100,0 100,100 0,100" fill="var(--purple-900)" />
-                           </svg>
-                        </div>
-                        
-                        {/* Header: Logos */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 1, padding: '5% 5% 2% 22%', marginBottom: 'auto', position: 'relative' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                             {gig.organizations?.logo_url ? (
-                               <img src={gig.organizations.logo_url} alt="Org Logo" style={{ maxWidth: '30px', maxHeight: '30px', objectFit: 'contain' }} />
-                             ) : (
-                               <div style={{ width: '30px', height: '30px', backgroundColor: 'var(--purple-50)', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-700)', fontWeight: 700, fontSize: '8px' }}>
-                                 {gig.organizations?.name?.substring(0,2).toUpperCase()}
-                               </div>
-                             )}
-                             <span style={{ fontSize: '0.55rem', fontWeight: 600, color: 'var(--ink)' }}>{gig.organizations?.name || 'Organization Name'}</span>
-                          </div>
-                          
-                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=https://Ralvo.com/verify/preview" alt="QR Code" style={{ width: '40px', height: '40px' }} />
-                          </div>
-                        </div>
-
-                        {/* Title Section */}
-                        <div style={{ padding: '0 5% 0 22%', zIndex: 1, position: 'relative' }}>
-                          <h1 style={{ fontFamily: 'var(--display)', fontSize: '0.9rem', color: 'var(--purple-900)', margin: '0 0 4px', letterSpacing: '0.05em', fontWeight: 600, textTransform: 'uppercase' }}>CERTIFICATE OF VOLUNTEER SERVICE</h1>
-                        </div>
-
-                        {/* Body Content */}
-                        <div style={{ zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2% 5% 2% 22%', position: 'relative' }}>
-                          <p style={{ color: 'var(--muted)', fontSize: '0.55rem', margin: '0 0 4px', fontWeight: 500 }}>This is to acknowledge</p>
-                          
-                          <div style={{ fontFamily: 'var(--display)', fontSize: '1.6rem', color: 'var(--ink)', fontWeight: 600, paddingBottom: '4px', marginBottom: '8px', borderBottom: '1px solid #E4E1F5', textAlign: 'left' }}>
-                            {previewId ? (names[previewId] || '[Volunteer Name]') : '[Volunteer Name]'}
-                          </div>
-                          
-                          <p style={{ color: 'var(--muted)', fontSize: '0.55rem', margin: '0 0 2px', fontWeight: 500 }}>has successfully completed</p>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--ink)', fontWeight: 600, marginBottom: '2px', textTransform: 'uppercase' }}>{gig.title}</div>
-                          <p style={{ color: 'var(--muted)', fontSize: '0.45rem', margin: '0 0 8px', fontWeight: 500 }}>by completing all required volunteer service hours with {gig.organizations?.name}.</p>
-                          
-                          <div style={{ borderBottom: '1px solid #E4E1F5', paddingBottom: '4px', marginBottom: '8px', display: 'flex', alignItems: 'center' }}>
-                             <span style={{ fontSize: '0.45rem', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {attendees.length > 0 ? attendees[0].hours : 0} HOURS.</span>
-                          </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', zIndex: 1, padding: '0 5% 5% 22%', marginTop: 'auto', position: 'relative' }}>
-                          <div style={{ flex: 1, textAlign: 'left' }}>
-                            <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--ink)' }}>Authorized by Ralvo</div>
-                            <div style={{ fontSize: '0.45rem', color: 'var(--muted)' }}>Verification Partner</div>
-                          </div>
-                          
-                          <div style={{ flex: 1, textAlign: 'center' }}>
-                            <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--ink)' }}>{new Date().toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div>
-                            <div style={{ fontSize: '0.45rem', color: 'var(--muted)' }}>Issue Date</div>
-                          </div>
-                          
-                          <div style={{ flex: 1, textAlign: 'right' }}>
-                            <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--ink)' }}>PREVIEW-ID</div>
-                            <div style={{ fontSize: '0.45rem', color: 'var(--muted)' }}>Certificate ID</div>
-                          </div>
-                        </div>
+                      <div className="a-paper">
+                        <CertificateSheet
+                          name={(previewId && names[previewId]) || 'Volunteer’s name'}
+                          gig={gig.title}
+                          org={gig.organizations?.name || 'Your organisation'}
+                          orgLogo={gig.organizations?.logo_url}
+                          hours={Number(attendees[0]?.hours) || 0}
+                          date={new Date().toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}
+                        />
                       </div>
-
                     </div>
                   </div>
                 )}
 
-                <div style={{ padding: '24px', backgroundColor: '#FAFAFC', borderTop: '1px solid #E4E1F5', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <button onClick={handleIssue} disabled={issuing || attendees.length === 0} style={{ padding: '14px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '15px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(83,74,183,0.3)', opacity: (issuing || attendees.length === 0) ? 0.7 : 1 }}>
+                <div style={{ padding: '24px', backgroundColor: '#EFFFF7', borderTop: '1px solid #DCEFE6', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                  <button onClick={handleIssue} disabled={issuing || attendees.length === 0} style={{ padding: '14px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 700, fontSize: '17px', cursor: 'pointer', boxShadow: 'none', opacity: (issuing || attendees.length === 0) ? 0.7 : 1 }}>
                     {issuing ? 'Issuing...' : `Issue ${attendees.length} Certificates`}
                   </button>
                 </div>
@@ -430,23 +365,23 @@ const IssueCertificates: React.FC = () => {
           ) : (
             <motion.div key="success" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
               <div className="dash-card">
-                <div style={{ background: 'linear-gradient(135deg, var(--purple-900) 0%, var(--purple-600) 100%)', padding: '64px 32px', textAlign: 'center', borderRadius: '16px', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ background: 'linear-gradient(135deg, var(--purple-900) 0%, var(--purple-600) 100%)', padding: '64px 32px', textAlign: 'center', borderRadius: '26px', position: 'relative', overflow: 'hidden' }}>
                   <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '200px', height: '200px', borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
                   <div style={{ position: 'absolute', bottom: '-50px', left: '-20px', width: '160px', height: '160px', borderRadius: '50%', background: 'rgba(45,212,191,0.1)' }} />
 
-                  <div style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: '0 12px 28px rgba(29,158,117,0.3)' }}>
+                  <div style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: 'none' }}>
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>
                   </div>
                   
                   <h1 style={{ fontSize: '32px', fontFamily: 'var(--display)', color: 'white', marginBottom: '12px', position: 'relative' }}>
-                    Certificates Issued! ðŸŽ‰
+                    Certificates sent.
                   </h1>
-                  <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, maxWidth: '400px', margin: '0 auto 32px', position: 'relative' }}>
+                  <p style={{ fontSize: '17px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, maxWidth: '400px', margin: '0 auto 32px', position: 'relative' }}>
                     {attendees.length} volunteers have received their verified certificates and logged their hours.
                   </p>
 
                   <div style={{ position: 'relative', display: 'flex', gap: '16px', justifyContent: 'center' }}>
-                    <Link to="/dashboard/org/gigs" style={{ padding: '14px 28px', backgroundColor: 'white', color: 'var(--purple-900)', borderRadius: '10px', fontWeight: 700, fontSize: '15px', textDecoration: 'none' }}>
+                    <Link to="/dashboard/org/gigs" style={{ padding: '14px 28px', backgroundColor: 'white', color: 'var(--purple-900)', borderRadius: '16px', fontWeight: 700, fontSize: '17px', textDecoration: 'none' }}>
                       Back to Gigs
                     </Link>
                   </div>

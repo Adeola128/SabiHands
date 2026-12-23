@@ -8,7 +8,7 @@
 
 .mystery-box {
   background: white;
-  border-radius: 20px;
+  border-radius: 28px;
   padding: 40px;
   text-align: center;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -40,7 +40,7 @@
 .tap-hint {
   margin-top: 20px !important;
   font-weight: bold;
-  color: #4a90e2 !important;
+  color: #0B1238 !important;
   animation: pulse 2s infinite;
 }
 
@@ -52,7 +52,7 @@
 
 .reward-success {
   background: linear-gradient(135deg, #ffffff, #fdfbf7);
-  border-radius: 20px;
+  border-radius: 28px;
   padding: 40px;
   text-align: center;
   box-shadow: 0 15px 35px rgba(245, 166, 35, 0.2);
@@ -96,7 +96,7 @@
 
 .points-summary {
   background: rgba(0, 0, 0, 0.03);
-  border-radius: 12px;
+  border-radius: 18px;
   padding: 16px;
   margin-bottom: 24px;
 }
@@ -127,7 +127,7 @@
   background: #f5a623;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 14px;
   padding: 14px 24px;
   font-size: 1.1rem;
   font-weight: bold;
