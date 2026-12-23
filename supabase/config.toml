@@ -249,15 +249,15 @@ sender_name = "Ralvo"
 # content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.confirmation]
-subject = "Confirm your Ralvo account"
+subject = "{{ .Token }} is your Ralvo code"
 content_path = "./supabase/templates/signup.html"
 
 [auth.email.template.magic_link]
-subject = "Your Magic Link to Ralvo"
+subject = "{{ .Token }} is your Ralvo sign-in code"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.recovery]
-subject = "Reset Your Ralvo Password"
+subject = "Set a new Ralvo password"
 content_path = "./supabase/templates/reset_password.html"
 
 # Uncomment to customize notification email template

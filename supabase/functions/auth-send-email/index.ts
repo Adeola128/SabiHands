@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { accountChanged, accountInvite, changeEmail, confirmEmail, resetPassword, securityCode, signInCode } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,42 +15,37 @@ serve(async (req: Request) => {
 
   try {
     const payload = await req.json();
-    console.log("Auth Hook Payload:", JSON.stringify(payload));
-
+    // Never log the payload: it holds live codes and links.
     const { user, email_data } = payload;
     
     if (!user || !user.email || !email_data) {
-      console.error("Invalid payload structure", payload);
+      console.error("Invalid payload structure");
       return new Response(JSON.stringify({ error: "Invalid payload" }), { headers: corsHeaders, status: 400 });
     }
 
-    const email = user.email;
-    const name = user.user_metadata?.full_name || "User";
-    const token = email_data.token || "000000";
-    const actionType = email_data.email_action_type;
+    const name = user.user_metadata?.full_name || user.email;
+    const action = email_data.email_action_type;
 
-    let subject = "";
-    let htmlContent = "";
+    const verifyLink = (tokenHash: string) =>
+      `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify?${new URLSearchParams({
+        token: tokenHash,
+        type: action,
+        redirect_to: email_data.redirect_to || email_data.site_url || "https://www.ralvo.com.ng",
+      })}`;
 
-    if (actionType === "signup") {
-      subject = "Confirm your Ralvo account";
-      htmlContent = getSignupHtml(token);
-    } else if (actionType === "recovery") {
-      subject = "Reset Your Ralvo Password";
-      htmlContent = getResetPasswordHtml(token);
-    } else if (actionType === "magiclink") {
-      subject = "Your Magic Link to Ralvo";
-      htmlContent = getMagicLinkHtml(token);
+    if (action === "email_change") {
+      // Supabase names these the wrong way round on purpose: token_hash_new belongs to the
+      // current address, token_hash belongs to the new one.
+      if (email_data.token_hash_new) {
+        const current = changeEmail(verifyLink(email_data.token_hash_new), user.new_email);
+        await sendBrevoEmail(user.email, name, current.subject, current.html);
+      }
+      const next = changeEmail(verifyLink(email_data.token_hash), user.new_email);
+      await sendBrevoEmail(user.new_email || user.email, name, next.subject, next.html);
     } else {
-      // For any other types like email_change or invite, use a generic template or log it
-      console.log(`Unhandled email type: ${actionType}. Using fallback.`);
-      subject = "Ralvo Notification";
-      htmlContent = getFallbackHtml(token, actionType);
+      const { subject, html } = buildEmail(action, email_data.token, verifyLink(email_data.token_hash));
+      await sendBrevoEmail(user.email, name, subject, html);
     }
-
-    // Send email via Brevo API
-    const result = await sendBrevoEmail(email, name, subject, htmlContent);
-    console.log("Brevo API result:", result);
 
     // IMPORTANT: The Auth hook MUST return a 200 response for Supabase Auth to proceed.
     return new Response(JSON.stringify({ success: true }), {
@@ -68,68 +63,21 @@ serve(async (req: Request) => {
   }
 });
 
-// ------------- TEMPLATES -------------
-
-function getSignupHtml(token: string) {
-  const bodyText = `
-    <p>We are excited to have you join us. Get verified experience. But first, you need to verify your email address to get full access to the platform.</p>
-    <div style="background:#EEEDFE; padding:16px 24px; border-radius:12px; display:inline-block; font-family:Courier, monospace; font-size:28px; font-weight:bold; color:#26215C; letter-spacing:4px; margin-top:24px;">
-      ${token}
-    </div>
-    <p style="font-size:14px; margin-top:12px;">Enter this 6-digit code on the verification page.</p>
-    <p style="font-size:13px; color:#8B87B0; margin-top:32px;">If you didn't request this, you can safely ignore this email.</p>
-  `;
-  return buildEmailTemplate(
-    "Confirm your email.",
-    "Confirm your email.",
-    bodyText,
-    "Welcome",
-    "#1D9E75"
-  );
+function buildEmail(action: string, token: string, link: string) {
+  switch (action) {
+    case "signup":
+      return confirmEmail(token);
+    case "recovery":
+      return resetPassword(link);
+    case "magiclink":
+    case "email":
+      return signInCode(token, link);
+    case "invite":
+      return accountInvite(link);
+    case "reauthentication":
+      return securityCode(token);
+    default:
+      if (action?.endsWith("_notification")) return accountChanged(action);
+      throw new Error(`No email designed for: ${action}`);
+  }
 }
-
-function getMagicLinkHtml(token: string) {
-  const bodyText = `
-    <p>Ready to jump back in? Enter the code below to log in instantly. No passwords needed.</p>
-    <div style="background:#EEEDFE; padding:16px 24px; border-radius:12px; display:inline-block; font-family:Courier, monospace; font-size:28px; font-weight:bold; color:#26215C; letter-spacing:4px; margin-top:24px;">
-      ${token}
-    </div>
-    <p style="font-size:13px; color:#8B87B0; margin-top:32px;">If you didn't request this link, you can safely ignore this email.</p>
-  `;
-  return buildEmailTemplate(
-    "Sign in instantly.",
-    "Sign in instantly.",
-    bodyText,
-    "Login",
-    "#26215C"
-  );
-}
-
-function getResetPasswordHtml(token: string) {
-  const bodyText = `
-    <p>Forgot your password? No problem. Enter the code below to securely set a new password and get back to finding gigs.</p>
-    <div style="background:#EEEDFE; padding:16px 24px; border-radius:12px; display:inline-block; font-family:Courier, monospace; font-size:28px; font-weight:bold; color:#26215C; letter-spacing:4px; margin-top:24px;">
-      ${token}
-    </div>
-    <p style="font-size:13px; color:#8B87B0; margin-top:32px;">If you didn't ask to reset your password, you can safely ignore this email.</p>
-  `;
-  return buildEmailTemplate(
-    "Reset your password.",
-    "Reset your password.",
-    bodyText,
-    "Security",
-    "#E53E3E"
-  );
-}
-
-function getFallbackHtml(token: string, actionType: string) {
-  return `<!DOCTYPE html>
-<html>
-<body>
-  <h2>Ralvo Notification</h2>
-  <p>Action requested: ${actionType}</p>
-  <p>Your code is: <strong>${token}</strong></p>
-</body>
-</html>`;
-}
-

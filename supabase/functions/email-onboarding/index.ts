@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { finishProfile, firstName } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -59,23 +59,10 @@ serve(async (req: Request) => {
       const profile = Array.isArray(target.volunteer_profiles) ? target.volunteer_profiles[0] : target.volunteer_profiles;
       const name = profile?.full_name || "Volunteer";
 
-      const subject = "Complete Your Ralvo Profile!";
-      
-      const bodyText = `
-        <p>Hi ${name},</p>
-        <p>We noticed you haven't completed your volunteer profile on Ralvo yet.</p>
-        <p>Complete your profile to unlock the best gigs. NGOs and companies are looking for real hands like you. Adding your interests and a short bio helps us match you with opportunities you'll actually care about.</p>
-        <a href="https://www.ralvo.com.ng/dashboard/volunteer/settings" class="button">Complete Profile</a>
-      `;
-
-      const htmlContent = buildEmailTemplate(
-        "Complete Your Profile",
-        "We need your details, verified volunteer!",
-        bodyText
-      );
+      const { subject, html } = finishProfile(firstName(name));
 
       try {
-        await sendBrevoEmail(target.email, name, subject, htmlContent);
+        await sendBrevoEmail(target.email, name, subject, html);
         results.push({ email: target.email, status: 'success' });
       } catch (e: any) {
         console.error(`Failed to send to ${target.email}:`, e);

@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { firstName, invitedToGig } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,24 +47,9 @@ serve(async (req: Request) => {
     const { data: volData } = await supabase.from('volunteer_profiles').select('full_name').eq('user_id', record.volunteer_id).single();
     const volunteerName = volData?.full_name || "Volunteer";
 
-    const subject = `You've been invited by ${orgName}!`;
-    
-    const bodyText = `
-      <p>Hello ${volunteerName},</p>
-      <p><strong>${orgName}</strong> has directly invited you to apply for their gig: <strong>${gigData.title}</strong>.</p>
-      <p>They checked out your profile and think you'd be a perfect fit. Don't leave them hanging!</p>
-      <a href="https://www.ralvo.com.ng/dashboard/volunteer/gigs/${record.gig_id}" class="button">View Gig & Apply</a>
-    `;
+    const { subject, html } = invitedToGig(firstName(volunteerName), orgName, gigData.title);
 
-    const htmlContent = buildEmailTemplate(
-      "You've been invited",
-      "You're in demand!",
-      bodyText,
-      "Invitation",
-      "#26215C"
-    );
-
-    const result = await sendBrevoEmail(volUser.email, volunteerName, subject, htmlContent);
+    const result = await sendBrevoEmail(volUser.email, volunteerName, subject, html);
 
     return new Response(JSON.stringify({ success: true, result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

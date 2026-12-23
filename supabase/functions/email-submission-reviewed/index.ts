@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { firstName, workReviewed } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,40 +57,15 @@ serve(async (req: Request) => {
     const { data: volData } = await supabase.from('volunteer_profiles').select('full_name').eq('user_id', volunteer_id).single();
     const volunteerName = volData?.full_name || "Volunteer";
 
-    const subject = `Your submission for ${gigData.title} has been reviewed`;
-    
-    const chipHtml = status === 'approved' 
-      ? '<span class="chip-approved">Approved</span>' 
-      : '<span class="chip-rejected">Rejected</span>';
+    const { subject, html } = workReviewed({
+      name: firstName(volunteerName),
+      gigTitle: gigData.title,
+      orgName,
+      approved: status === 'approved',
+      feedback: record.feedback,
+    });
 
-    const reviewMessage = status === 'approved'
-      ? `<p>Excellent work! Your submission has been <strong>approved</strong> by the organization. You've earned another milestone as a verified volunteer.</p>`
-      : `<p>Your submission was not approved by the organization. Please check their feedback and revise your submission if needed.</p>`;
-
-    const bodyText = `
-      <h2 class="headline">Submission Reviewed</h2>
-      <p>Hi <strong>${volunteerName}</strong>,</p>
-      
-      <div class="info-card">
-        <div class="info-card-label">Gig Title</div>
-        <div class="info-card-value">${gigData.title}</div>
-        <div class="info-card-sub">Hosted by ${orgName} &bull; Status: ${chipHtml}</div>
-      </div>
-      
-      ${reviewMessage}
-      
-      <div class="button-wrap">
-        <a href="https://www.ralvo.com.ng/dashboard/volunteer/my-gigs" class="button">View Submission details</a>
-      </div>
-    `;
-
-    const htmlContent = buildEmailTemplate(
-      "Your submission status has changed",
-      "Submission Reviewed",
-      bodyText
-    );
-
-    const result = await sendBrevoEmail(volUser.email, volunteerName, subject, htmlContent);
+    const result = await sendBrevoEmail(volUser.email, volunteerName, subject, html);
 
     return new Response(JSON.stringify({ success: true, result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

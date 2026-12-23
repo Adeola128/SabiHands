@@ -1,90 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Confirm your Ralvo account</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{{ .Token }} is your Ralvo code</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<!--[if mso]><style>*{font-family:Arial,sans-serif !important}</style><![endif]-->
 <style>
-  /* Reset and base styles */
-  body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
-  body { margin: 0; padding: 0; background-color: #F8F9FA; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; }
-  table { border-collapse: collapse !important; }
-  
-  /* Layout */
-  .wrapper { width: 100%; background-color: #F8F9FA; padding: 40px 0; }
-  .container { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(38, 33, 92, 0.05); }
-  
-  /* Header */
-  .header { text-align: center; padding: 40px 40px 20px; }
-  
-  /* The Logo built with HTML to avoid email client image blocking */
-  .logo-text { font-size: 32px; font-weight: 800; color: #26215C; letter-spacing: -1px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;}
-  
-  /* Content */
-  .content { padding: 20px 48px 40px; text-align: center; }
-  .eyebrow { font-size: 14px; font-weight: 700; color: #7F77DD; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
-  .title { font-size: 28px; font-weight: 800; color: #26215C; margin: 0 0 16px; line-height: 1.3; }
-  .text { font-size: 16px; line-height: 24px; color: #4A4770; margin: 0 0 32px; }
-  
-  /* Code Box */
-  .code-container { background: linear-gradient(145deg, #EEEDFE 0%, #F5F4FF 100%); border: 1px solid #E2E0FC; border-radius: 16px; padding: 32px 20px; margin-bottom: 32px; }
-  .code-text { font-family: "SF Mono", "Roboto Mono", Menlo, Courier, monospace; font-size: 42px; font-weight: 700; color: #26215C; letter-spacing: 12px; margin: 0; padding-left: 12px; }
-  
-  /* Footer */
-  .footer { padding: 32px 48px; background-color: #FDFDFD; border-top: 1px solid #F0F0F0; text-align: center; }
-  .footer-text { font-size: 13px; color: #8B87B0; margin: 0 0 12px; line-height: 1.5; }
-  .footer-links { margin: 0; }
-  .footer-link { color: #1D9E75; text-decoration: none; font-weight: 500; font-size: 13px; }
-  
-  /* Responsive */
-  @media screen and (max-width: 600px) {
-    .container { border-radius: 0; margin: 0 16px; width: auto; }
-    .content { padding: 20px 24px 32px; }
-    .title { font-size: 24px; }
-    .code-text { font-size: 36px; letter-spacing: 8px; }
-  }
+:root{color-scheme:light only}
+body{margin:0;padding:0;width:100%!important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table{border-collapse:separate;mso-table-lspace:0;mso-table-rspace:0}
+img{border:0;display:block;outline:none;text-decoration:none}
+@media (max-width:620px){
+.wrap{padding:0!important}
+.card{border-radius:0!important}
+.pad{padding-left:24px!important;padding-right:24px!important}
+.h{font-size:40px!important;line-height:41px!important}
+.code{font-size:44px!important;letter-spacing:6px!important}
+.btn,.btn td,.btn a{width:100%!important;box-sizing:border-box!important}
+}
 </style>
 </head>
-<body>
-  <div class="wrapper">
-    <table class="container" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
-      <tr>
-        <td class="header">
-          <!-- Logo built with HTML so it displays instantly on all devices without needing to download images -->
-          <a href="https://www.ralvo.com.ng" class="logo-text">
-            <span style="color:#7F77DD; font-size:40px; line-height:1; font-weight:900; margin-right:2px;">&lt;</span>
-            <span style="color:#1D9E75; font-size:40px; line-height:1; font-weight:900; margin-right:8px;">/</span>
-            Ralvo
-          </a>
-        </td>
-      </tr>
-      <tr>
-        <td class="content">
-          <div class="eyebrow">Verify your email</div>
-          <h1 class="title">You're almost there!</h1>
-          <p class="text">Welcome to Ralvo! We just need to verify your email address so you can get started. Please use the verification code below:</p>
-          
-          <div class="code-container">
-            <p class="code-text">{{ .Token }}</p>
-          </div>
-          
-          <p class="text" style="font-size: 14px; margin-bottom: 0;">If you didn't request this email, you can safely ignore it.</p>
-        </td>
-      </tr>
-      <tr>
-        <td class="footer">
-          <p class="footer-text">
-            Ralvo &bull; Lagos, Nigeria<br>
-            Connecting volunteers and organizations.
-          </p>
-          <p class="footer-links">
-            <a href="https://www.ralvo.com.ng/faq" class="footer-link">Help Center</a>
-            &nbsp;|&nbsp;
-            <a href="https://www.ralvo.com.ng/dashboard/settings" class="footer-link">Email Settings</a>
-          </p>
-        </td>
-      </tr>
-    </table>
-  </div>
+<body style="margin:0;padding:0;background-color:#E6F0EC;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Type it on the page you left open and you are in.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E6F0EC" style="background-color:#E6F0EC;">
+<tr><td class="wrap" align="center" style="padding:32px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:600px;background-color:#FFFFFF;border-radius:30px;overflow:hidden;">
+<tr><td class="pad" bgcolor="#2BFFA0" style="background-color:#2BFFA0;padding:34px 44px 26px;">
+  <a href="https://www.ralvo.com.ng" style="text-decoration:none;"><img src="https://www.ralvo.com.ng/email/logo-navy.png" width="106" height="30" alt="Ralvo" style="width:106px;height:30px;font-family:Archivo,'Arial Black',Arial,Helvetica,sans-serif;font-weight:900;font-stretch:112%;font-size:24px;line-height:30px;color:#0B1238;"></a>
+  <h1 class="h" style="margin:34px 0 0;font-family:Archivo,'Arial Black',Arial,Helvetica,sans-serif;font-weight:900;font-stretch:112%;font-size:52px;line-height:52px;letter-spacing:-1.8px;color:#0B1238;">Let’s check<br>it’s you.</h1>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;"><tr><td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:22px;padding:22px 10px 24px;">
+        <p class="code" style="margin:0;font-family:Archivo,'Arial Black',Arial,Helvetica,sans-serif;font-weight:900;font-stretch:112%;font-size:54px;line-height:58px;letter-spacing:9px;color:#0B1238;padding-left:9px;">{{ .Token }}</p>
+      </td></tr></table>
+</td></tr>
+<tr><td bgcolor="#2BFFA0" style="background-color:#2BFFA0;line-height:0;font-size:0;"><img src="https://www.ralvo.com.ng/email/confirm.jpg" width="600" alt="A young man sitting outside, smiling at his phone" style="width:100%;max-width:600px;height:auto;"></td></tr>
+<tr><td class="pad" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:38px 44px 46px;">
+  <p style="margin:0px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#0B1238;">Type this code on the page where you were joining Ralvo. It works once, and only for a short time.</p><p style="margin:20px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#4B5273;">Closed the page? Sign in with your email and password and we’ll ask for the code again.</p><p style="margin:20px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#4B5273;">Ralvo will never call or message you to ask for this code. Didn’t ask for this? You can ignore this email. Nobody can get in without it.</p>
+</td></tr>
+<tr><td class="pad" bgcolor="#0B1238" style="background-color:#0B1238;padding:32px 44px 36px;">
+  <img src="https://www.ralvo.com.ng/email/logo-light.png" width="85" height="24" alt="Ralvo" style="width:85px;height:24px;font-family:Archivo,'Arial Black',Arial,Helvetica,sans-serif;font-weight:900;font-stretch:112%;font-size:19px;line-height:24px;color:#FFFFFF;">
+  <p style="margin:18px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#C3C9E3;">You got this because someone used this email address to join Ralvo.</p>
+  <p style="margin:14px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;font-weight:700;color:#FFFFFF;"><a href="https://www.ralvo.com.ng/faq" style="color:#FFFFFF;text-decoration:underline;">Help</a> &nbsp;&nbsp; <a href="https://www.ralvo.com.ng/contact" style="color:#FFFFFF;text-decoration:underline;">Contact us</a></p>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
 </body>
 </html>

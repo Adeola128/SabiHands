@@ -31,3 +31,4 @@ supabase/.env.local
 supabase/.env
 
 test_brevo_api.js
+email-previews/

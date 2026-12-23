@@ -1,3 +1,5 @@
+import { toText } from "./emails.ts";
+
 export const sendBrevoEmail = async (
   toEmail: string,
   toName: string,
@@ -30,6 +32,7 @@ export const sendBrevoEmail = async (
       ],
       subject: subject,
       htmlContent: htmlContent,
+      textContent: toText(htmlContent),
     }),
   });
 

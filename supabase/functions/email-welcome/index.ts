@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildWelcomeEmailTemplate } from "../_shared/welcomeEmailTemplate.ts";
+import { firstName, welcome } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -45,14 +45,9 @@ serve(async (req: Request) => {
 
     const email = userData.email;
 
-    // Send Welcome Email
-    const subject = "Welcome to Ralvo!";
-    
-    const firstName = full_name ? full_name.split(' ')[0] : 'there';
+    const { subject, html } = welcome(firstName(full_name));
 
-    const htmlContent = buildWelcomeEmailTemplate(firstName);
-
-    const result = await sendBrevoEmail(email, full_name, subject, htmlContent);
+    const result = await sendBrevoEmail(email, full_name || email, subject, html);
 
     return new Response(JSON.stringify({ success: true, result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

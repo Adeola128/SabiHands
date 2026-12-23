@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { gigEnded } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -44,25 +44,10 @@ serve(async (req: Request) => {
       if (!orgUser?.email) continue;
 
       const orgName = gig.organizations?.name || "Organization";
-      const subject = `Your gig "${gig.title}" has ended`;
-      
-      const bodyText = `
-        <p>Hi ${orgName},</p>
-        <p>Your gig <strong>${gig.title}</strong> ended recently. It's time to review the volunteers who showed up!</p>
-        <p>Please log in to your dashboard to review submissions, mark attendance, and automatically issue verified certificates to your volunteers.</p>
-        <a href="https://www.ralvo.com.ng/dashboard/organization/gigs/${gig.id}" class="button">Review & Certify</a>
-      `;
-
-      const htmlContent = buildEmailTemplate(
-        "Gig Completed",
-        "Time to issue certificates!",
-        bodyText,
-        "Action Required",
-        "#1D9E75"
-      );
+      const { subject, html } = gigEnded({ orgName, gigTitle: gig.title, gigId: gig.id });
 
       try {
-        await sendBrevoEmail(orgUser.email, orgName, subject, htmlContent);
+        await sendBrevoEmail(orgUser.email, orgName, subject, html);
         results.push({ email: orgUser.email, gigId: gig.id, status: 'success' });
         
         // Optionally update gig status to 'completed' so we don't email again

@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildGigAlertEmailTemplate } from "../_shared/gigAlertEmailTemplate.ts";
+import { newGig } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,31 +57,15 @@ serve(async (req: Request) => {
       return new Response(JSON.stringify({ message: "No volunteers to notify" }), { headers: corsHeaders, status: 200 });
     }
 
-    // Prepare email content
-    const subject = `New Gig Alert: ${record.title} by ${orgName}`;
-
-    // Safely parse arrays if they are stored as JSON, otherwise fallback
-    const whatYouWillDo = Array.isArray(record.responsibilities) 
-      ? record.responsibilities 
-      : ["Review gig requirements and apply.", "Communicate with the organization.", "Complete tasks and earn a certificate."];
-      
-    const whatWeAreLookingFor = Array.isArray(record.requirements) 
-      ? record.requirements 
-      : ["Eagerness to learn.", "Strong communication skills.", "Commitment to deadlines."];
-    
-    const htmlContent = buildGigAlertEmailTemplate({
-      gigTitle: record.title,
-      organizationName: orgName,
-      gigType: record.type || "Skilled",
-      gigLocation: record.location || "Remote",
-      timeNeeded: record.time_commitment || "flexible",
-      description: record.description || "A new gig just dropped that perfectly matches your skills. Check it out and be the first to apply.",
-      whatYouWillDo,
-      whatWeAreLookingFor,
-      postedRelativeTime: "Just now",
-      viewGigUrl: `https://www.ralvo.com.ng/dashboard/volunteer/gigs/${record.id}`,
-      notificationSettingsUrl: "https://www.ralvo.com.ng/dashboard/settings",
-      helpUrl: "https://www.ralvo.com.ng/help"
+    const { subject, html } = newGig({
+      id: record.id,
+      title: record.title,
+      orgName,
+      type: record.type,
+      location: record.location,
+      dateStart: record.date_start,
+      hours: record.hours_required,
+      description: record.description,
     });
 
     // Send emails (In production, use Brevo's bulk endpoint or BCC)
@@ -89,7 +73,7 @@ serve(async (req: Request) => {
     for (const vol of volunteers) {
       if (vol.email) {
         try {
-          const res = await sendBrevoEmail(vol.email, "Volunteer", subject, htmlContent);
+          await sendBrevoEmail(vol.email, "Volunteer", subject, html);
           results.push({ email: vol.email, status: 'success' });
         } catch (e: any) {
           console.error(`Failed to send to ${vol.email}:`, e);

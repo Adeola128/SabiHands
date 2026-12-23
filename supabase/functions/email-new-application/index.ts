@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { buildEmailTemplate } from "../_shared/emailTemplate.ts";
+import { newApplication } from "../_shared/emails.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -51,24 +51,9 @@ serve(async (req: Request) => {
     const { data: volData } = await supabase.from('volunteer_profiles').select('full_name').eq('user_id', record.volunteer_id).single();
     const volunteerName = volData?.full_name || "A volunteer";
 
-    const subject = `New Application for ${gigData.title}`;
-    
-    const bodyText = `
-      <p>Hello ${orgName},</p>
-      <p>Great news! <strong>${volunteerName}</strong> has just applied for your gig: <strong>${gigData.title}</strong>.</p>
-      <p>Log in to your dashboard to review their application, accept or decline, and find the perfect match for your initiative.</p>
-      <a href="https://www.ralvo.com.ng/dashboard/organization/applications" class="button">Review Application</a>
-    `;
+    const { subject, html } = newApplication({ orgName, volunteerName, gigTitle: gigData.title, gigId: record.gig_id });
 
-    const htmlContent = buildEmailTemplate(
-      "New Application Received",
-      "You have a new applicant!",
-      bodyText,
-      "Application",
-      "#1D9E75"
-    );
-
-    const result = await sendBrevoEmail(orgUser.email, orgName, subject, htmlContent);
+    const result = await sendBrevoEmail(orgUser.email, orgName, subject, html);
 
     return new Response(JSON.stringify({ success: true, result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
