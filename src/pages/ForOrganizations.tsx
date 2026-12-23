@@ -81,7 +81,7 @@ const ForOrganizations: React.FC = () => {
       <section style={{ padding: '0 20px' }}>
         <div className="cta-banner teal-theme">
           <h2>Ready to scale your impact?</h2>
-          <p>Join hundreds of NGOs in Lagos building a verified volunteer workforce.</p>
+          <p>Join NGOs across Nigeria building a verified volunteer workforce.</p>
           <Link to="/signup/organization" className="btn btn-outline" style={{ display: 'inline-block', padding: '16px 32px', borderRadius: '100px', fontSize: '18px', fontWeight: 'bold' }}>
             Get Started Now
           </Link>

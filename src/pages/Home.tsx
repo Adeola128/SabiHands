@@ -1,71 +1,407 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import type { Variants } from 'framer-motion';
+import { Link, useLocation } from 'react-router-dom';
+import { findCertificate } from '../lib/certificates';
+import type { VerifiedCertificate } from '../lib/certificates';
+import { getLatestGigs, gigDay, gigTime, isRemote } from '../lib/publicGigs';
+import type { PublicGig } from '../lib/publicGigs';
+import { img, prefersLessMotion, useSeen } from '../redesign/helpers';
+import { Arrow, Tick } from '../redesign/parts';
+import './Home.css'; // Shared: other pages still use some of these classes
+import '../redesign/base.css';
+import '../redesign/landing.css';
 
-import './Home.css';
-import { supabase } from '../lib/supabase';
+// ── Gigs ────────────────────────────────────────────────────────────────────
 
-const fadeUpVariant: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 60, damping: 15, mass: 0.8 }
-  }
-};
+type Filter = 'all' | 'person' | 'remote';
 
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 }
-  }
-};
+// Shown when a gig has no picture of its own
+const SPARE_PHOTOS = [
+  { src: img('health'), alt: '' },
+  { src: img('laptop'), alt: '' },
+  { src: img('kids'), alt: '' },
+];
+const OLD_DEFAULT_COVER = '/images/hero_illustration.png';
 
-const scaleUpVariant: Variants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { type: "spring", stiffness: 60, damping: 15, mass: 0.8 }
-  }
-};
-
-const Home: React.FC = () => {
-  const [volunteerCount, setVolunteerCount] = useState(10000);
+const Gigs: React.FC = () => {
+  const [gigs, setGigs] = useState<PublicGig[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
-    supabase.from('volunteer_profiles').select('id', { count: 'exact', head: true }).then(({count}) => {
-      if (count !== null) setVolunteerCount(10000 + count);
-    });
-    // Parallax logic for floating elements (if not reduced motion)
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]')) as HTMLElement[];
-      let ticking = false;
-      const applyParallax = () => {
-        const vh = window.innerHeight;
-        parallaxEls.forEach(el => {
-          const speed = parseFloat(el.dataset.parallax || '0') || 0;
-          const rect = el.getBoundingClientRect();
-          const centerDelta = (rect.top + rect.height / 2) - vh / 2;
-          el.style.transform = `translateY(${centerDelta * speed * -1}px)`;
-        });
-        ticking = false;
-      };
-      const onScroll = () => {
-        if (!ticking) { requestAnimationFrame(applyParallax); ticking = true; }
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      applyParallax();
-      return () => window.removeEventListener('scroll', onScroll);
-    }
+    let open = true;
+    getLatestGigs()
+      .then((found) => open && setGigs(found))
+      .catch((error) => {
+        console.error('Could not load gigs', error);
+        if (open) setFailed(true);
+      });
+    return () => {
+      open = false;
+    };
   }, []);
 
+  const all = gigs ?? [];
+  const remote = all.filter(isRemote).length;
+  const person = all.length - remote;
+  const shown = all.filter((gig) => filter === 'all' || (filter === 'remote') === isRemote(gig));
+  const filters: [Filter, string][] = [
+    ['all', `All ${all.length}`],
+    ['person', `In person ${person}`],
+    ['remote', `Remote ${remote}`],
+  ];
+
   return (
-    <div className="home-page">
+    <section className="r-sec" id="gigs" style={{ background: '#EFFFF7' }}>
+      <div className="r-in">
+        <div className="r-hd">
+          <div>
+            <h2>Pick a gig.</h2>
+            <p className="r-lead">See the task, the hours and the place before you apply.</p>
+          </div>
+          {remote > 0 && person > 0 && (
+            <div className="r-fl" role="group" aria-label="Filter gigs">
+              {filters.map(([key, label]) => (
+                <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {!gigs && !failed && (
+          <div className="r-gg" aria-busy="true" aria-label="Loading gigs">
+            <span className="r-gig r-big r-wait" />
+            <span className="r-gig r-wait" />
+            <span className="r-gig r-wait" />
+          </div>
+        )}
+
+        {(failed || gigs?.length === 0) && (
+          <div className="r-none">
+            <div>
+              <h3>{failed ? 'We couldn’t load the gigs.' : 'No open gigs today.'}</h3>
+              <p>
+                {failed
+                  ? 'Check your connection and refresh the page, or join now and look again later.'
+                  : 'Join free and tell us what you care about, so you’re ready when the next one opens.'}
+              </p>
+            </div>
+            <Link className="r-bt r-mt" to="/signup?role=volunteer">
+              Join as a volunteer
+            </Link>
+          </div>
+        )}
+
+        {all.length > 0 && (
+          <>
+            <div className={`r-gg${shown.length < 3 ? ' r-solo' : ''}`}>
+              {shown.map((gig, i) => {
+                const own = gig.image_url && gig.image_url !== OLD_DEFAULT_COVER;
+                const photo = own ? { src: gig.image_url!, alt: '' } : SPARE_PHOTOS[i % SPARE_PHOTOS.length];
+                const org = gig.organizations?.name;
+                return (
+                  <Link
+                    key={`${filter}-${gig.id}`}
+                    className={`r-gig r-in-view${shown.length >= 3 && i === 0 ? ' r-big' : ''}`}
+                    to={`/gig/${gig.id}`}
+                  >
+                    <span className="r-im">
+                      <img src={photo.src} alt={photo.alt} loading="lazy" />
+                    </span>
+                    <span className="r-bd">
+                      <span className="r-dt">{gigDay(gig)}</span>
+                      <span className="r-tm">{gigTime(gig)}</span>
+                      <h3>{gig.title}</h3>
+                      <span className="r-pl">
+                        {isRemote(gig) ? 'Remote' : gig.location || 'Nigeria'}
+                        {org && `. With ${org}.`}
+                      </span>
+                      <span className="r-ft">
+                        {gig.volunteers_needed ? `${gig.volunteers_needed} needed` : 'See the gig'}
+                        <span className="r-go">
+                          <Arrow />
+                        </span>
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <p className="r-nt">
+              <Link className="r-ul" to="/volunteer-opportunities/nigeria">
+                See every open gig
+              </Link>
+            </p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ── How it works ────────────────────────────────────────────────────────────
+
+const STEPS = [
+  { title: 'Apply', text: 'Choose a gig and tell the NGO why you fit.' },
+  { title: 'Show up', text: 'The NGO picks its team. Come on the day and do the work.' },
+  { title: 'Get your proof', text: 'Your certificate is issued when the gig is done.' },
+];
+const STEP_MS = 4200;
+
+const HowItWorks: React.FC = () => {
+  const stage = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [before, setBefore] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+
+  const show = (next: number) => {
+    if (next === step) return;
+    setBefore(step);
+    setStep(next);
+  };
+
+  // Plays through once, then waits for the reader
+  useSeen(stage, () => !prefersLessMotion() && setPlaying(true));
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      if (step < STEPS.length - 1) {
+        setBefore(step);
+        setStep(step + 1);
+      } else setPlaying(false);
+    }, STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playing, step]);
+
+  const panel = (i: number, name: string) =>
+    `r-pn ${name}${step === i ? ' r-on' : ''}${before === i && step !== i ? ' r-was' : ''}`;
+
+  return (
+    <section className="r-sec" id="how">
+      <div className="r-in r-sw">
+        <div>
+          <h2 className="r-os">
+            One Saturday,
+            <br />
+            start to proof.
+          </h2>
+          <div className={`r-steps${playing ? ' r-play' : ''}`}>
+            {STEPS.map(({ title, text }, i) => (
+              <button
+                key={title}
+                type="button"
+                className={`r-stp${step === i ? ' r-on' : ''}`}
+                aria-pressed={step === i}
+                onClick={() => {
+                  setPlaying(false);
+                  show(i);
+                }}
+              >
+                <i />
+                <b>{title}</b>
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="r-stage" ref={stage}>
+          <div className={panel(0, 'r-p1')}>
+            <img src={img('phone')} alt="A smiling man pointing at gigs on the Ralvo app" />
+          </div>
+          <div className={panel(1, 'r-p2')}>
+            <img src={img('friends')} alt="Five friends laughing together in the street" />
+          </div>
+          <div className={panel(2, 'r-p3')}>
+            <img src={img('proof')} alt="A young man smiling at his phone" />
+            <div className="r-chip">
+              <Tick size={34} />
+              Certificate ready
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ── Certificate ─────────────────────────────────────────────────────────────
+
+const Certificate: React.FC = () => {
+  const [code, setCode] = useState('');
+  const [found, setFound] = useState<VerifiedCertificate | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState('');
+  const card = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const check = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!code.trim()) {
+      setMessage('Type the code on the certificate first.');
+      input.current?.focus();
+      return;
+    }
+    setChecking(true);
+    setMessage('Checking.');
+    try {
+      const result = await findCertificate(code);
+      setFound(result);
+      setMessage(result ? 'This one is real. See the details on the card.' : 'We don’t have a certificate with that code. Check it and try again.');
+      if (result && window.innerWidth < 1060) card.current?.scrollIntoView?.({ block: 'center' });
+    } catch (error) {
+      console.error('Could not check the certificate', error);
+      setMessage('We couldn’t check that just now. Try again in a moment.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const label = checking ? 'Checking' : found ? 'Verified' : 'Sample certificate';
+
+  return (
+    <section className="r-ce" id="certificate">
+      <div className="r-in r-cg">
+        <div className="r-tx">
+          <h2>Proof they can check.</h2>
+          <p className="r-lead">Every certificate has its own code. An employer types it in and sees the work is real.</p>
+          <form onSubmit={check} noValidate>
+            <label htmlFor="certificate-code">Certificate code</label>
+            <div className="r-fd">
+              <input
+                id="certificate-code"
+                ref={input}
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                placeholder="SH-2941-XYZ"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+              <button className="r-bt r-mt" disabled={checking}>
+                Check it
+              </button>
+            </div>
+            <p id="ck" role="status">
+              {message}
+            </p>
+          </form>
+        </div>
+        <div className="r-mn">
+          <img src={img('card')} alt="A young man in a red cap holding up his Ralvo certificate" loading="lazy" />
+          <div className={`r-cert${checking ? ' r-wait' : ''}`} ref={card}>
+            <div className="r-st">
+              <Tick size={34} />
+              <span>{label}</span>
+            </div>
+            <h3>{found?.name ?? 'Tobi Adeyemi'}</h3>
+            <p>{found ? `${found.gig}, with ${found.org}` : 'Registered people at a health outreach.'}</p>
+            <dl>
+              <div>
+                <dt>Issued</dt>
+                <dd>{found?.date ?? '05/12/2026'}</dd>
+              </div>
+              <div>
+                <dt>Code</dt>
+                <dd>{found?.code ?? 'SH-0000-XXX'}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ── NGOs ────────────────────────────────────────────────────────────────────
+
+const APPLICANTS = [
+  { name: 'Amaka O.', note: '3 gigs done' },
+  { name: 'Yusuf B.', note: 'First gig' },
+  { name: 'Dami A.', note: '1 gig done' },
+];
+
+const ForNgos: React.FC = () => {
+  const list = useRef<HTMLDivElement>(null);
+  const touched = useRef(false);
+  const [chosen, setChosen] = useState<string[]>(['Amaka O.']);
+
+  useSeen(
+    list,
+    () => {
+      if (prefersLessMotion()) return;
+      setTimeout(() => !touched.current && setChosen(['Amaka O.', 'Yusuf B.']), 1100);
+    },
+    0.8,
+  );
+
+  const toggle = (name: string) => {
+    touched.current = true;
+    setChosen((was) => (was.includes(name) ? was.filter((n) => n !== name) : [...was, name]));
+  };
+
+  return (
+    <section className="r-ngo" id="ngos">
+      <div className="r-in r-ng">
+        <div className="r-w">
+          <img src={img('ngo')} alt="A confident woman in an orange patterned dress, arms folded" loading="lazy" />
+        </div>
+        <div className="r-tx">
+          <h2>Need hands this Saturday?</h2>
+          <p className="r-lead">
+            Get verified, post a gig and choose from the people who apply. Their certificates go out when the work is done.
+          </p>
+          <div className="r-ap" role="group" aria-label="Sample list of applicants" ref={list}>
+            <p>
+              <span>Sample: health outreach</span>
+              <span>{chosen.length} chosen</span>
+            </p>
+            {APPLICANTS.map(({ name, note }) => {
+              const on = chosen.includes(name);
+              return (
+                <div key={name}>
+                  <span>
+                    <b>{name}</b>
+                    <small>{note}</small>
+                  </span>
+                  <button type="button" aria-pressed={on} aria-label={`Choose ${name}`} onClick={() => toggle(name)}>
+                    {on ? 'Chosen' : 'Choose'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <Link className="r-bt r-nv" to="/signup?role=org">
+            Post a gig <Arrow />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ── Page ────────────────────────────────────────────────────────────────────
+
+const QUESTIONS = [
+  ['Do I need a CV or experience?', 'No. Many people join Ralvo to get their first experience. Some gigs ask for a skill or a CV, and they tell you before you apply.'],
+  ['Does it cost anything?', 'No. Ralvo is free for volunteers.'],
+  ['How do I know the NGO is real?', 'We check every organisation before it can post a gig. Our guide also shows you how to check any NGO yourself.'],
+  ['Who decides if I get the gig?', 'The organisation does. They look at who applied and choose their team.'],
+  ['Where can I volunteer?', 'Anywhere in Nigeria. Every gig shows its place, and you can do remote gigs from home.'],
+];
+
+const Home: React.FC = () => {
+  const { hash, key } = useLocation();
+
+  // Links such as /#gigs scroll to their section, from this page or any other
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView?.();
+  }, [hash, key]);
+
+  return (
+    <div className="rv">
       <Helmet>
         <title>Ralvo &mdash; Find Volunteer Opportunities &amp; NGO Gigs in Nigeria</title>
         <meta name="description" content="Find verified volunteer opportunities and NGO gigs across Nigeria. Connect with local non-profits, build your track record, and earn verifiable certificates on Ralvo." />
@@ -90,7 +426,7 @@ const Home: React.FC = () => {
                   "name": "Ralvo",
                   "url": "https://www.ralvo.com.ng/",
                   "logo": "https://www.ralvo.com.ng/logo.png",
-                  "description": "Ralvo connects NGOs with young volunteers in Lagos and across Nigeria.",
+                  "description": "Ralvo connects NGOs with young volunteers across Nigeria.",
                   "address": {
                     "@type": "PostalAddress",
                     "addressLocality": "Lagos",
@@ -102,232 +438,78 @@ const Home: React.FC = () => {
           `}
         </script>
       </Helmet>
-      
-      {/* HERO */}
-      <header className="hero hero-premium bg-dot-scatter">
-        <div className="hero-inner-premium">
-          <motion.div 
-            className="hero-copy-premium"
-            initial="hidden" animate="visible" variants={staggerContainer}
-          >
-            <motion.div className="eyebrow" variants={fadeUpVariant}><span className="dot"></span> Lagos, Nigeria</motion.div>
-            <motion.h1 variants={fadeUpVariant}>
-              Show up. Get <em className="gradient-text">verified.</em><br/>
-              Build your track record.
-            </motion.h1>
-            <motion.p className="sub" variants={fadeUpVariant}>
-              Ralvo connects NGOs with young volunteers in Lagos. Complete real gigs, earn verified certificates, and build a portfolio employers trust.
-            </motion.p>
-            <motion.div className="hero-ctas" variants={fadeUpVariant}>
-              <Link className="btn btn-primary btn-glow" to="/signup?role=volunteer">I'm looking to volunteer</Link>
-              <Link className="btn btn-outline-light" to="/signup?role=org">I'm an NGO / company</Link>
-            </motion.div>
-          </motion.div>
-          
-          <motion.div 
-            className="hero-visual-premium" 
-            initial="hidden" animate="visible" variants={scaleUpVariant}
-          >
-            {/* The transparent character image */}
-            <div className="main-character-wrap" data-parallax="0.08">
-              <img src="/illustrations/hero-transparent.png" alt="Young Nigerian woman ready to volunteer" className="main-character" />
-            </div>
-          </motion.div>
-        </div>
 
-        <div className="wave">
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#FBFAFF" d="M0,64 C240,120 480,0 720,32 C960,64 1200,120 1440,48 L1440,120 L0,120 Z"/></svg>
-        </div>
-      </header>
-
-      {/* FOR YOU */}
-      <section className="panel panel-light bg-wave-layers" id="for-you">
-        <div className="wrap">
-          <motion.div className="kicker" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>The problem</motion.div>
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>You can't get hired without experience.<br/>You can't get experience without being hired.</motion.h2>
-          <motion.p className="lede" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>Every skilled young Nigerian hits this wall right after finishing a course or graduating - and today, the only options are informal WhatsApp groups, flyers, or global directories that aren't built for Nigeria.</motion.p>
-          
-
-        </div>
-        <div className="wave">
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#FFFFFF" d="M0,32 C240,90 480,110 720,64 C960,18 1200,80 1440,40 L1440,120 L0,120 Z"/></svg>
-        </div>
-      </section>
-
-      {/* THE SOLUTION */}
-      <section className="panel panel-white bg-organic-blobs">
-        <div className="wrap">
-          <motion.div className="kicker" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>The solution</motion.div>
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>A marketplace where showing up counts</motion.h2>
-          <motion.p className="lede" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>Two sides, one path forward - verified organizations post real work, and volunteers walk away with proof they can actually use.</motion.p>
-
-          <motion.div className="story-row" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUpVariant}>
-            <div className="story-illus" data-parallax="0.04">
-              <div className="illus-slot tone-purple">
-                <img src="/illustrations/volunteers-illustration.png" alt="Volunteers" />
-              </div>
-            </div>
-            <div className="story-text">
-              <h3>For volunteers</h3>
-              <p>Real gigs - skilled or physical - with real proof at the end of them.</p>
-              <ul className="story-list">
-                <li>Browse open gigs and apply in a few taps</li>
-                <li>No CV needed to get started</li>
-                <li>Walk away with a verified certificate</li>
-                <li>Build a track record employers can trust</li>
-              </ul>
-            </div>
-          </motion.div>
-
-          <motion.div className="story-row reverse" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUpVariant}>
-            <div className="story-illus" data-parallax="0.04">
-              <div className="illus-slot tone-teal">
-                <img src="/illustrations/orgs-illustration.png" alt="Organizations" />
-              </div>
-            </div>
-            <div className="story-text">
-              <h3>For NGOs & companies</h3>
-              <p>Skip the WhatsApp-group recruiting grind entirely.</p>
-              <ul className="story-list">
-                <li>Post a gig in minutes - skilled or physical</li>
-                <li>Reach a pool of vetted, motivated volunteers</li>
-                <li>Issue certificates automatically on completion</li>
-                <li>Build a reputation that attracts better volunteers over time</li>
-              </ul>
-            </div>
-          </motion.div>
-        </div>
-        <div className="wave">
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#26215C" d="M0,48 C240,10 480,100 720,60 C960,20 1200,90 1440,32 L1440,120 L0,120 Z"/></svg>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS (Sticky Editorial Redesign) */}
-      <section className="panel panel-dark" id="how-it-works">
-        <div className="wrap editorial-layout">
-          <div className="editorial-text">
-            <motion.div className="kicker" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>How it works</motion.div>
-            <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUpVariant}>Four steps, start to proof</motion.h2>
-
-            <div className="editorial-steps">
-              <motion.div className="step-block" initial={{ opacity: 0.4, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ margin: "-20% 0px -50% 0px" }}>
-                <div className="step-num">01</div>
-                <h3>Find a gig</h3>
-                <p>Browse open roles from verified NGOs and companies near you.</p>
-              </motion.div>
-              
-              <motion.div className="step-block" initial={{ opacity: 0.4, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ margin: "-20% 0px -50% 0px" }}>
-                <div className="step-num">02</div>
-                <h3>Apply &amp; match</h3>
-                <p>Apply in a tap. The organization picks who shows up.</p>
-              </motion.div>
-              
-              <motion.div className="step-block" initial={{ opacity: 0.4, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ margin: "-20% 0px -50% 0px" }}>
-                <div className="step-num">03</div>
-                <h3>Get certified</h3>
-                <p>On completion, a verified certificate is issued instantly.</p>
-              </motion.div>
-              
-              <motion.div className="step-block" initial={{ opacity: 0.4, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ margin: "-20% 0px -50% 0px" }}>
-                <div className="step-num">04</div>
-                <h3>Move forward</h3>
-                <p>Show employers real, verifiable proof of what you can do.</p>
-              </motion.div>
-            </div>
+      <section className="r-hero">
+        <div className="r-in r-hc">
+          <h1>They want experience. Go get it.</h1>
+          <p>Volunteer with verified NGOs across Nigeria. Leave with a certificate employers can check.</p>
+          <div className="r-cta">
+            <Link className="r-bt r-nv" to="/#gigs">
+              Find a gig
+            </Link>
+            <Link className="r-bt r-ln" to="/#ngos">
+              I run an NGO
+            </Link>
           </div>
-          
-          <div className="editorial-visual">
-            <div className="sticky-mobile">
-              <motion.img 
-                src="/illustrations/how-it-works-mobile.png" 
-                alt="Mobile app illustration for Ralvo"
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                viewport={{ once: true, amount: 0.3 }}
-              />
-            </div>
+          <small>Free for volunteers. No CV needed to join.</small>
+        </div>
+        <div className="r-duo">
+          <div className="r-door r-dl">
+            <div className="r-hole" />
+            <img src={img('flag')} alt="A smiling young woman holding a small Nigerian flag" />
+            <div className="r-leaf" />
+          </div>
+          <div className="r-door r-dr">
+            <div className="r-hole" />
+            <img src={img('pair')} alt="Two friends back to back with their phones, one giving a thumbs up" />
+            <div className="r-leaf" />
           </div>
         </div>
-
-        <div className="wave">
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#FFFFFF" d="M0,40 C240,100 480,10 720,50 C960,90 1200,20 1440,64 L1440,120 L0,120 Z"/></svg>
-        </div>
       </section>
 
-      {/* WHY NOW (Bento Grid Redesign) */}
-      <section className="panel panel-dark" id="why-now" style={{ overflow: 'hidden' }}>
-        <div className="wrap">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={fadeUpVariant} style={{ textAlign: 'center', marginBottom: '100px' }}>
-            <div className="kicker">Why now</div>
-            <h2 style={{ maxWidth: '800px', margin: '0 auto' }}>Nigeria's volunteering market is large, informal, and untouched</h2>
-          </motion.div>
+      <Gigs />
+      <HowItWorks />
+      <Certificate />
 
-          <div className="why-bento">
-            {/* The central illustration */}
-            <motion.div className="bento-center" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={scaleUpVariant}>
-              <div className="bg-glow-teal" style={{ top: '50%', left: '50%', transform: 'translate(-50%,-50%)', filter: 'blur(100px)', opacity: 0.35 }}></div>
-              <img src="/illustrations/why-now-volunteers.png" alt="Volunteers community" className="bento-image" />
-            </motion.div>
-
-            {/* Floating Stats Cards */}
-            <motion.div className="bento-card card-top-left" initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
-              <div className="stat-num">1.7M</div>
-              <p>graduates enter Nigeria's job market every year, most without proof of applied skill.</p>
-            </motion.div>
-
-            <motion.div className="bento-card card-bottom-right" initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
-              <div className="stat-num">191k+</div>
-              <p>NGOs registered in Nigeria - nearly all recruiting volunteers by word of mouth.</p>
-            </motion.div>
-
-            <motion.div className="bento-card card-bottom-left" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.6 }}>
-              <div className="stat-num">Zero</div>
-              <p>Nigerian platforms that combine short gigs, verification, and certification.</p>
-            </motion.div>
-          </div>
-
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUpVariant} style={{ marginTop: '120px' }}>
-            <blockquote className="pull-quote bento-quote">
-              <p>"Every gig completed here adds a verified data point to a volunteer's track record and an NGO's reliability record - the more that accumulates, the harder it is for anyone else to catch up."</p>
-              <cite>The Ralvo thesis</cite>
-            </blockquote>
-          </motion.div>
-        </div>
-        <div className="wave">
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#FBFAFF" d="M0,50 C240,0 480,100 720,60 C960,20 1200,90 1440,44 L1440,120 L0,120 Z"/></svg>
-        </div>
-      </section>
-
-      {/* GET STARTED (Conversion Gateway Redesign) */}
-      {/* GET STARTED (Conversion Gateway Redesign) */}
-      <section className="panel panel-dark get-started-panel bg-dot-scatter" id="get-started">
-        <div className="wrap" style={{ textAlign: 'center', position: 'relative' }}>
-          <div className="bg-glow-teal" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 0, opacity: 0.3, width: '80%', height: '100%', filter: 'blur(120px)' }}></div>
-          
-          <motion.div style={{ position: 'relative', zIndex: 2, maxWidth: '800px', margin: '0 auto' }} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={fadeUpVariant}>
-            <div className="kicker" style={{ color: 'var(--teal-200)', borderColor: 'rgba(93, 202, 165, 0.3)' }}>Your Next Step</div>
-            <h2 style={{ fontSize: 'clamp(40px, 5vw, 64px)', marginBottom: '24px' }}>Build your track record today.</h2>
-            <p className="lede" style={{ color: 'var(--purple-200)', marginBottom: '48px', fontSize: '20px' }}>
-              Takes under a minute to join. No CV required. Start matching with verified NGOs and earning certificates that employers actually trust.
-            </p>
-
-            <div className="cta-btn-group">
-              <Link className="btn btn-primary btn-glow btn-large" to="/signup?role=volunteer">
-                Start Building My Profile
+      <section className="r-sec" style={{ background: '#EFFFF7' }}>
+        <div className="r-in r-fq">
+          <div>
+            <h2>Before you join</h2>
+            <div className="r-ph">
+              <img src={img('women')} alt="Three young women laughing and dancing" loading="lazy" />
+            </div>
+            <p style={{ marginTop: 18 }}>
+              Still unsure?{' '}
+              <Link className="r-ul" to="/contact">
+                Talk to a person
               </Link>
-              <Link className="btn btn-outline-light btn-large" to="/signup?role=org">
-                Post a Gig as an NGO
-              </Link>
-            </div>
-            <p style={{ marginTop: '24px', fontSize: '14px', color: 'rgba(255, 255, 255, 0.5)' }}>100% free for volunteers. Join {volunteerCount.toLocaleString()}+ others in Lagos.</p>
-            <p style={{ marginTop: '24px', fontSize: '12px', color: 'rgba(255, 255, 255, 0.4)', maxWidth: '600px', margin: '24px auto 0 auto', lineHeight: '1.6' }}>
-              <strong>About Ralvo:</strong> Ralvo is an application designed to connect verified non-governmental organizations (NGOs) with volunteers across Nigeria. By using our platform, volunteers can find physical and skilled opportunities, while NGOs can easily manage and issue completion certificates. We use authentication services (like Google OAuth) solely to verify user identity securely and ensure a trustworthy community environment.
             </p>
-          </motion.div>
+          </div>
+          <div>
+            {QUESTIONS.map(([question, answer], i) => (
+              <details key={question} open={i === 0}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
+      <ForNgos />
+
+      <section className="r-end">
+        <div className="r-in">
+          <h2>Come in.</h2>
+          <p>Your first gig is on the other side.</p>
+          <Link className="r-bt r-mt" to="/signup">
+            Join free
+          </Link>
+          <div className="r-pic">
+            <img src={img('selfie')} alt="Five friends sitting on a wall, posing for a selfie" loading="lazy" />
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

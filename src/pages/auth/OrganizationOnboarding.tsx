@@ -1,233 +1,160 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { generateSlug } from '../../utils/slug';
-import './Signup.css';
+import { AuthShell } from '../../redesign/AuthShell';
+import { Choices, Field, Problem, Send } from '../../redesign/fields';
+import { focusFirstProblem } from '../../redesign/helpers';
+import { checkOrgName, plainError } from '../../redesign/validation';
+import './Signup.css'; // Shared: other pages still use some of these classes
+
+// `value` is what is saved. Only change `label`.
+const TYPES = [
+  { value: 'NGO', label: 'NGO' },
+  { value: 'Company', label: 'Company' },
+  { value: 'Government', label: 'Government agency' },
+  { value: 'Education', label: 'School or university' },
+];
+const FOCUS = [
+  { value: 'Finding skilled volunteers', label: 'Finding skilled volunteers' },
+  { value: 'Tracking volunteer impact hours', label: 'Tracking volunteer hours' },
+  { value: 'Managing event registrations', label: 'Managing event sign-ups' },
+  { value: 'Building a community', label: 'Building a community' },
+];
+const STEPS = 3;
 
 const OrganizationOnboarding: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  
+  const known = user?.user_metadata;
+
   const [step, setStep] = useState(1);
-  const [direction, setDirection] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState<string>(known?.full_name || '');
+  const [location, setLocation] = useState('');
+  const [type, setType] = useState<string>(known?.org_type || '');
+  const [cac, setCac] = useState<string>(known?.cac_number || '');
+  const [focus, setFocus] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
 
-  // Form State
-  const [orgData, setOrgData] = useState({
-    name: user?.user_metadata?.full_name || '',
-    location: '',
-    focus: ''
-  });
+  // After a refresh the account arrives a moment later: fill in what they told us at sign-up
+  useEffect(() => {
+    if (!known) return;
+    setName((was) => was || known.full_name || '');
+    setType((was) => was || known.org_type || '');
+    setCac((was) => was || known.cac_number || '');
+  }, [known]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setOrgData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleNext = () => {
-    if (step < 3) {
-      setDirection(1);
-      setStep(s => s + 1);
-    } else {
-      handleSubmit();
+  const freeSlug = async (userId: string) => {
+    const base = generateSlug(name || 'Organization');
+    for (let n = 0; ; n++) {
+      const slug = n ? `${base}-${n}` : base;
+      const { data } = await supabase.from('organizations').select('user_id').eq('slug', slug).maybeSingle();
+      if (!data || data.user_id === userId) return slug;
     }
   };
 
-  const handlePrev = () => {
-    if (step > 1) {
-      setDirection(-1);
-      setStep(s => s - 1);
+  const finish = async () => {
+    if (!user) {
+      setProblem('You’re signed out. Sign in again to finish.');
+      return;
     }
-  };
-
-  const handleSubmit = async () => {
-    if (!user) return;
-    setLoading(true);
-    setError(null);
-
+    setProblem('');
+    setBusy(true);
     try {
-      let baseSlug = generateSlug(orgData.name || 'Organization');
-      let slug = baseSlug;
-      let counter = 1;
-      let isUnique = false;
-  
-      while (!isUnique) {
-        const { data: existing } = await supabase.from('organizations').select('user_id').eq('slug', slug).maybeSingle();
-        if (!existing || existing.user_id === user.id) {
-          isUnique = true;
-        } else {
-          slug = `${baseSlug}-${counter}`;
-          counter++;
-        }
-      }
-
-      const { error: updateError } = await supabase
-        .from('organizations')
-        .upsert({
+      const { error } = await supabase.from('organizations').upsert(
+        {
           user_id: user.id,
-          name: orgData.name || 'Organization',
-          slug: slug,
-          location: orgData.location,
-          focus_area: orgData.focus || null
-        }, { onConflict: 'user_id' });
-
-      if (updateError) throw updateError;
-
+          name: name.trim() || 'Organization',
+          slug: await freeSlug(user.id),
+          location: location.trim(),
+          focus_area: focus || null,
+          // Only sent when answered, so nothing already saved is wiped
+          ...(type && { org_type: type }),
+          ...(cac.trim() && { cac_number: cac.trim() }),
+        },
+        { onConflict: 'user_id' },
+      );
+      if (error) throw error;
       await supabase.auth.updateUser({ data: { onboarding_complete: true } });
-
       navigate('/dashboard/org', { replace: true });
-    } catch (err: any) {
-      console.error("Onboarding error:", err);
-      setError(err.message || "Failed to save profile.");
-      setLoading(false);
+    } catch (error) {
+      console.error('Could not save the organisation', error);
+      setProblem(`We couldn’t save that. ${plainError(error)}`);
+      setBusy(false);
     }
   };
 
-  const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? 50 : -50, opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir < 0 ? 50 : -50, opacity: 0 })
+  const next = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    if (step === 1) {
+      setSent(true);
+      if (focusFirstProblem(event.currentTarget, { name: checkOrgName(name) })) return;
+    }
+    if (step < STEPS) setStep(step + 1);
+    else void finish();
   };
-
-  // ----------------------------------------------------
-  // RENDER HELPERS
-  // ----------------------------------------------------
-
-  const renderStep1 = () => (
-    <div style={{ textAlign: 'center' }}>
-      <h2 style={{ fontSize: '28px', color: 'var(--ink)', marginBottom: '12px', fontFamily: 'var(--display)' }}>Let's set up your HQ</h2>
-      <p style={{ color: 'var(--body)', marginBottom: '32px' }}>We just need a couple of details to get you started.</p>
-      
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', textAlign: 'left' }}>
-        <div>
-          <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--ink)' }}>Organization Name</label>
-          <input 
-            type="text" 
-            name="name"
-            value={orgData.name} 
-            onChange={handleChange} 
-            placeholder="e.g. Ralvo Initiative"
-            style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '2px solid #E2E8F0', fontSize: '16px', outline: 'none' }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--ink)' }}>City / Location</label>
-          <input 
-            type="text" 
-            name="location"
-            value={orgData.location} 
-            onChange={handleChange} 
-            placeholder="e.g. Lagos, Nigeria"
-            style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '2px solid #E2E8F0', fontSize: '16px', outline: 'none' }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderStep2 = () => (
-    <div style={{ textAlign: 'center' }}>
-      <h2 style={{ fontSize: '28px', color: 'var(--ink)', marginBottom: '12px', fontFamily: 'var(--display)' }}>What's your main focus right now?</h2>
-      <p style={{ color: 'var(--body)', marginBottom: '32px' }}>We'll customize your dashboard checklist based on this.</p>
-      
-      <div style={{ display: 'grid', gap: '12px', textAlign: 'left' }}>
-        {["Finding skilled volunteers", "Tracking volunteer impact hours", "Managing event registrations", "Building a community"].map(focus => (
-          <label key={focus} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 24px', backgroundColor: orgData.focus === focus ? 'var(--purple-50)' : 'white', border: `2px solid ${orgData.focus === focus ? 'var(--purple-600)' : '#E2E8F0'}`, borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s' }}>
-            <input 
-              type="radio" 
-              name="focus" 
-              value={focus} 
-              checked={orgData.focus === focus} 
-              onChange={handleChange} 
-              style={{ width: '20px', height: '20px', accentColor: 'var(--purple-600)' }} 
-            />
-            <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)' }}>{focus}</span>
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-
-  const renderStep3 = () => (
-    <div style={{ textAlign: 'center' }}>
-      <div style={{ width: '80px', height: '80px', backgroundColor: '#E0E7FF', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', color: '#4F46E5' }}>
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      </div>
-      <h2 style={{ fontSize: '32px', color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '16px' }}>You're all set!</h2>
-      <p style={{ color: 'var(--body)', fontSize: '16px', marginBottom: '40px', lineHeight: 1.6 }}>
-        Your organization workspace is ready. You can finish setting up your profile, get verified, and post your first gig from your dashboard.
-      </p>
-      
-      <button onClick={handleSubmit} disabled={loading} style={{ width: '100%', padding: '16px', backgroundColor: 'var(--ink)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 600, fontSize: '16px', cursor: 'pointer', transition: 'background-color 0.2s', opacity: loading ? 0.7 : 1 }}>
-        {loading ? 'Setting up workspace...' : 'Go to my Dashboard \u2192'}
-      </button>
-      
-      {error && <p style={{ color: 'var(--red-600)', marginTop: '16px', fontSize: '14px' }}>{error}</p>}
-    </div>
-  );
 
   return (
-    <div className="onboarding-page-container" style={{ minHeight: '100vh', display: 'flex', backgroundColor: '#FFFFFF' }}>
-      
-      {/* Left Side - Image/Branding */}
-      <div className="hide-on-mobile onboarding-left-panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '40px', position: 'relative', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <img src="https://res.cloudinary.com/dohuj4mx9/image/upload/v1786580446/Ralvo_Horizontal_Lockup_1_ljgzj1.png" alt="Ralvo" width="120" />
-        </div>
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
-          {/* Removed mix-blend-mode since background is now white */}
-          <img src="/images/onboarding-org.jpg" alt="Organization Illustration" style={{ width: '90%', maxWidth: '550px' }} />
-        </div>
-      </div>
-
-      {/* Right Side - Interactive Flow */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'white', borderTopLeftRadius: '32px', borderBottomLeftRadius: '32px', boxShadow: '-10px 0 40px rgba(0,0,0,0.05)', position: 'relative' }}>
-        
-        {/* Progress Bar */}
-        {step <= 2 && (
-          <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '4px', backgroundColor: '#F1F5F9', borderTopLeftRadius: '32px' }}>
-            <div style={{ height: '100%', backgroundColor: 'var(--purple-600)', width: `${(step / 2) * 100}%`, transition: 'width 0.3s ease', borderTopLeftRadius: '32px' }} />
-          </div>
+    <AuthShell say="You’re in." person="ngo" navy welcome>
+      <form onSubmit={next} key={step} noValidate>
+        <p className="r-count">
+          Step {step} of {STEPS}
+        </p>
+        {step === 1 && (
+          <>
+            <h1>Your organisation</h1>
+            <p className="r-sub">Volunteers will see this on your gigs.</p>
+            <Field
+              id="name"
+              label="Organisation name"
+              autoComplete="organization"
+              value={name}
+              onChange={setName}
+              check={checkOrgName}
+              sent={sent}
+            />
+            <Field
+              id="location"
+              label="City or town"
+              placeholder="Ibadan"
+              autoComplete="address-level2"
+              value={location}
+              onChange={setLocation}
+            />
+          </>
         )}
-
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px' }}>
-          <div style={{ width: '100%', maxWidth: '480px' }}>
-            
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={step}
-                custom={direction}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
-              >
-                {step === 1 && renderStep1()}
-                {step === 2 && renderStep2()}
-                {step === 3 && renderStep3()}
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Bottom Controls */}
-            {step <= 2 && (
-              <div style={{ marginTop: '48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                {step > 1 ? (
-                  <button onClick={handlePrev} style={{ background: 'none', border: 'none', color: 'var(--muted)', fontWeight: 600, cursor: 'pointer', padding: '8px 0' }}>&larr; Back</button>
-                ) : <div/>}
-                
-                <button onClick={handleNext} disabled={!orgData.name && step === 1} style={{ padding: '12px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '99px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', opacity: (!orgData.name && step === 1) ? 0.5 : 1 }}>
-                  Continue
-                </button>
-              </div>
-            )}
-
-          </div>
-        </div>
-      </div>
-    </div>
+        {step === 2 && (
+          <>
+            <h1>Tell us who you are</h1>
+            <p className="r-sub">We check every organisation before it can post a gig.</p>
+            <Choices label="Organisation type" options={TYPES} chosen={[type]} onToggle={(v) => setType(v === type ? '' : v)} />
+            <Field id="cac" label="CAC registration number" hint="You can add this later" placeholder="RC1234567" value={cac} onChange={setCac} />
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <h1>What do you need most?</h1>
+            <p className="r-sub">Pick one. We’ll set up your dashboard around it.</p>
+            <Problem>{problem}</Problem>
+            <Choices label="Main need" options={FOCUS} chosen={[focus]} onToggle={(v) => setFocus(v === focus ? '' : v)} />
+          </>
+        )}
+        <Send busy={busy} busyLabel="Setting up">
+          {step === STEPS ? 'Go to my dashboard' : 'Next'}
+        </Send>
+        {step > 1 && (
+          <p className="r-cen">
+            <button type="button" className="r-lk r-plain" onClick={() => setStep(step - 1)} disabled={busy}>
+              Back
+            </button>
+          </p>
+        )}
+      </form>
+    </AuthShell>
   );
 };
 

@@ -1,0 +1,87 @@
+/* Archivo: SIL Open Font License */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* The header sits above the page and stays while scrolling */
+.rv.r-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.rv.r-top .r-bar {
+  position: static;
+}
+.rv.r-over {
+  margin-bottom: -80px;
+}
+html {
+  scroll-padding-top: 78px;
+}
+
+.r-mm {
+  box-sizing: border-box;
+  border: 0;
+  padding: 14px 20px 40px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #0b1238;
+  color: #fff;
+  font-family: Archivo, Arial, sans-serif;
+}
+.r-mm a {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 34px;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  padding: 14px 0;
+}
+.r-mm button {
+  display: block;
+  margin-left: auto;
+  font:
+    800 17px Archivo,
+    Arial;
+  background: none;
+  border: 0;
+  color: #fff;
+  min-height: 48px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+@keyframes rv-men {
+  from {
+    clip-path: circle(0 at 100% 0);
+  }
+  to {
+    clip-path: circle(150% at 100% 0);
+  }
+}
+@keyframes rv-mli {
+  from {
+    transform: translateY(34px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r-mm[open] {
+    animation: rv-men 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .r-mm[open] a {
+    animation: rv-mli 0.5s calc(var(--i) * 0.05s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

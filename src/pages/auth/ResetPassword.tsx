@@ -1,86 +1,110 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import './Login.css';
+import { toast } from 'react-hot-toast';
+import { supabase } from '../../lib/supabase';
+import { AuthShell } from '../../redesign/AuthShell';
+import { Field, Problem, Send } from '../../redesign/fields';
+import { doorOpen, focusFirstProblem } from '../../redesign/helpers';
+import { checkNewPassword, plainError } from '../../redesign/validation';
+
+type LinkState = 'checking' | 'good' | 'bad';
+
+// How long to give Supabase to read the link in the address before calling it expired
+const LINK_WAIT_MS = 4000;
 
 const ResetPassword: React.FC = () => {
-  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [link, setLink] = useState<LinkState>('checking');
+  const [password, setPassword] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate('/login');
+  // The email link signs the person in for this one job. Without that there is nothing to change.
+  useEffect(() => {
+    if (/error(_code)?=/.test(window.location.hash + window.location.search)) {
+      setLink('bad');
+      return;
+    }
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) setLink('good');
+    });
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) setLink('good');
+    });
+    const timer = setTimeout(() => setLink((was) => (was === 'checking' ? 'bad' : was)), LINK_WAIT_MS);
+    return () => {
+      clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSent(true);
+    setProblem('');
+    if (busy || focusFirstProblem(event.currentTarget, { password: checkNewPassword(password) })) return;
+
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      toast.success('Your new password is saved.');
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      setProblem(plainError(error));
+      setBusy(false);
+    }
   };
 
-  return (
-    <div className="screen">
-      <div className="visual">
-        <div className="visual-photo">
-          <img src="https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&w=900&q=80" alt="Volunteers talking" />
-        </div>
-        <svg className="seam" viewBox="0 0 64 100" preserveAspectRatio="none">
-          <path d="M32,0 C 8,16 54,28 32,42 C 8,56 54,68 32,82 C 14,92 40,96 30,100 L64,100 L64,0 Z" />
-        </svg>
-        <div className="visual-content">
-          <Link to="/" className="visual-brand">
-            <img src="/logo.png" alt="Ralvo Logo" style={{ height: '32px', width: 'auto' }} />
-            <span>Ralvo</span>
-          </Link>
-          <div>
-            <p className="visual-quote">"A fresh start."</p>
-            <p className="visual-sub">Create a new password and get back to making an impact.</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="form-panel">
-        <div className="form-inner">
-          <div className="form-top">
-            <Link className="back" to="/login">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M19 12H5M12 19l-7-7 7-7" />
-              </svg> Back to login
+  if (link !== 'good') {
+    return (
+      <AuthShell say="A fresh key." person="phone" back={{ to: '/login', label: 'Back to sign in' }}>
+        {link === 'checking' ? (
+          <p className="r-sub" role="status">
+            Checking your link.
+          </p>
+        ) : (
+          <>
+            <h1>This link has expired</h1>
+            <p className="r-sub">Reset links only work once, and only for a short time. Get a new one and open it from the latest email.</p>
+            <Link className="r-b r-pr" to="/forgot-password">
+              Send me a new link
             </Link>
-          </div>
+          </>
+        )}
+      </AuthShell>
+    );
+  }
 
-          <div className="auth-eyebrow">Account Recovery</div>
-          <h1>Set new password</h1>
-          <p className="form-sub">Choose a strong password with at least 8 characters.</p>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="field">
-              <div className="field-header">
-                <label htmlFor="password">New Password</label>
-              </div>
-              <div className="pw-wrap">
-                <input 
-                  id="password" 
-                  type={showPassword ? 'text' : 'password'} 
-                  placeholder="Enter your new password" 
-                  required 
-                />
-                <button 
-                  type="button" 
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Show password"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            
-            <button type="submit" className="submit-btn" style={{ marginTop: '16px' }}>
-              Reset Password
-            </button>
-          </form>
-
-        </div>
-      </div>
-    </div>
+  return (
+    <AuthShell
+      say="A fresh key."
+      person="phone"
+      open={busy ? 1 : doorOpen([!checkNewPassword(password), false])}
+      back={{ to: '/login', label: 'Back to sign in' }}
+    >
+      <form onSubmit={submit} noValidate>
+        <h1>Set a new password</h1>
+        <p className="r-sub">You’ll use it the next time you sign in.</p>
+        <Problem>{problem}</Problem>
+        <Field
+          id="password"
+          type="password"
+          label="New password"
+          hint="8 characters or more"
+          autoComplete="new-password"
+          value={password}
+          onChange={setPassword}
+          check={checkNewPassword}
+          sent={sent}
+        />
+        <Send busy={busy} busyLabel="Saving">
+          Save and continue
+        </Send>
+      </form>
+    </AuthShell>
   );
 };
 
 export default ResetPassword;
-

@@ -12,7 +12,7 @@ vi.mock('../../contexts/AuthContext', () => ({
 
 // Mock Supabase client
 const { mockUpsert } = vi.hoisted(() => ({
-  mockUpsert: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
+  mockUpsert: vi.fn().mockResolvedValue({ error: null }),
 }));
 
 vi.mock('../../lib/supabase', () => ({
@@ -26,35 +26,48 @@ vi.mock('../../lib/supabase', () => ({
   },
 }));
 
-describe('VolunteerOnboarding Component', () => {
-  it('submits the onboarding form successfully', async () => {
+describe('VolunteerOnboarding', () => {
+  it('saves every answer in the form the gig matching expects', async () => {
     render(
       <MemoryRouter>
         <VolunteerOnboarding />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
+    const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|show me gigs)$/i }));
 
-    // Fill out the form
-    const locationSelect = screen.getByRole('combobox', { name: /Where are you based in Nigeria/i });
-    fireEvent.change(locationSelect, { target: { value: 'ikeja' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get experience' }));
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Tech' }));
+    next();
+    next(); // skills are skipped
+    fireEvent.change(screen.getByLabelText(/city or town/i), { target: { value: 'Ibadan' } });
+    next();
 
-    const availabilitySelect = screen.getAllByRole('radio');
-    fireEvent.click(availabilitySelect[0]); // Click the first availability radio (Weekends only)
+    await waitFor(() =>
+      expect(mockUpsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user_id: 'test-user-id',
+          primary_goals: ['Gain practical experience'],
+          interests: ['Tech Empowerment'],
+          skills: [],
+          location: 'Ibadan',
+        }),
+        { onConflict: 'user_id' },
+      ),
+    );
+  });
 
-    // Select an interest
-    const interestPill = screen.getByText('Web/App Development');
-    fireEvent.click(interestPill);
-
-    // Submit the form
-    const submitBtn = screen.getByRole('button', { name: /Complete Profile/i });
-    fireEvent.click(submitBtn);
-
-    // Wait for the mock to be called
-    await waitFor(() => {
-      expect(mockUpsert).toHaveBeenCalledWith(expect.objectContaining({
-        location: 'ikeja',
-        interests: ['Web/App Development'],
-      }), expect.objectContaining({ onConflict: 'user_id' }));
-    });
+  it('says so when saving fails, and lets them try again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockUpsert.mockResolvedValueOnce({ error: { message: 'no' } });
+    render(
+      <MemoryRouter>
+        <VolunteerOnboarding />
+      </MemoryRouter>,
+    );
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /skip for now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /show me gigs/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t save/i);
+    expect(screen.getByRole('button', { name: /show me gigs/i })).toBeEnabled();
   });
 });

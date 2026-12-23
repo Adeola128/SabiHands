@@ -31,7 +31,7 @@ const ForVolunteers: React.FC = () => {
         >
           <div className="masonry-tag purple" style={{ marginBottom: '24px' }}>For Volunteers</div>
           <h1>Show up. Get sabi. <br/><em>Become a Sabi Hand.</em></h1>
-          <p>You don't need a 5-year degree to prove you can do the work. Ralvo connects you with real NGOs and companies in Lagos. Complete a gig, get a verified certificate, and build a track record they can't ignore.</p>
+          <p>You don't need a 5-year degree to prove you can do the work. Ralvo connects you with real NGOs and companies across Nigeria. Complete a gig, get a verified certificate, and build a track record they can't ignore.</p>
           <div className="redesign-cta">
             <Link to="/signup/volunteer" className="btn btn-solid">Create your profile</Link>
           </div>
@@ -62,7 +62,7 @@ const ForVolunteers: React.FC = () => {
             <div className="masonry-content">
               <span className="masonry-tag teal">Network</span>
               <h3>Direct connections</h3>
-              <p>Work directly with founders and teams at Lagos NGOs and startups. Build your professional network by doing real work.</p>
+              <p>Work directly with founders and teams at Nigerian NGOs and startups. Build your professional network by doing real work.</p>
             </div>
           </motion.div>
           

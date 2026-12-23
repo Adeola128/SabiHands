@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { supabase } from '../lib/supabase';
+import { findCertificate } from '../lib/certificates';
+import type { VerifiedCertificate } from '../lib/certificates';
 import LoadingScreen from '../components/LoadingScreen';
 import type { Variants } from 'framer-motion';
 import './Verify.css';
@@ -16,7 +17,7 @@ const fadeUpVariant: Variants = {
 
 const CertificateVerification: React.FC = () => {
   const [code, setCode] = useState('');
-  const [cert, setCert] = useState<any>(null);
+  const [cert, setCert] = useState<VerifiedCertificate | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -27,34 +28,12 @@ const CertificateVerification: React.FC = () => {
       setError(null);
       setCert(null);
       
-      const { data, error } = await supabase
-        .from('certificates')
-        .select(`
-          *,
-          gigs(title, type, organizations(name))
-        `)
-        .eq('verification_code', code.trim().toUpperCase())
-        .maybeSingle();
-
-      if (error || !data) {
+      try {
+        const found = await findCertificate(code);
+        if (found) setCert(found);
+        else setError('Invalid or unrecognized certificate code.');
+      } catch {
         setError('Invalid or unrecognized certificate code.');
-      } else {
-        let certName = data.recipient_name;
-        if (!certName && data.volunteer_id) {
-           const { data: vp } = await supabase.from('volunteer_profiles').select('full_name').eq('user_id', data.volunteer_id).maybeSingle();
-           if (vp?.full_name) certName = vp.full_name;
-        }
-        
-        const gig = Array.isArray(data.gigs) ? data.gigs[0] : data.gigs;
-        const org = gig?.organizations ? (Array.isArray(gig.organizations) ? gig.organizations[0] : gig.organizations) : null;
-
-        setCert({
-          name: certName || 'Volunteer',
-          gig: gig?.title || 'Verified Gig',
-          org: org?.name || 'Verified Organization',
-          date: (data.issued_at || data.created_at) ? new Date(data.issued_at || data.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'Recently',
-          code: data.verification_code || code
-        });
       }
       setLoading(false);
     }

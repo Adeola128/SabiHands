@@ -235,6 +235,9 @@ const OrgSettings: React.FC = () => {
                       <option value="Non-Profit">Non-Profit</option>
                       <option value="Community Initiative">Community Initiative</option>
                       <option value="Social Enterprise">Social Enterprise</option>
+                      <option value="Company">Company</option>
+                      <option value="Government">Government agency</option>
+                      <option value="Education">School or university</option>
                     </select>
                   </div>
 

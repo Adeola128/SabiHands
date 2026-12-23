@@ -1,99 +1,119 @@
-/**
- * Lens 3.4 — Routing: Landing page (Home.tsx)
- *
- * Definition of done checklist (Section 8):
- * ✅ Each test failed first (before the routing fix), then passed after.
- * ✅ A Fail result names the exact link and expected destination.
- * ✅ Recorded in qa-scorecard.md.
- * ✅ Re-run on every change to Home.tsx or the router.
- */
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { describe, it, expect, vi } from "vitest";
-import Home from "./Home";
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import Home from './Home';
+import type { PublicGig } from '../lib/publicGigs';
 
-// framer-motion animates via IntersectionObserver and requestAnimationFrame –
-// stub it so renders complete synchronously in jsdom.
-vi.mock("framer-motion", async () => {
-  const actual = await vi.importActual<typeof import("framer-motion")>("framer-motion");
-  return {
-    ...actual,
-    motion: new Proxy(
-      {},
-      {
-        get: (_target, prop) => {
-          const Component = ({ children, ...rest }: Record<string, unknown>) => {
-            const Tag = prop as any;
-            return <Tag {...rest}>{children}</Tag>;
-          };
-          Component.displayName = `motion.${String(prop)}`;
-          return Component;
-        },
-      }
-    ),
-  };
+const { getLatestGigs, findCertificate } = vi.hoisted(() => ({ getLatestGigs: vi.fn(), findCertificate: vi.fn() }));
+
+vi.mock('react-helmet-async', () => ({ Helmet: () => null }));
+vi.mock('../lib/supabase', () => ({ supabase: {} }));
+vi.mock('../lib/certificates', () => ({ findCertificate }));
+vi.mock('../lib/publicGigs', async (original) => ({ ...(await original<typeof import('../lib/publicGigs')>()), getLatestGigs }));
+
+const gig = (id: string, more: Partial<PublicGig> = {}): PublicGig => ({
+  id,
+  slug: id,
+  title: `Gig ${id}`,
+  location: 'Bodija, Ibadan',
+  date_start: '2027-01-09T07:00:00Z',
+  hours_required: 5,
+  image_url: null,
+  organizations: { name: 'Clean Streets', verification_status: 'verified' },
+  ...more,
 });
 
 const renderHome = () =>
   render(
     <MemoryRouter>
       <Home />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 
-describe("Home — Lens 3.4: Routing", () => {
-  // ── Hero CTAs ─────────────────────────────────────────────────────────────
+beforeEach(() => {
+  getLatestGigs.mockReset().mockResolvedValue([]);
+  findCertificate.mockReset();
+});
 
-  it('hero "Find a gig" routes to /signup?role=volunteer', () => {
-    renderHome();
-    const links = screen.getAllByRole("link", { name: /find a gig/i });
-    expect(links[0]).toHaveAttribute("href", "/signup?role=volunteer");
+describe('Home: links', () => {
+  it('every section the header points at exists', () => {
+    const { container } = renderHome();
+    for (const id of ['gigs', 'how', 'certificate', 'ngos']) expect(container.querySelector(`#${id}`)).not.toBeNull();
   });
 
-  it('hero "Post a gig" routes to /signup?role=org', () => {
+  it('organisations go straight to their sign-up', () => {
     renderHome();
-    const links = screen.getAllByRole("link", { name: /post a gig/i });
-    expect(links[0]).toHaveAttribute("href", "/signup?role=org");
+    expect(screen.getByRole('link', { name: /post a gig/i })).toHaveAttribute('href', '/signup?role=org');
   });
 
-  // ── Audience cards ────────────────────────────────────────────────────────
-
-  it("volunteer audience card CTA routes to /signup?role=volunteer", () => {
+  it('has no dead links', () => {
     renderHome();
-    const links = screen.getAllByRole("link", { name: /find a gig/i });
-    // [0] = hero, [1] = audience card
-    expect(links[1]).toHaveAttribute("href", "/signup?role=volunteer");
+    expect(screen.getAllByRole('link').filter((link) => link.getAttribute('href') === '#')).toHaveLength(0);
+  });
+});
+
+describe('Home: gigs', () => {
+  it('says so when there are none, and offers to join', async () => {
+    renderHome();
+    expect(await screen.findByText(/no open gigs today/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /join as a volunteer/i })).toHaveAttribute('href', '/signup?role=volunteer');
   });
 
-  it("org audience card CTA routes to /signup?role=org", () => {
+  it('shows the real date, hours, place and organisation, and links to the gig', async () => {
+    getLatestGigs.mockResolvedValue([gig('a1')]);
     renderHome();
-    const links = screen.getAllByRole("link", { name: /post a gig/i });
-    // [0] = hero, [1] = audience card
-    expect(links[1]).toHaveAttribute("href", "/signup?role=org");
+    const card = await screen.findByRole('link', { name: /gig a1/i });
+    expect(card).toHaveAttribute('href', '/gig/a1');
+    expect(card).toHaveTextContent('Sat 9 Jan');
+    expect(card).toHaveTextContent('From 8am, 5 hours');
+    expect(card).toHaveTextContent('Bodija, Ibadan. With Clean Streets.');
   });
 
-  // ── Final-CTA band ────────────────────────────────────────────────────────
-
-  it('final-CTA "Find a gig" routes to /signup?role=volunteer', () => {
+  it('filters by remote and in person, with real counts', async () => {
+    getLatestGigs.mockResolvedValue([gig('a1'), gig('b2', { location: 'Remote' }), gig('c3')]);
     renderHome();
-    const links = screen.getAllByRole("link", { name: /find a gig/i });
-    // [0] = hero, [1] = audience card, [2] = final-CTA
-    expect(links[2]).toHaveAttribute("href", "/signup?role=volunteer");
+    fireEvent.click(await screen.findByRole('button', { name: 'Remote 1' }));
+    expect(screen.getByText('Gig b2')).toBeInTheDocument();
+    expect(screen.queryByText('Gig a1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'In person 2' }));
+    expect(screen.queryByText('Gig b2')).not.toBeInTheDocument();
   });
 
-  it('final-CTA "Post a gig" routes to /signup?role=org', () => {
+  it('explains when gigs cannot load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getLatestGigs.mockRejectedValue(new Error('offline'));
     renderHome();
-    const links = screen.getAllByRole("link", { name: /post a gig/i });
-    // [0] = hero, [1] = audience card, [2] = final-CTA
-    expect(links[2]).toHaveAttribute("href", "/signup?role=org");
+    expect(await screen.findByText(/couldn’t load the gigs/i)).toBeInTheDocument();
+  });
+});
+
+describe('Home: certificate check', () => {
+  const check = (code: string) => {
+    fireEvent.change(screen.getByLabelText(/certificate code/i), { target: { value: code } });
+    fireEvent.click(screen.getByRole('button', { name: /check it/i }));
+  };
+
+  it('marks the card as a sample until a real one is found', async () => {
+    findCertificate.mockResolvedValue({ name: 'Ngozi A.', gig: 'Beach clean', org: 'Clean Streets', date: '01/12/2026', code: 'SH-1' });
+    renderHome();
+    expect(screen.getByText('Sample certificate')).toBeInTheDocument();
+    check('sh-1');
+    expect(await screen.findByText('Ngozi A.')).toBeInTheDocument();
+    expect(screen.getByText('Verified')).toBeInTheDocument();
   });
 
-  // ── No bare # CTA dead-links ──────────────────────────────────────────────
-
-  it("no CTA <Link> elements point to bare #", () => {
+  it('never calls an unknown code verified', async () => {
+    findCertificate.mockResolvedValue(null);
     renderHome();
-    const allLinks = screen.getAllByRole("link");
-    const bareHash = allLinks.filter((el) => el.getAttribute("href") === "#");
-    expect(bareHash).toHaveLength(0);
+    check('SH-2941-XYZ');
+    expect(await screen.findByText(/don’t have a certificate with that code/i)).toBeInTheDocument();
+    expect(screen.queryByText('Verified')).not.toBeInTheDocument();
+  });
+
+  it('asks for a code before looking', async () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /check it/i }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/type the code/i));
+    expect(findCertificate).not.toHaveBeenCalled();
   });
 });

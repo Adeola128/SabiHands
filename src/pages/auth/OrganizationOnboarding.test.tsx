@@ -10,13 +10,14 @@ vi.mock('../../contexts/AuthContext', () => ({
 }));
 
 const { mockUpsert } = vi.hoisted(() => ({
-  mockUpsert: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
+  mockUpsert: vi.fn().mockResolvedValue({ error: null }),
 }));
 
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     from: vi.fn().mockReturnValue({
       upsert: mockUpsert,
+      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }),
     }),
     auth: {
       updateUser: vi.fn().mockResolvedValue({ data: { user: {} }, error: null })
@@ -24,30 +25,37 @@ vi.mock('../../lib/supabase', () => ({
   },
 }));
 
-describe('OrganizationOnboarding Component', () => {
-  it('submits the org onboarding form successfully', async () => {
+describe('OrganizationOnboarding', () => {
+  it('saves the type and CAC number that used to be asked at sign-up', async () => {
     render(
       <MemoryRouter>
         <OrganizationOnboarding />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
+    const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|go to my dashboard)$/i }));
 
-    const orgTypeSelect = screen.getByLabelText(/Organization Type/i);
-    fireEvent.change(orgTypeSelect, { target: { value: 'Non-Profit (NGO)' } });
+    fireEvent.change(screen.getByLabelText(/organisation name/i), { target: { value: 'Clean Streets' } });
+    fireEvent.change(screen.getByLabelText(/city or town/i), { target: { value: 'Ibadan' } });
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'NGO' }));
+    fireEvent.change(screen.getByLabelText(/cac registration number/i), { target: { value: 'RC 123456' } });
+    next();
+    fireEvent.click(screen.getByRole('button', { name: /finding skilled volunteers/i }));
+    next();
 
-    const cacInput = screen.getByLabelText(/CAC Registration Number/i);
-    fireEvent.change(cacInput, { target: { value: 'RC 123456' } });
-
-    const submitBtn = screen.getByRole('button', { name: /Complete Setup/i });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(mockUpsert).toHaveBeenCalledWith({
-        user_id: 'test-org-id',
-        name: 'Organization',
-        org_type: 'Non-Profit (NGO)',
-        cac_number: 'RC 123456'
-      }, expect.objectContaining({ onConflict: 'user_id' }));
-    });
+    await waitFor(() =>
+      expect(mockUpsert).toHaveBeenCalledWith(
+        {
+          user_id: 'test-org-id',
+          name: 'Clean Streets',
+          slug: 'clean-streets',
+          location: 'Ibadan',
+          focus_area: 'Finding skilled volunteers',
+          org_type: 'NGO',
+          cac_number: 'RC 123456',
+        },
+        { onConflict: 'user_id' },
+      ),
+    );
   });
 });

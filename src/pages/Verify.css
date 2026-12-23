@@ -43,6 +43,7 @@
 
 .verify-search input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   padding: 16px 20px;
@@ -141,4 +142,13 @@
   justify-content: space-between;
   color: var(--muted);
   font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .verify-search input {
+    padding: 16px 8px 16px 12px;
+  }
+  .verify-search button {
+    padding: 0 20px;
+  }
 }

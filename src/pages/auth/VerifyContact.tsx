@@ -1,149 +1,112 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import './Login.css';
+import { AuthShell } from '../../redesign/AuthShell';
+import { Field, Problem, Send } from '../../redesign/fields';
+import { doorOpen, focusFirstProblem } from '../../redesign/helpers';
+import { checkCode, checkEmail, cleanCode, plainError } from '../../redesign/validation';
 
 const VerifyContact: React.FC = () => {
-  const [code, setCode] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const location = useLocation();
+  const state = useLocation().state as { email?: string; role?: string } | null;
+  const known = state?.email ?? '';
 
-  const email = location.state?.email;
-  const role = location.state?.role || 'volunteer';
+  const [email, setEmail] = useState(known);
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [note, setNote] = useState('');
 
-  const handleResend = async () => {
-    if (!email) return;
-    setResendLoading(true);
-    setResendMessage(null);
-    setError(null);
-    
+  const problems = { email: known ? '' : checkEmail(email), code: checkCode(code) };
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSent(true);
+    setProblem('');
+    setNote('');
+    if (busy || focusFirstProblem(event.currentTarget, problems)) return;
+
+    setBusy(true);
     try {
-      const { error: resendErr } = await supabase.auth.resend({
-        type: 'signup',
-        email,
-      });
-      if (resendErr) throw resendErr;
-      setResendMessage("Verification code resent successfully!");
-    } catch (err: any) {
-      setError(err.message || 'Failed to resend code. Please try again.');
-    } finally {
-      setResendLoading(false);
+      const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: cleanCode(code), type: 'signup' });
+      if (error) throw error;
+      // The account itself knows the role, even if this page was refreshed
+      const role = data?.user?.user_metadata?.role ?? state?.role;
+      navigate(role === 'org' || role === 'organization' ? '/onboarding/organization' : '/onboarding/volunteer');
+    } catch (error) {
+      setProblem(plainError(error));
+      setBusy(false);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) {
-      setError("No email found. Please sign up again.");
+  const resend = async () => {
+    setProblem('');
+    setNote('');
+    const wrong = checkEmail(email);
+    if (wrong) {
+      setProblem(wrong);
       return;
     }
-
-    if (!code.trim()) {
-      setError("Please enter the verification code");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const { error: verifyError } = await supabase.auth.verifyOtp({
-        email,
-        token: code.trim(),
-        type: 'signup'
-      });
-
-      if (verifyError) throw verifyError;
-
-      // Navigate based on role
-      if (role === 'org' || role === 'organization') {
-        navigate('/onboarding/organization');
-      } else {
-        navigate('/onboarding/volunteer');
-      }
-    } catch (err: any) {
-      setError(err.message || 'Verification failed. Please try again.');
-      setLoading(false);
-    }
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+    if (error) setProblem(plainError(error));
+    else setNote('New code sent. Use the latest one.');
   };
 
   return (
-    <div className="screen">
-      <div className="visual">
-        <div className="visual-photo">
-          <img src="https://images.unsplash.com/photo-1628717341663-0007b0ee2597?auto=format&fit=crop&w=900&q=80" alt="Checking phone" />
-        </div>
-        <svg className="seam" viewBox="0 0 64 100" preserveAspectRatio="none">
-          <path d="M32,0 C 8,16 54,28 32,42 C 8,56 54,68 32,82 C 14,92 40,96 30,100 L64,100 L64,0 Z" />
-        </svg>
-        <div className="visual-content">
-          <Link to="/" className="visual-brand">
-            <img src="/logo.png" alt="Ralvo Logo" style={{ height: '32px', width: 'auto' }} />
-            <span>Ralvo</span>
-          </Link>
-          <div>
-            <p className="visual-quote">"Trust is everything."</p>
-            <p className="visual-sub">We verify every account so you know you're dealing with real people and real organizations.</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="form-panel">
-        <div className="form-inner">
-          <div className="form-top">
-            <span className="login-hint">Step 1 of 2</span>
-          </div>
-
-          <div className="auth-eyebrow">Verification</div>
-          <h1>Check your email</h1>
-          <p className="form-sub">
-            We've sent a 6-digit code to <strong>{email || 'your email'}</strong>. Enter it below to confirm your account.
-          </p>
-          
-          {error && <div className="auth-error-popup">{error}</div>}
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="field">
-              <div className="field-header">
-                <label>Verification Code</label>
-              </div>
-              <div style={{ marginTop: '4px' }}>
-                <input 
-                  type="text" 
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="Enter code here"
-                  style={{ width: '100%', textAlign: 'center', fontSize: '24px', letterSpacing: '8px', padding: '14px 0', borderRadius: '8px', border: '1px solid #D8D5F3' }}
-                  required 
-                />
-              </div>
-            </div>
-            
-            <button type="submit" disabled={loading} className="submit-btn" style={{ marginTop: '24px', opacity: loading ? 0.7 : 1 }}>
-              {loading ? 'Verifying...' : 'Verify & Continue'}
-            </button>
-            <div className="foot-note" style={{ marginTop: '16px' }}>
-              Didn't receive the code?{' '}
-              <button 
-                type="button" 
-                onClick={handleResend}
-                disabled={resendLoading}
-                style={{ background: 'none', border: 'none', color: 'var(--purple-600)', fontWeight: 600, cursor: 'pointer' }}
-              >
-                {resendLoading ? 'Resending...' : 'Resend Code'}
-              </button>
-            </div>
-            {resendMessage && <div style={{ color: 'var(--teal-600)', fontSize: '13px', marginTop: '8px', textAlign: 'center', fontWeight: 500 }}>{resendMessage}</div>}
-          </form>
-
-        </div>
-      </div>
-    </div>
+    <AuthShell
+      say="Nearly there."
+      person="pair"
+      open={busy ? 1 : doorOpen([true, !checkCode(code)])}
+      back={{ to: '/signup', label: 'Start again' }}
+    >
+      <form onSubmit={submit} noValidate>
+        <h1>Check your email</h1>
+        <p className="r-sub">
+          We sent a 6-digit code to <b>{known || 'your email'}</b>. Type it here to finish joining.
+        </p>
+        <Problem>{problem}</Problem>
+        {!known && (
+          <Field
+            id="email"
+            type="email"
+            label="Email address"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={setEmail}
+            check={checkEmail}
+            sent={sent}
+          />
+        )}
+        <Field
+          id="code"
+          label="6-digit code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={7}
+          placeholder="000000"
+          style={{ fontSize: 26, letterSpacing: '.32em', fontWeight: 800 }}
+          value={code}
+          onChange={setCode}
+          check={checkCode}
+          sent={sent}
+        />
+        <Send busy={busy} busyLabel="Checking">
+          Finish joining
+        </Send>
+        <p className="r-cen">
+          <button type="button" className="r-lk r-plain" onClick={resend}>
+            Send a new code
+          </button>
+        </p>
+        <p className="r-nt2" role="status">
+          {note || 'It can take a minute. Look in your spam folder too.'}
+        </p>
+      </form>
+    </AuthShell>
   );
 };
 
 export default VerifyContact;
-
