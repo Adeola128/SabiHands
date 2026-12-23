@@ -9,6 +9,7 @@ import './VolunteerPages.css';
 
 const EditProfile: React.FC = () => {
   const { user } = useAuth();
+  const [resetSent, setResetSent] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'security'>('profile');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -456,7 +457,20 @@ const EditProfile: React.FC = () => {
           {activeTab === 'security' && (
             <div className="linkedin-card">
               <h2 className="linkedin-card-title" style={{ marginBottom: '32px' }}>Security</h2>
-              <p style={{ color: '#4A5377' }}>Password and security settings coming soon.</p>
+              <p style={{ color: '#4A5377', lineHeight: 1.6, margin: '0 0 18px' }}>You sign in with <strong>{user?.email}</strong>. To change your password, we send a link to that address.</p>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={resetSent}
+                onClick={async () => {
+                  if (!user?.email) return;
+                  const { error } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: `${window.location.origin}/reset-password` });
+                  if (error) toast.error('We couldn’t send the link. Try again in a minute.');
+                  else setResetSent(true);
+                }}
+              >
+                {resetSent ? 'Sent. Check your email' : 'Change my password'}
+              </button>
             </div>
           )}
 

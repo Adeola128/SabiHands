@@ -1,12 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-
-export interface SupportMessage {
-  id: string;
-  sender: 'user' | 'support';
-  text: string;
-  timestamp: string;
-}
+import { useAuth } from '../contexts/AuthContext';
+import { sendMessage } from '../lib/contact';
 
 const EXCLUDED_ROUTES = [
   '/login', '/signup', '/forgot-password', '/reset-password',
@@ -40,76 +35,30 @@ const Icons = {
 
 const SupportChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [about, setAbout] = useState('Help');
   const [currentView, setCurrentView] = useState<'menu' | 'chat'>('menu');
-  const [messages, setMessages] = useState<SupportMessage[]>([]);
-  const [inputText, setInputText] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [text, setText] = useState('');
+  const [state, setState] = useState<'writing' | 'sending' | 'sent' | 'failed'>('writing');
+  const { user } = useAuth();
   const location = useLocation();
 
-  useEffect(() => {
-    const saved = localStorage.getItem('ralvo_support_chat');
-    if (saved) {
-      setMessages(JSON.parse(saved));
-    } else {
-      const initMsg: SupportMessage = {
-        id: Date.now().toString(),
-        sender: 'support',
-        text: 'Hello there! How can we help you today?',
-        timestamp: new Date().toISOString()
-      };
-      setMessages([initMsg]);
-      localStorage.setItem('ralvo_support_chat', JSON.stringify([initMsg]));
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!text.trim() || !user?.email) return;
+    setState('sending');
+    try {
+      await sendMessage({
+        name: user.user_metadata?.full_name || user.email,
+        email: user.email,
+        topic: user.user_metadata?.role === 'organization' ? 'org_support' : 'volunteer_support',
+        message: `${about}: ${text}`,
+      });
+      setText('');
+      setState('sent');
+    } catch (error) {
+      console.error('Could not send the message', error);
+      setState('failed');
     }
-
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'ralvo_support_chat' && e.newValue) {
-        setMessages(JSON.parse(e.newValue));
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    
-    const handleCustom = () => {
-      const saved = localStorage.getItem('ralvo_support_chat');
-      if (saved) setMessages(JSON.parse(saved));
-    };
-    window.addEventListener('ralvo_chat_update', handleCustom);
-
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('ralvo_chat_update', handleCustom);
-    };
-  }, []);
-
-  // Ensure scroll is at the bottom when new message arrives or view switches to chat
-  useEffect(() => {
-    if (isOpen && currentView === 'chat') {
-      setTimeout(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    }
-  }, [messages, isOpen, currentView]);
-
-  const handleSendText = (text: string) => {
-    if (!text.trim()) return;
-
-    const newMsg: SupportMessage = {
-      id: Date.now().toString(),
-      sender: 'user',
-      text: text.trim(),
-      timestamp: new Date().toISOString()
-    };
-
-    const updated = [...messages, newMsg];
-    setMessages(updated);
-    setInputText('');
-    
-    localStorage.setItem('ralvo_support_chat', JSON.stringify(updated));
-    window.dispatchEvent(new Event('ralvo_chat_update'));
-  };
-
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleSendText(inputText);
   };
 
   const handleHideWidget = () => {
@@ -200,7 +149,7 @@ const SupportChatWidget: React.FC = () => {
             justifyContent: 'center',
             transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
           }}
-          title="Chat with Support"
+          title="Get help"
         >
           <Icons.Message />
         </button>
@@ -241,7 +190,7 @@ const SupportChatWidget: React.FC = () => {
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button 
                   onClick={handleHideWidget}
-                  title="Disable Support Widget Permanently"
+                  title="Close"
                   style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', padding: '8px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
                   onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = 'white'; }}
                   onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; }}
@@ -260,30 +209,30 @@ const SupportChatWidget: React.FC = () => {
               </div>
             </div>
             
-            <h1 style={{ color: 'white', fontSize: '24px', fontWeight: 700, margin: '24px 0 8px 0', letterSpacing: '-0.02em' }}>
-              Hello! Need any help?
-            </h1>
+            <h2 style={{ color: 'white', fontFamily: 'var(--display)', fontSize: '24px', fontWeight: 700, margin: '24px 0 8px 0', letterSpacing: '-0.02em' }}>
+              Need help?
+            </h2>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '15px', margin: '0 0 32px 0', flexShrink: 0 }}>
-              Find answers, explore topics, or reach out
+              Send a message or read the answers people ask for most.
             </p>
 
             <div className="chat-scroll-area" style={{ display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', paddingRight: '4px', paddingBottom: '20px', overscrollBehavior: 'contain' }}>
               {/* Chat Card */}
               <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.1)', flexShrink: 0 }}>
                 <div style={{ padding: '16px', fontWeight: 600, fontSize: '16px', color: '#0B1238', borderBottom: '1px solid #F3FBF7' }}>
-                  Chat with us
+                  Send us a message
                 </div>
                 <div>
                   {[
-                    { label: 'Urgent Issue / Immediate Attention', icon: <Icons.AlertTriangle /> },
-                    { label: 'Onboarding Assistance', icon: <Icons.Onboarding /> },
-                    { label: 'Billing & Payments', icon: <Icons.Billing /> },
-                    { label: 'Technical Support', icon: <Icons.TechSupport /> }
+                    { label: 'Something is wrong or unsafe', icon: <Icons.AlertTriangle /> },
+                    { label: 'Getting started', icon: <Icons.Onboarding /> },
+                    { label: 'Plans and payments', icon: <Icons.Billing /> },
+                    { label: 'Something isn’t working', icon: <Icons.TechSupport /> }
                   ].map(item => (
                     <div 
                       key={item.label}
                       className="menu-item"
-                      onClick={() => setCurrentView('chat')}
+                      onClick={() => { setAbout(item.label); setState('writing'); setCurrentView('chat'); }}
                       style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', borderBottom: '1px solid #F3FBF7', transition: 'all 0.2s', backgroundColor: 'white' }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#F3FBF7' }}>
@@ -299,14 +248,14 @@ const SupportChatWidget: React.FC = () => {
               {/* KB Card */}
               <div style={{ backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.1)', flexShrink: 0 }}>
                 <div style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F3FBF7' }}>
-                  <div style={{ fontWeight: 600, fontSize: '16px', color: '#0B1238' }}>Knowledge base</div>
+                  <div style={{ fontWeight: 600, fontSize: '16px', color: '#0B1238' }}>Quick answers</div>
                   <Icons.ExternalLink />
                 </div>
                 <div>
                   {[
                     { label: 'Getting started', icon: <Icons.GettingStarted /> },
-                    { label: 'Using the platform', icon: <Icons.UsingPlatform /> },
-                    { label: 'Account & Billing', icon: <Icons.Billing /> } // Reused Billing icon
+                    { label: 'Using Ralvo', icon: <Icons.UsingPlatform /> },
+                    { label: 'Your account', icon: <Icons.Billing /> } // Reused Billing icon
                   ].map(item => (
                     <div 
                       key={item.label}
@@ -324,7 +273,7 @@ const SupportChatWidget: React.FC = () => {
                     onClick={() => window.location.href = '/faq'}
                     className="menu-item"
                     style={{ padding: '16px', textAlign: 'center', color: '#1E2F86', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 0.2s', backgroundColor: 'white' }}>
-                    View more articles
+                    See all the questions
                   </div>
                 </div>
               </div>
@@ -375,16 +324,16 @@ const SupportChatWidget: React.FC = () => {
                   <Icons.Back />
                 </button>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '16px' }}>Onboarding assistance</div>
+                  <div style={{ fontWeight: 700, fontSize: '16px' }}>{about}</div>
                   <div style={{ fontSize: '13px', opacity: 0.8, marginTop: '2px' }}>
-                    Typically responds in 5 mins
+                    We answer by email
                   </div>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button 
                   onClick={handleHideWidget}
-                  title="Disable Support Widget Permanently"
+                  title="Close"
                   style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', padding: '8px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
                   onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = 'white'; }}
                   onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; }}
@@ -394,124 +343,41 @@ const SupportChatWidget: React.FC = () => {
               </div>
             </div>
 
-            {/* Privacy Notice */}
-            <div style={{ padding: '16px 20px', fontSize: '12px', color: '#3B4468', lineHeight: 1.5, borderBottom: '1px solid #D6E8DF', backgroundColor: 'white', flexShrink: 0 }}>
-              By talking to this bot, I understand that Ralvo will process my personal information. <Link to="/privacy" style={{ color: '#1E2F86', textDecoration: 'none' }}>View privacy policy</Link>
-            </div>
-
-            {/* Messages Area */}
-            <div className="chat-scroll-area" style={{ flex: 1, padding: '20px', overflowY: 'auto', backgroundColor: '#F3FBF7', display: 'flex', flexDirection: 'column', gap: '20px', overscrollBehavior: 'contain' }}>
-              {messages.map((msg, i) => {
-                const isUser = msg.sender === 'user';
-                return (
-                  <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'flex-start', gap: '4px' }}>
-                    {!isUser && i === 0 && (
-                       <span style={{ fontSize: '12px', color: '#3B4468', marginLeft: '40px' }}>Support Team</span>
-                    )}
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-                      {!isUser && (
-                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#D6E8DF', color: '#3B4468', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          <Icons.SupportAvatar />
-                        </div>
-                      )}
-                      <div 
-                        className={isUser ? 'chat-bubble-user' : 'chat-bubble-support'}
-                        style={{
-                          maxWidth: '240px',
-                          padding: '14px 18px',
-                          borderRadius: '20px',
-                          backgroundColor: isUser ? THEME_COLOR : '#ffffff',
-                          color: isUser ? 'white' : '#0B1238',
-                          fontSize: '14.5px',
-                          lineHeight: 1.5,
-                          boxShadow: '0 2px 4px rgba(11, 18, 56, 0.04)',
-                          border: isUser ? 'none' : '1px solid #D6E8DF'
-                      }}>
-                        {msg.text}
-                      </div>
-                      {isUser && (
-                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: THEME_COLOR, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                           <Icons.User />
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Quick Replies below first support message */}
-                    {!isUser && i === 0 && messages.length === 1 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', marginLeft: '36px' }}>
-                        {['Report a problem', 'FAQ', 'Pricing plans'].map(reply => (
-                          <button 
-                            key={reply}
-                            className="quick-reply-btn"
-                            onClick={() => handleSendText(reply)}
-                            style={{ 
-                              padding: '8px 16px', 
-                              borderRadius: '20px', 
-                              border: '1px solid #D6E8DF', 
-                              backgroundColor: 'white', 
-                              color: THEME_COLOR, 
-                              fontSize: '13px', 
-                              cursor: 'pointer',
-                              transition: 'all 0.2s',
-                              fontWeight: 500
-                            }}>
-                            {reply}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    
-                    <div style={{ fontSize: '11px', color: '#5B6485', marginTop: '2px', alignSelf: isUser ? 'flex-end' : 'flex-start', margin: isUser ? '0 40px 0 0' : '0 0 0 40px' }}>
-                      {new Date(msg.timestamp).toLocaleTimeString("en-NG", { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                  </div>
-                );
-              })}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Input Area */}
-            <div style={{ padding: '16px 20px', backgroundColor: 'white', borderTop: '1px solid #D6E8DF', flexShrink: 0 }}>
-              <form onSubmit={handleSend} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                <input 
-                  type="text" 
-                  placeholder="Type a message..." 
-                  value={inputText}
-                  onChange={e => setInputText(e.target.value)}
-                  style={{ 
-                    flex: 1, 
-                    padding: '14px 20px', 
-                    borderRadius: '24px', 
-                    border: '1px solid #D6E8DF', 
-                    outline: 'none', 
-                    backgroundColor: '#F3FBF7', 
-                    fontSize: '14px',
-                    transition: 'all 0.2s',
-                  }}
-                  onFocus={(e) => { e.target.style.borderColor = THEME_COLOR; e.target.style.backgroundColor = 'white'; }}
-                  onBlur={(e) => { e.target.style.borderColor = '#D6E8DF'; e.target.style.backgroundColor = '#F3FBF7'; }}
-                />
-                <button 
-                  type="submit" 
-                  disabled={!inputText.trim()}
-                  style={{ 
-                    width: '46px', 
-                    height: '46px', 
-                    borderRadius: '50%', 
-                    backgroundColor: inputText.trim() ? THEME_COLOR : '#D6E8DF', 
-                    color: inputText.trim() ? 'white' : '#5B6485', 
-                    border: 'none', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center', 
-                    cursor: inputText.trim() ? 'pointer' : 'default', 
-                    transition: 'all 0.2s',
-                    flexShrink: 0
-                  }}
-                >
-                  <Icons.Send />
-                </button>
-              </form>
+            <div className="chat-scroll-area" style={{ flex: 1, padding: '24px 20px', overflowY: 'auto' }}>
+              {state === 'sent' ? (
+                <div role="status" style={{ padding: '22px', borderRadius: '18px', background: '#2BFFA0', color: '#0B1238' }}>
+                  <strong style={{ display: 'block', fontSize: '18px', marginBottom: '6px' }}>We got it.</strong>
+                  <span style={{ fontSize: '15px', lineHeight: 1.5 }}>We’ll write back to {user?.email}.</span>
+                </div>
+              ) : (
+                <form onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <label htmlFor="help-text" style={{ fontSize: '15px', fontWeight: 600, color: '#0B1238' }}>What happened?</label>
+                  <textarea
+                    id="help-text"
+                    rows={7}
+                    maxLength={3500}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    style={{ padding: '14px 16px', borderRadius: '14px', border: '1.5px solid #B4D2C5', background: 'white', fontSize: '16px', lineHeight: 1.5, fontFamily: 'inherit', resize: 'vertical', color: '#0B1238' }}
+                  />
+                  <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, color: '#3B4468' }}>
+                    We’ll answer at {user?.email}. <Link to="/privacy" style={{ color: '#0B1238' }}>How we use your details</Link>
+                  </p>
+                  {state === 'failed' && (
+                    <p role="alert" style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#B42318' }}>
+                      That didn’t send, so your message is still here. Try again, or{' '}
+                      <a href="https://www.linkedin.com/company/ralvo1/" target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>write to us on LinkedIn</a>.
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={!text.trim() || state === 'sending'}
+                    style={{ padding: '16px', borderRadius: '14px', border: 'none', background: text.trim() ? '#2BFFA0' : '#D6E8DF', color: '#0B1238', fontWeight: 800, fontSize: '16px', cursor: text.trim() ? 'pointer' : 'default' }}
+                  >
+                    {state === 'sending' ? 'Sending' : 'Send'}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         )}

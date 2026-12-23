@@ -11,7 +11,6 @@ const ImpactDashboard: React.FC = () => {
     volunteersReached: 0,
     hoursContributed: 0,
     certificatesIssued: 0,
-    economicValue: 0
   });
   const [topSkills, setTopSkills] = useState<{skill: string, pct: number}[]>([]);
 
@@ -35,82 +34,45 @@ const ImpactDashboard: React.FC = () => {
         // 2. Fetch Gigs (only published or completed)
         const { data: gigs } = await supabase
           .from('gigs')
-          .select('id, hours_required, skills_required')
+          .select('*')
           .eq('organization_id', orgData.id)
-          .in('status', ['published', 'completed']);
+          .in('status', ['published', 'completed', 'closed']);
 
         const gigIds = gigs?.map((g: any) => g.id) || [];
         const totalGigs = gigs?.length || 0;
 
-        let volunteersReached = 0;
-        let hoursContributed = 0;
-        let certificatesIssued = 0;
-        
+        const [attended, certificates] = gigIds.length
+          ? await Promise.all([
+              supabase
+                .from('applications')
+                .select('gig_id, volunteer_id, attendance!inner(attended, hours)')
+                .in('gig_id', gigIds)
+                .eq('attendance.attended', true),
+              supabase.from('certificates').select('id', { count: 'exact', head: true }).in('gig_id', gigIds),
+            ])
+          : [{ data: [] }, { count: 0 }];
+
+        // Only people the organisation confirmed, never people who only applied
+        const came = (attended.data ?? []) as any[];
         const skillCounts: Record<string, number> = {};
-
-        // 3. Fetch applications for these gigs
-        if (gigIds.length > 0) {
-          const { data: applications } = await supabase
-            .from('applications')
-            .select('gig_id, volunteer_id, status')
-            .in('gig_id', gigIds)
-            .in('status', ['completed', 'certified']);
-
-          if (applications) {
-            // Unique volunteers that were accepted or completed
-            const uniqueVolunteers = new Set(applications.map((app: any) => app.volunteer_id));
-            volunteersReached = uniqueVolunteers.size;
-
-            // Compute impact strictly from completed gigs
-            const completedApps = applications.filter((app: any) => app.status === 'completed');
-            
-            // Assume 1 certificate per completed gig
-            certificatesIssued = completedApps.length;
-
-            completedApps.forEach((app: any) => {
-              const gig = gigs?.find((g: any) => g.id === app.gig_id);
-              if (gig) {
-                hoursContributed += (gig.hours_required || 0);
-
-                // Aggregate skills
-                if (gig.skills_required && Array.isArray(gig.skills_required)) {
-                  gig.skills_required.forEach((skill: string) => {
-                    skillCounts[skill] = (skillCounts[skill] || 0) + 1;
-                  });
-                }
-              }
-            });
-          }
+        let hoursContributed = 0;
+        for (const one of came) {
+          const records = Array.isArray(one.attendance) ? one.attendance : [one.attendance];
+          hoursContributed += records.reduce((sum: number, record: any) => sum + (record?.hours || 0), 0);
+          const skills = gigs?.find((gig: any) => gig.id === one.gig_id)?.skills_required;
+          for (const skill of Array.isArray(skills) ? skills : []) skillCounts[skill] = (skillCounts[skill] || 0) + 1;
         }
-
-        // 4. Calculate Points Earned
-        const economicValue = hoursContributed * 100;
-
-        // 5. Process Top Skills
-        const totalSkillEntries = Object.values(skillCounts).reduce((a, b) => a + b, 0);
-        let skillsArray = Object.entries(skillCounts)
-          .map(([skill, count]) => ({
-            skill,
-            pct: totalSkillEntries > 0 ? Math.round((count / totalSkillEntries) * 100) : 0
-          }))
+        const allSkills = Object.values(skillCounts).reduce((sum, count) => sum + count, 0);
+        const skillsArray = Object.entries(skillCounts)
+          .map(([skill, count]) => ({ skill, pct: Math.round((count / allSkills) * 100) }))
           .sort((a, b) => b.pct - a.pct)
           .slice(0, 4);
 
-        if (skillsArray.length === 0) {
-          skillsArray = [
-            { skill: 'Communication', pct: 0 },
-            { skill: 'Teamwork', pct: 0 },
-            { skill: 'Leadership', pct: 0 },
-            { skill: 'Problem Solving', pct: 0 },
-          ];
-        }
-
         setStats({
           totalGigs,
-          volunteersReached,
+          volunteersReached: new Set(came.map((one) => one.volunteer_id)).size,
           hoursContributed,
-          certificatesIssued,
-          economicValue
+          certificatesIssued: certificates.count || 0,
         });
         setTopSkills(skillsArray);
       } catch (err) {
@@ -125,30 +87,13 @@ const ImpactDashboard: React.FC = () => {
 
   if (loading) return <LoadingScreen message="Calculating your impact..." />;
 
-  // Format the points value
-  const formattedValue = new Intl.NumberFormat('en-NG').format(stats.economicValue) + ' RC';
-
   return (
     <>
       {/* ── SIDEBAR ── */}
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Filter Data</h2>
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Date Range</label>
-              <select style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)' }}>
-                <option>All Time</option>
-                <option>This Year</option>
-                <option>Last Year</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div className="dash-card">
-          <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Top Skills Utilized</h2>
+            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Skills people used</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {topSkills.map(s => (
                 <div key={s.skill}>
@@ -162,10 +107,8 @@ const ImpactDashboard: React.FC = () => {
                 </div>
               ))}
             </div>
-            {stats.certificatesIssued === 0 && (
-              <p style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '16px', fontStyle: 'italic' }}>
-                Complete gigs to see actual skill usage data.
-              </p>
+            {topSkills.length === 0 && (
+              <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0, lineHeight: 1.5 }}>This fills up after you mark who came to a gig.</p>
             )}
           </div>
         </div>
@@ -182,7 +125,7 @@ const ImpactDashboard: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', lineHeight: 1 }}>{stats.totalGigs}</div>
-                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Total Gigs Posted</div>
+                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Gigs posted</div>
               </div>
             </div>
           </div>
@@ -194,7 +137,7 @@ const ImpactDashboard: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', lineHeight: 1 }}>{stats.volunteersReached}</div>
-                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Volunteers Reached</div>
+                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>People who came</div>
               </div>
             </div>
           </div>
@@ -206,7 +149,7 @@ const ImpactDashboard: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', lineHeight: 1 }}>{stats.hoursContributed}</div>
-                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Hours Contributed</div>
+                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Hours they gave</div>
               </div>
             </div>
           </div>
@@ -218,22 +161,8 @@ const ImpactDashboard: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', lineHeight: 1 }}>{stats.certificatesIssued}</div>
-                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Certificates Issued</div>
+                <div style={{ fontSize: '14px', color: 'var(--body)', fontWeight: 500, marginTop: '4px' }}>Certificates given</div>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Value equivalency card */}
-        <div className="dash-card" style={{ background: 'linear-gradient(135deg, var(--teal-900) 0%, var(--teal-600) 100%)', color: 'white', marginBottom: '24px' }}>
-          <div className="dash-card-padding" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--teal-50)', marginBottom: '8px' }}>Total Ralvo Coins Earned</h3>
-              <div style={{ fontSize: '48px', fontFamily: 'var(--display)', fontWeight: 700, lineHeight: 1 }}>{formattedValue}</div>
-              <p style={{ fontSize: '14px', color: 'var(--teal-50)', marginTop: '8px', opacity: 0.9 }}>Based on a standard baseline of 100 RC per hour of volunteering.</p>
-            </div>
-            <div style={{ width: '120px', height: '120px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -71,7 +72,7 @@ const ManageGigs: React.FC = () => {
       
     if (error) {
       console.error(error);
-      alert("Failed to close gig.");
+      toast.error("Failed to close gig.");
     } else {
       setGigs(gigs.map(g => g.id === gigId ? { ...g, status: 'closed' } : g));
     }
@@ -89,7 +90,7 @@ const ManageGigs: React.FC = () => {
       
     if (error) {
       console.error(error);
-      alert("Failed to delete gig.");
+      toast.error("Failed to delete gig.");
     } else {
       setGigs(gigs.filter(g => g.id !== gigId));
     }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
@@ -64,8 +65,6 @@ const Community: React.FC = () => {
   // Composer functionality
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
-  const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState<{ [postId: string]: boolean }>({});
 
@@ -77,7 +76,7 @@ const Community: React.FC = () => {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   const handleSavePost = (postId: string) => {
-    if (!currentUser) return alert('Please log in to save posts.');
+    if (!currentUser) return toast.error('Please log in to save posts.');
     setSavedPosts(prev => {
       const updated = prev.includes(postId) ? prev.filter(id => id !== postId) : [...prev, postId];
       localStorage.setItem('community_saved_posts', JSON.stringify(updated));
@@ -128,38 +127,31 @@ const Community: React.FC = () => {
       }
 
       // Fetch User Stats
-      const [postsRes, followersRes] = await Promise.all([
+      const [postsRes, followersRes, certsRes] = await Promise.all([
         supabase.from('community_posts').select('*', { count: 'exact', head: true }).eq('author_id', user.id),
-        supabase.from('organization_followers').select('*', { count: 'exact', head: true }).eq('organization_id', user.user_metadata?.org_id || user.id) // simplistic check
+        supabase.from('organization_followers').select('*', { count: 'exact', head: true }).eq('organization_id', user.user_metadata?.org_id || user.id),
+        supabase.from('certificates').select('id', { count: 'exact', head: true }).eq('volunteer_id', user.id),
       ]);
       
       setUserStats({
         posts: postsRes.count || 0,
         followers: followersRes.count || 0,
-        gigsCompleted: 0 // Mock for now until gig attendance is fully implemented
+        gigsCompleted: certsRes.count || 0
       });
     }
   };
 
   const fetchSuggestions = async () => {
-    // Fetch 2 random organizations
+    // Organisations we have checked
     const { data: orgs } = await supabase
       .from('organizations')
       .select('id, name, bio, logo_url, slug')
-      .limit(2);
+      .eq('verification_status', 'verified')
+      .not('bio', 'is', null)
+      .neq('bio', '')
+      .limit(3);
       
-    // Fetch 2 random volunteers
-    const { data: vols } = await supabase
-      .from('volunteer_profiles')
-      .select('user_id, full_name, headline, avatar_url')
-      .limit(2);
-
-    let combined: any[] = [];
-    if (orgs) combined = [...combined, ...orgs.map(o => ({ ...o, isOrg: true, display_name: o.name, display_avatar: o.logo_url }))];
-    if (vols) combined = [...combined, ...vols.map(v => ({ ...v, id: v.user_id, bio: v.headline, isOrg: false, display_name: v.full_name, display_avatar: v.avatar_url }))];
-    
-    // Shuffle and pick 3
-    combined = combined.sort(() => 0.5 - Math.random()).slice(0, 3);
+    const combined: any[] = (orgs ?? []).map((org) => ({ ...org, isOrg: true, display_name: org.name, display_avatar: org.logo_url }));
     setSuggestions(combined);
   };
 
@@ -170,7 +162,7 @@ const Community: React.FC = () => {
   };
 
   const handleFollow = async (orgId: string) => {
-    if (!currentUser) return alert('Please sign in to follow organizations.');
+    if (!currentUser) return toast.error('Please sign in to follow organizations.');
     
     // Optimistic UI could be implemented, but simple insert for now
     const { error } = await supabase.from('organization_followers').insert({
@@ -179,9 +171,9 @@ const Community: React.FC = () => {
     
     if (error) {
       console.error('Error following:', error);
-      alert('Failed to follow organization.');
+      toast.error('Failed to follow organization.');
     } else {
-      alert('Successfully followed!');
+      toast.success('Successfully followed!');
     }
   };
 
@@ -258,7 +250,7 @@ const Community: React.FC = () => {
         
         if (uploadError) {
           console.error("Upload error", uploadError);
-          alert('Failed to upload image.');
+          toast.error('Failed to upload image.');
         } else {
           const { data: { publicUrl } } = supabase.storage
             .from('public-images')
@@ -279,7 +271,7 @@ const Community: React.FC = () => {
       fetchPosts(); // Reload posts
     } catch (err) {
       console.error('Error creating post', err);
-      alert('Failed to post. Please try again later.');
+      toast.error('Failed to post. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
@@ -307,7 +299,7 @@ const Community: React.FC = () => {
   };
 
   const handleLike = async (postId: string) => {
-    if (!currentUser) return alert("Please log in to like a post.");
+    if (!currentUser) return toast.error("Please log in to like a post.");
 
     const post = posts.find(p => p.id === postId);
     if (!post) return;
@@ -333,7 +325,7 @@ const Community: React.FC = () => {
   };
 
   const toggleComments = (postId: string) => {
-    if (!currentUser) return alert('Please log in to view or post comments.');
+    if (!currentUser) return toast.error('Please log in to view or post comments.');
     setOpenComments(prev => ({ ...prev, [postId]: !prev[postId] }));
   };
 
@@ -346,7 +338,7 @@ const Community: React.FC = () => {
       setActiveDropdown(null);
     } catch (err) {
       console.error('Error deleting post:', err);
-      alert('Failed to delete post.');
+      toast.error('Failed to delete post.');
     }
   };
 
@@ -415,14 +407,14 @@ const Community: React.FC = () => {
               </div>
             </div>
             <div className="community-sidebar-stats">
-              <Link to="#" className="community-sidebar-stat-row">
-                <span>{userProfile?.role === 'organization' ? 'Followers' : 'Gigs completed'}</span>
+              <div className="community-sidebar-stat-row">
+                <span>{userProfile?.role === 'organization' ? 'Followers' : 'Certificates'}</span>
                 <span>{userProfile?.role === 'organization' ? userStats.followers : userStats.gigsCompleted}</span>
-              </Link>
-              <Link to="#" className="community-sidebar-stat-row">
+              </div>
+              <div className="community-sidebar-stat-row">
                 <span>Posts published</span>
                 <span>{userStats.posts}</span>
-              </Link>
+              </div>
             </div>
             <div 
               className={`community-sidebar-footer ${showSavedOnly ? 'active' : ''}`}
@@ -511,14 +503,6 @@ const Community: React.FC = () => {
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                     <span>Media</span>
                   </button>
-                  <button className="composer-tool-btn event" onClick={() => setIsEventModalOpen(true)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    <span>Event</span>
-                  </button>
-                  <button className="composer-tool-btn article" onClick={() => setIsArticleModalOpen(true)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span>Write article</span>
-                  </button>
                 </div>
                 {(postText.trim() || selectedImage) && (
                   <button 
@@ -587,7 +571,7 @@ const Community: React.FC = () => {
                         {currentUser?.id === post.author_id && (
                           <button onClick={() => handleDeletePost(post.id)} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: 'red', fontSize: '14px' }}>Delete post</button>
                         )}
-                        <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/community#post-${post.id}`); setActiveDropdown(null); alert('Link copied!'); }} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '14px' }}>Copy Link</button>
+                        <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/community#post-${post.id}`); setActiveDropdown(null); toast.success('Link copied!'); }} style={{ width: '100%', padding: '8px 16px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '14px' }}>Copy Link</button>
                       </div>
                     )}
                   </div>
@@ -632,7 +616,7 @@ const Community: React.FC = () => {
                     className="post-action-btn"
                     onClick={() => {
                       navigator.clipboard.writeText(`${window.location.origin}/community#post-${post.id}`);
-                      alert('Post link copied to clipboard!');
+                      toast.success('Post link copied to clipboard!');
                     }}
                   >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3l4 4-4 4"></path><path d="M3 17l4 4 4-4"></path><path d="M21 7H7a4 4 0 0 0-4 4v0"></path><path d="M3 17h14a4 4 0 0 0 4-4v0"></path></svg>
@@ -708,7 +692,7 @@ const Community: React.FC = () => {
       <aside className="context-col hidden-on-mobile">
         <div className="community-sidebar-card">
           <div className="community-news-header">
-            <h3>Add to your feed</h3>
+            <h3>Organisations to follow</h3>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
           </div>
           {suggestions.map((item, index) => (
@@ -719,61 +703,16 @@ const Community: React.FC = () => {
                 <div className="community-suggestion-bio">{truncateBio(item.bio)}</div>
                 <button className="community-suggestion-btn" onClick={() => handleFollow(item.id)}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-                  {item.isOrg ? 'Follow' : 'Connect'}
+                  Follow
                 </button>
               </div>
             </div>
           ))}
           {suggestions.length === 0 && (
-            <div style={{ padding: '0 16px 12px', fontSize: '12px', color: 'var(--gray-500)' }}>No suggestions available.</div>
+            <div style={{ padding: '0 16px 12px', fontSize: '12px', color: 'var(--gray-500)' }}>Nothing to suggest yet.</div>
           )}
-          <Link to="/dashboard/community/recommendations" className="community-sidebar-footer" style={{ justifyContent: 'center', textDecoration: 'none' }}>
-            View all recommendations <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-          </Link>
         </div>
       </aside>
-
-      {/* Event Modal */}
-      <AnimatePresence>
-        {isEventModalOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(11, 18, 56, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
-            onClick={() => setIsEventModalOpen(false)}
-          >
-            <motion.div 
-              initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-              style={{ background: 'var(--white)', padding: '24px', borderRadius: '12px', width: '90%', maxWidth: '500px' }}
-              onClick={e => e.stopPropagation()}
-            >
-              <h2 style={{ marginBottom: '16px', fontSize: '20px', fontWeight: 600 }}>Create an Event</h2>
-              <p style={{ color: 'var(--gray-500)', marginBottom: '24px' }}>Event creation functionality is coming soon. Stay tuned!</p>
-              <button className="composer-submit" onClick={() => setIsEventModalOpen(false)} style={{ width: '100%' }}>Close</button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Article Modal */}
-      <AnimatePresence>
-        {isArticleModalOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(11, 18, 56, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
-            onClick={() => setIsArticleModalOpen(false)}
-          >
-            <motion.div 
-              initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-              style={{ background: 'var(--white)', padding: '24px', borderRadius: '12px', width: '90%', maxWidth: '500px' }}
-              onClick={e => e.stopPropagation()}
-            >
-              <h2 style={{ marginBottom: '16px', fontSize: '20px', fontWeight: 600 }}>Write an Article</h2>
-              <p style={{ color: 'var(--gray-500)', marginBottom: '24px' }}>Long-form article publishing functionality is coming soon.</p>
-              <button className="composer-submit" onClick={() => setIsArticleModalOpen(false)} style={{ width: '100%' }}>Close</button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 };

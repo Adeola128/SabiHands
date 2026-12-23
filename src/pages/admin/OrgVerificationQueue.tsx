@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -102,7 +103,7 @@ const OrgVerificationQueue: React.FC = () => {
         setReviewOrg(null);
       }
     } catch (err: any) {
-      alert("Failed to update status: " + err.message);
+      toast.error("Failed to update status: " + err.message);
     }
   };
 

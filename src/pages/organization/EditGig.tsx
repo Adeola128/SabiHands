@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
+import { extraGigFields, isMissingColumn } from '../../lib/gigs';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -119,25 +120,23 @@ const EditGig: React.FC = () => {
       }
 
       // 3. Update the gig
-      const { error: updateError } = await supabase
-        .from('gigs')
-        .update({
-          title: form.title,
-          description: form.description,
-          type: form.type,
-          location: form.remote ? 'Remote' : form.location,
-          date_start: dateStart,
-          date_end: dateEnd,
-          hours_required: parseInt(form.duration) || 0,
-          resume_requirement: form.requireResume,
-          linkedin_requirement: form.requireLinkedin,
-          portfolio_requirement: form.requirePortfolio,
-          pitch_requirement: form.requirePitch,
-          image_url: form.coverImage
-        })
-        .eq('id', id)
-        .select()
-        .single();
+      const gigFields = {
+        title: form.title,
+        description: form.description,
+        type: form.type,
+        location: form.remote ? 'Remote' : form.location,
+        date_start: dateStart,
+        date_end: dateEnd,
+        hours_required: parseInt(form.duration) || 0,
+        resume_requirement: form.requireResume,
+        linkedin_requirement: form.requireLinkedin,
+        portfolio_requirement: form.requirePortfolio,
+        pitch_requirement: form.requirePitch,
+        image_url: form.coverImage
+      };
+      const save = (row: object) => supabase.from('gigs').update(row).eq('id', id).select().single();
+      let { error: updateError } = await save({ ...gigFields, ...extraGigFields(form) });
+      if (isMissingColumn(updateError)) ({ error: updateError } = await save(gigFields));
 
       if (updateError) throw updateError;
 
@@ -221,7 +220,7 @@ const EditGig: React.FC = () => {
               Quick Tip
             </div>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.5 }}>
-              {step === 1 && "A clear, exciting title and detailed description can increase your applications by up to 300%."}
+              {step === 1 && "Say the work in the title, like “Register children at a health outreach”. Then say what people will do when they arrive."}
               {step === 2 && "If the work doesn't require physical presence, marking it as 'Remote' opens it up to a nationwide talent pool."}
               {step === 3 && "Preview your gig card exactly as it will appear to volunteers in the marketplace before hitting publish."}
             </p>
@@ -549,11 +548,11 @@ const EditGig: React.FC = () => {
                   </button>
                   <button onClick={() => {
                     if (form.type === 'physical' && form.remote) {
-                      alert('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
+                      toast.error('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
                       return;
                     }
                     if (!form.remote && !form.location.trim()) {
-                      alert('Please enter a location for this gig.');
+                      toast.error('Please enter a location for this gig.');
                       return;
                     }
                     setStep(3);

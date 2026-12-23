@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
 import GigCard from '../../components/GigCard';
+import { useAuth } from '../../contexts/AuthContext';
+import { getPlaces, isOver, isRemoteGig } from '../../lib/gigs';
 
 const NIGERIA_STATES = [
-  'Remote', 'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa',
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa',
   'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti',
   'Enugu', 'FCT (Abuja)', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano',
   'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger',
@@ -13,7 +16,19 @@ const NIGERIA_STATES = [
   'Taraba', 'Yobe', 'Zamfara',
 ];
 
+type Place = '' | 'in-person' | 'remote';
+const inPlace = (gig: any, place: Place) => !place || isRemoteGig(gig) === (place === 'remote');
+const inState = (gig: any, state: string) =>
+  !state || !!gig.location?.toLowerCase().includes(state === 'FCT (Abuja)' ? 'abuja' : state.toLowerCase());
+
 const BrowseGigs: React.FC = () => {
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const place = (['in-person', 'remote'].includes(params.get('place') ?? '') ? params.get('place') : '') as Place;
+  const setPlace = (next: Place) => setParams(next ? { place: next } : {}, { replace: true });
+  const [showFilters, setShowFilters] = useState(false);
+  const [category, setCategory] = useState('');
+  const [applied, setApplied] = useState<Set<string>>(new Set());
   const [gigs, setGigs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -24,12 +39,14 @@ const BrowseGigs: React.FC = () => {
   const [sortBy, setSortBy] = useState('newest');
   
   const [currentPage, setCurrentPage] = useState(1);
-  const ITEMS_PER_PAGE = 5;
+  const ITEMS_PER_PAGE = 10;
 
-  const hasActiveFilters = locationFilter !== '' || dateFrom !== '' || dateTo !== '' || typeFilter.length < 2;
+  const hasActiveFilters = locationFilter !== '' || dateFrom !== '' || dateTo !== '' || typeFilter.length < 2 || place !== '' || category !== '';
 
   const clearFilters = () => {
     setSearch('');
+    setPlace('');
+    setCategory('');
     setTypeFilter(['skilled', 'physical']);
     setLocationFilter('');
     setDateFrom('');
@@ -40,11 +57,8 @@ const BrowseGigs: React.FC = () => {
 
   const filtered = gigs
     .filter(g => typeFilter.includes(g.type))
-    .filter(g => g.title && g.title.length >= 5 && g.description && g.description.length >= 20)
-    .filter(g =>
-      !locationFilter ||
-      g.location?.toLowerCase().includes(locationFilter.toLowerCase())
-    )
+    .filter(g => inPlace(g, place) && inState(g, locationFilter))
+    .filter(g => !category || g.category === category)
     .filter(g => {
       if (!dateFrom && !dateTo) return true;
       const gigDate = g.date_start ? new Date(g.date_start) : null;
@@ -57,8 +71,12 @@ const BrowseGigs: React.FC = () => {
       !search ||
       g.title?.toLowerCase().includes(search.toLowerCase()) ||
       g.description?.toLowerCase().includes(search.toLowerCase()) ||
-      g.organizations?.name?.toLowerCase().includes(search.toLowerCase())
+      g.organizations?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      g.skills_required?.some((skill: string) => skill.toLowerCase().includes(search.toLowerCase()))
     );
+
+  const categories = [...new Set(gigs.map(g => g.category).filter(Boolean))].sort() as string[];
+  const count = (test: (gig: any) => boolean) => gigs.filter(test).length;
 
   const sorted = [...filtered].sort((a, b) => {
     if (sortBy === 'newest') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
@@ -72,7 +90,7 @@ const BrowseGigs: React.FC = () => {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, typeFilter, locationFilter, dateFrom, dateTo, sortBy]);
+  }, [search, typeFilter, locationFilter, dateFrom, dateTo, sortBy, place, category]);
 
   const toggleType = (t: string) => setTypeFilter(prev =>
     prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t]
@@ -80,17 +98,27 @@ const BrowseGigs: React.FC = () => {
 
   useEffect(() => {
     const fetchGigs = async () => {
-      const { data } = await supabase
-        .from('gigs')
-        .select(`*, organizations(name, slug)`)
-        .eq('status', 'published')
-        .order('created_at', { ascending: false });
+      const [{ data }, mine] = await Promise.all([
+        supabase
+          .from('gigs')
+          .select('*, organizations(name, slug, logo_url, verification_status)')
+          .eq('status', 'published')
+          .order('created_at', { ascending: false }),
+        user
+          ? supabase.from('applications').select('gig_id').eq('volunteer_id', user.id).neq('status', 'withdrawn')
+          : Promise.resolve({ data: [] }),
+      ]);
 
-      if (data) setGigs(data);
+      const open = (data ?? []).filter((gig) => gig.title?.trim() && !isOver(gig));
+      setGigs(open);
+      setApplied(new Set((mine.data ?? []).map((row: any) => row.gig_id)));
       setLoading(false);
+
+      const taken = await getPlaces(open.map((gig) => gig.id));
+      if (taken) setGigs(open.map((gig) => ({ ...gig, taken: taken[gig.id] ?? 0 })));
     };
-    fetchGigs();
-  }, []);
+    void fetchGigs();
+  }, [user]);
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '10px 12px', borderRadius: '8px',
@@ -103,7 +131,10 @@ const BrowseGigs: React.FC = () => {
     <>
       {/* ── SIDEBAR ── */}
       <aside className="context-col">
-        <div className="dash-card">
+        <button type="button" className="filters-toggle" aria-expanded={showFilters} aria-controls="gig-filters" onClick={() => setShowFilters(!showFilters)}>
+          {showFilters ? 'Hide filters' : hasActiveFilters ? 'Filters are on' : 'Filters'}
+        </button>
+        <div id="gig-filters" className={`dash-card gig-filters${showFilters ? ' is-open' : ''}`}>
           <div className="dash-card-padding">
 
             {/* Header + clear */}
@@ -126,39 +157,68 @@ const BrowseGigs: React.FC = () => {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px' }}>
                 {typeFilter.length < 2 && typeFilter.map(t => (
                   <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--purple-50)', color: 'var(--purple-700)', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    {t === 'skilled' ? 'Skilled' : 'Physical'}
+                    {t === 'skilled' ? 'Uses a skill' : 'Hands-on'}
                     <button onClick={() => toggleType(t)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--purple-500)', lineHeight: 1, padding: 0 }}>×</button>
                   </span>
                 ))}
                 {locationFilter && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    📍 {locationFilter}
+                    {locationFilter}
                     <button onClick={() => setLocationFilter('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--teal-500)', lineHeight: 1, padding: 0 }}>×</button>
                   </span>
                 )}
                 {(dateFrom || dateTo) && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', backgroundColor: '#FFF8E7', color: '#92640A', borderRadius: '99px', fontSize: '12px', fontWeight: 600 }}>
-                    📅 {dateFrom || '…'} → {dateTo || '…'}
+                    {dateFrom || '…'} → {dateTo || '…'}
                     <button onClick={() => { setDateFrom(''); setDateTo(''); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B7791F', lineHeight: 1, padding: 0 }}>×</button>
                   </span>
                 )}
               </div>
             )}
 
-            {/* Gig Type */}
+            {/* Where */}
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Gig Type</h3>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: '10px', cursor: 'pointer' }}>
-                <input type="checkbox" checked={typeFilter.includes('skilled')} onChange={() => toggleType('skilled')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Skilled Volunteer
+              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '8px', fontWeight: 700 }}>Where</h3>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', padding: '6px 0', cursor: 'pointer' }}>
+                <input type="radio" name="place" checked={place === ''} onChange={() => setPlace('')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Anywhere
+                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--muted)' }}>{gigs.length}</span>
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}>
-                <input type="checkbox" checked={typeFilter.includes('physical')} onChange={() => toggleType('physical')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Physical / Event
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', padding: '6px 0', cursor: 'pointer' }}>
+                <input type="radio" name="place" checked={place === 'in-person'} onChange={() => setPlace('in-person')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> In person
+                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--muted)' }}>{count(g => !isRemoteGig(g))}</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', padding: '6px 0', cursor: 'pointer' }}>
+                <input type="radio" name="place" checked={place === 'remote'} onChange={() => setPlace('remote')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Remote
+                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--muted)' }}>{count(isRemoteGig)}</span>
               </label>
             </div>
 
+            {/* Kind of work */}
+            <div style={{ marginBottom: '24px' }}>
+              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '8px', fontWeight: 700 }}>Kind of work</h3>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', padding: '6px 0', cursor: 'pointer' }}>
+                <input type="checkbox" checked={typeFilter.includes('physical')} onChange={() => toggleType('physical')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Hands-on
+                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--muted)' }}>{count(g => g.type === 'physical')}</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', padding: '6px 0', cursor: 'pointer' }}>
+                <input type="checkbox" checked={typeFilter.includes('skilled')} onChange={() => toggleType('skilled')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Uses a skill
+                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--muted)' }}>{count(g => g.type === 'skilled')}</span>
+              </label>
+            </div>
+
+            {categories.length > 0 && (
+              <div style={{ marginBottom: '24px' }}>
+                <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '8px', fontWeight: 700 }}>Category</h3>
+                <select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                  <option value="">All categories</option>
+                  {categories.map(c => <option key={c} value={c}>{c} ({count(g => g.category === c)})</option>)}
+                </select>
+              </div>
+            )}
+
             {/* Location — All of Nigeria */}
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Location</h3>
+              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700 }}>State</h3>
               <div style={{ position: 'relative' }}>
                 <svg style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#5B6485', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <select
@@ -169,14 +229,14 @@ const BrowseGigs: React.FC = () => {
                   onBlur={e => (e.currentTarget.style.borderColor = '#D6E8DF')}
                 >
                   <option value="">All of Nigeria</option>
-                  {NIGERIA_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+                  {NIGERIA_STATES.map(s => { const n = count(g => inState(g, s)); return <option key={s} value={s}>{s}{n ? ` (${n})` : ''}</option>; })}
                 </select>
               </div>
             </div>
 
             {/* Date Range */}
             <div style={{ marginBottom: '8px' }}>
-              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date Range</h3>
+              <h3 style={{ fontSize: '13px', color: 'var(--ink)', marginBottom: '12px', fontWeight: 700 }}>Dates</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div>
                   <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, marginBottom: '4px', display: 'block' }}>From</label>
@@ -212,16 +272,16 @@ const BrowseGigs: React.FC = () => {
       <div className="main-content">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px 0' }}>Explore Opportunities</h1>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px 0' }}>Find a gig</h1>
             <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0 }}>
-              {loading ? 'Loading...' : `${sorted.length} open gig${sorted.length !== 1 ? 's' : ''} across Nigeria`}
+              {loading ? 'Loading...' : `${sorted.length} open gig${sorted.length !== 1 ? 's' : ''}${hasActiveFilters || search ? ' for what you chose' : ' right now'}`}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '14px', color: 'var(--body)' }}>Sort by:</span>
             <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #B4D2C5', background: 'var(--white)', fontSize: '14px', color: 'var(--ink)', outline: 'none', cursor: 'pointer' }}>
-              <option value="newest">Newest First</option>
-              <option value="closing">Closing Soon</option>
+              <option value="newest">Newest first</option>
+              <option value="closing">Starting soonest</option>
             </select>
           </div>
         </div>
@@ -232,7 +292,8 @@ const BrowseGigs: React.FC = () => {
             <div style={{ flex: 1, position: 'relative' }}>
               <svg style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#5B6485' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input
-                type="text"
+                type="search"
+                aria-label="Search gigs"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search by title, skill, or organization..."
@@ -252,16 +313,16 @@ const BrowseGigs: React.FC = () => {
           ) : sorted.length === 0 ? (
             <EmptyState
               icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>}
-              title="No Gigs Found"
+              title={hasActiveFilters || search ? "Nothing matches that" : "No open gigs right now"}
               description={
                 hasActiveFilters || search
-                  ? "No gigs match your current filters. Try clearing some filters or broadening your search."
-                  : "There are no open gigs at the moment. Check back soon!"
+                  ? "Take off a filter or try another word."
+                  : "Organisations post new ones as they need people. Finish your profile so you’re ready."
               }
               actionButton={
                 hasActiveFilters || search ? (
                   <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>
-                    Clear All Filters
+                    Clear filters
                   </button>
                 ) : undefined
               }
@@ -269,7 +330,7 @@ const BrowseGigs: React.FC = () => {
           ) : (
             <>
               {paginatedGigs.map(gig => (
-                <GigCard key={gig.id} gig={gig} userRole="volunteer" />
+                <GigCard key={gig.id} gig={gig} userRole="volunteer" applied={applied.has(gig.id)} />
               ))}
               
               {/* Pagination Controls */}

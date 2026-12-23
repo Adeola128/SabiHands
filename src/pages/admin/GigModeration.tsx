@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 
@@ -53,7 +54,7 @@ const GigModeration: React.FC = () => {
   const handleTakeDown = async () => {
     if (!rejectGig) return;
     if (!rejectionReason.trim()) {
-      alert("Please provide a reason for taking down this gig.");
+      toast.error("Please provide a reason for taking down this gig.");
       return;
     }
     
@@ -71,7 +72,7 @@ const GigModeration: React.FC = () => {
       setRejectGig(null);
     } catch (err: any) {
       console.error("Error updating gig:", err);
-      alert("Failed to take down gig: " + err.message);
+      toast.error("Failed to take down gig: " + err.message);
     } finally {
       setIsRejecting(false);
     }
@@ -90,7 +91,7 @@ const GigModeration: React.FC = () => {
       setGigs(gigs.map(g => g.id === gigId ? { ...g, status: 'published' } : g));
     } catch (err: any) {
       console.error("Error updating gig:", err);
-      alert("Failed to approve gig: " + err.message);
+      toast.error("Failed to approve gig: " + err.message);
     }
   };
 

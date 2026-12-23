@@ -100,7 +100,7 @@ const TeamMembers: React.FC = () => {
     }
     
     if (!orgId) {
-      alert("Organization not found. Cannot send invite.");
+      toast.error("Organization not found. Cannot send invite.");
       return;
     }
 

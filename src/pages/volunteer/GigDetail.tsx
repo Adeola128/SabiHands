@@ -5,14 +5,24 @@ import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
+import { getPlaces, gigClock, gigDate, isOver, isRemoteGig, placesLeft, postedAgo } from '../../lib/gigs';
+import { letterMark } from '../../redesign/helpers';
 import LoadingScreen from '../../components/LoadingScreen';
 import ShareGigButton from '../../components/ShareGigButton';
+
+const ANSWERS: Record<string, string> = {
+  pending: 'You applied. They haven’t answered yet.',
+  accepted: 'You’re in! They accepted you.',
+  declined: 'They chose other volunteers this time.',
+};
 
 const GigDetail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [gig, setGig] = useState<any>(null);
+  const [taken, setTaken] = useState<number | null>(null);
+  const [myStatus, setMyStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [isMessaging, setIsMessaging] = useState(false);
 
@@ -27,7 +37,11 @@ const GigDetail: React.FC = () => {
           organizations (
             user_id,
             name,
-            org_type
+            slug,
+            org_type,
+            bio,
+            logo_url,
+            verification_status
           )
         `)
         .eq('id', id)
@@ -35,13 +49,23 @@ const GigDetail: React.FC = () => {
         
       if (data) setGig(data);
       setLoading(false);
+      if (!data) return;
+
+      const [places, mine] = await Promise.all([
+        getPlaces([data.id]),
+        user
+          ? supabase.from('applications').select('status').eq('gig_id', data.id).eq('volunteer_id', user.id).limit(1)
+          : Promise.resolve({ data: [] }),
+      ]);
+      if (places) setTaken(places[data.id] ?? 0);
+      setMyStatus(mine.data?.[0]?.status ?? '');
     };
 
     fetchGig();
-  }, [id]);
+  }, [id, user]);
 
   if (loading) return <LoadingScreen message="Loading gig details..." fullScreen={true} />;
-  if (!gig) return <div style={{ padding: '48px', textAlign: 'center' }}>Gig not found</div>;
+  if (!gig) return <div style={{ padding: '48px', textAlign: 'center' }}>This gig isn’t here any more. <Link to="/dashboard/volunteer/gigs">See open gigs</Link></div>;
 
   const handleMessageOrganization = async () => {
     if (!user || !gig?.organizations?.user_id) return;
@@ -57,7 +81,7 @@ const GigDetail: React.FC = () => {
         .limit(1);
 
       if (existing && existing.length > 0) {
-        navigate('/dashboard/messages'); // In a real app we'd pass the active ID
+        navigate('/dashboard/messages');
       } else {
         // Create new conversation
         const { error } = await supabase
@@ -82,50 +106,52 @@ const GigDetail: React.FC = () => {
     }
   };
 
+  const remote = isRemoteGig(gig);
+  const org = gig.organizations;
+  const over = isOver(gig) || gig.status !== 'published';
+  const places = placesLeft(gig.volunteers_needed, taken);
+  const full = places === 'All places taken';
+  const applied = !!ANSWERS[myStatus];
+  const skills: string[] = Array.isArray(gig.skills_required) ? gig.skills_required : [];
+
   return (
     <>
       {/* ── SIDEBAR ── */}
-      <aside className="context-col">
-        {/* Apply CTA */}
+      <aside className="context-col after-main">
+        {/* Apply */}
         <div className="dash-card">
-          <div className="dash-card-padding" style={{ textAlign: 'center' }}>
-            <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'linear-gradient(135deg, var(--teal-50), var(--teal-100))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--teal-600)" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <h3 style={{ fontSize: '18px', color: 'var(--ink)', fontWeight: 700, marginBottom: '6px', fontFamily: 'var(--display)' }}>Ready to help?</h3>
-            <p style={{ fontSize: '14px', color: 'var(--body)', marginBottom: '20px', lineHeight: 1.5 }}>12 of 20 volunteer spots filled. Secure yours today.</p>
+          <div className="dash-card-padding">
+            <h3 style={{ fontSize: '20px', color: 'var(--ink)', fontWeight: 700, margin: '0 0 6px', fontFamily: 'var(--display)' }}>
+              {over ? 'This gig is closed' : applied ? ANSWERS[myStatus] : full ? 'All places are taken' : 'Want to go?'}
+            </h3>
+            <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 18px', lineHeight: 1.5 }}>
+              {over
+                ? 'It has ended or the organisation closed it.'
+                : applied
+                  ? 'You can follow it from your applications.'
+                  : full
+                    ? 'You can still message them and ask if a place opens.'
+                    : places || 'Tell them who you are and why you’d like to help.'}
+            </p>
 
-            {/* Spots progress */}
-            <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 600, color: 'var(--muted)', marginBottom: '6px' }}>
-                <span>Spots filled</span>
-                <span style={{ color: 'var(--ink)' }}>0 / {gig.type === 'skilled' ? '1' : 'Unlimited'}</span>
+            {!!gig.volunteers_needed && taken !== null && !over && (
+              <div style={{ height: '8px', backgroundColor: '#D6E8DF', borderRadius: '4px', overflow: 'hidden', marginBottom: '20px' }} role="img" aria-label={places}>
+                <div style={{ width: `${Math.min(100, (taken / gig.volunteers_needed) * 100)}%`, height: '100%', background: '#2BFFA0' }} />
               </div>
-              <div style={{ height: '6px', backgroundColor: '#D6E8DF', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{ width: '60%', height: '100%', background: 'linear-gradient(90deg, var(--teal-400), var(--teal-600))', borderRadius: '3px' }} />
-              </div>
-            </div>
+            )}
 
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              animate={{ boxShadow: ['0 4px 12px rgba(11, 18, 56, 0.2)', '0 4px 20px rgba(11, 18, 56, 0.4)', '0 4px 12px rgba(11, 18, 56, 0.2)'] }}
-              transition={{ boxShadow: { repeat: Infinity, duration: 2, ease: "easeInOut" } }}
-              style={{ marginBottom: '8px' }}
-            >
-              <Link
-                to={`/dashboard/volunteer/gigs/${gig.id}/apply`}
-                style={{ display: 'block', width: '100%', padding: '14px', backgroundColor: 'var(--purple-600)', color: 'var(--white)', textAlign: 'center', borderRadius: '10px', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
-              >
-                Apply for this Gig
+            {applied || over ? (
+              <Link to={applied ? (myStatus === 'accepted' ? '/dashboard/volunteer/my-gigs' : '/dashboard/volunteer/applications') : '/dashboard/volunteer/gigs'} className="gig-action" style={{ width: '100%', marginBottom: '12px' }}>
+                {applied ? (myStatus === 'accepted' ? 'Open my gigs' : 'See my application') : 'See open gigs'}
               </Link>
-            </motion.div>
-            <div style={{ textAlign: 'center', fontSize: '12px', color: 'var(--muted)', fontWeight: 500, marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              Takes 2 mins to apply
-            </div>
-            
-            <ShareGigButton gigId={gig.id} title={gig.title} buttonText="Share with a Friend" />
+            ) : (
+              !full && (
+                <Link to={`/dashboard/volunteer/gigs/${gig.id}/apply`} className="gig-action" style={{ width: '100%', marginBottom: '12px' }}>
+                  Apply for this gig
+                </Link>
+              )
+            )}
+            <ShareGigButton gigId={gig.id} title={gig.title} buttonText="Send to a friend" />
           </div>
         </div>
 
@@ -135,15 +161,16 @@ const GigDetail: React.FC = () => {
             <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', marginBottom: '16px' }}>When &amp; Where</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {[
-                { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, label: 'Date', value: gig.date_start ? new Date(gig.date_start).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'TBD' },
-                { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>, label: 'Location', value: gig.location || 'Remote' },
+                { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, label: 'Date', value: gigDate(gig.date_start) },
+                { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>, label: 'Time', value: [gig.date_start && `${gigClock(gig.date_start)}${gig.date_end && gigDate(gig.date_end) === gigDate(gig.date_start) ? ` to ${gigClock(gig.date_end)}` : ''}`, gig.hours_required ? `${gig.hours_required} ${gig.hours_required === 1 ? 'hour' : 'hours'}` : ''].filter(Boolean).join(', ') || 'The organisation will tell you' },
+                { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>, label: 'Location', value: remote ? 'Remote, from anywhere' : gig.location?.trim() || 'Ask the organisation' },
               ].map(item => (
                 <div key={item.label} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                   <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple-600)', flexShrink: 0 }}>
                     {item.icon}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '2px' }}>{item.label}</div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--muted)', marginBottom: '2px' }}>{item.label}</div>
                     <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--ink)' }}>{item.value}</div>
                   </div>
                 </div>
@@ -152,27 +179,31 @@ const GigDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Organizer */}
+        {/* Organisation */}
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', marginBottom: '16px' }}>Organizer</h3>
-              <Link to={`/organization/${gig.organizations?.user_id}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px', textDecoration: 'none' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'var(--teal-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--teal-600)" strokeWidth="2"><rect x="3" y="9" width="18" height="13" rx="2"/><path d="M8 9V5a2 2 0 0 1 4 0v4"/></svg>
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, color: 'var(--ink)', fontSize: '15px' }}>{gig.organizations?.name || 'Organization'}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--muted)' }}>{gig.organizations?.org_type || 'NGO'}</div>
-                </div>
-              </Link>
-            <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.6, marginBottom: '12px', whiteSpace: 'pre-wrap', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-              {gig.organizations?.bio || 'No bio provided.'}
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--teal-600)', fontWeight: 600 }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-              Verified Organization
-            </div>
-            
+            <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', marginBottom: '16px' }}>Who it’s with</h3>
+            <Link to={`/organization/${org?.slug || gig.organization_id}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px', textDecoration: 'none' }}>
+              <img src={org?.logo_url || letterMark(org?.name)} alt="" style={{ width: '44px', height: '44px', borderRadius: '12px', objectFit: 'cover', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 700, color: 'var(--ink)', fontSize: '15px' }}>{org?.name?.trim() || 'Organisation'}</div>
+                {org?.org_type && <div style={{ fontSize: '13px', color: 'var(--muted)' }}>{org.org_type}</div>}
+              </div>
+            </Link>
+            {org?.bio && (
+              <p style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.6, marginBottom: '12px', whiteSpace: 'pre-wrap', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                {org.bio}
+              </p>
+            )}
+            {org?.verification_status === 'verified' ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: '#0B7A4B', fontWeight: 600 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>
+                Checked by Ralvo
+              </div>
+            ) : (
+              <p style={{ margin: 0, fontSize: '14px', color: 'var(--body)' }}>We haven’t checked this organisation yet. Ask questions before you go.</p>
+            )}
+
             {user && gig.organizations?.user_id !== user.id && (
               <button 
                 onClick={handleMessageOrganization}
@@ -180,7 +211,7 @@ const GigDetail: React.FC = () => {
                 style={{ width: '100%', marginTop: '16px', padding: '10px', backgroundColor: 'var(--paper)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--ink)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', opacity: isMessaging ? 0.7 : 1 }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                {isMessaging ? 'Starting...' : 'Message Organization'}
+                {isMessaging ? 'Starting...' : 'Ask a question'}
               </button>
             )}
           </div>
@@ -188,7 +219,7 @@ const GigDetail: React.FC = () => {
 
         <Link to="/dashboard/volunteer/gigs" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, padding: '8px 0' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          Back to Browse Gigs
+          Back to all gigs
         </Link>
       </aside>
 
@@ -201,11 +232,11 @@ const GigDetail: React.FC = () => {
         >
           {/* Hero cover */}
           <div className="dash-card" style={{ marginBottom: '24px', overflow: 'hidden', padding: 0 }}>
-            <div style={{ height: '240px', backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center', position: 'relative' }}>
+            <div style={{ height: '320px', backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center 8%', position: 'relative' }}>
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 40%, rgba(11, 18, 56, 0.7) 100%)' }} />
               <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px' }}>
-                <div style={{ display: 'inline-block', padding: '4px 12px', backgroundColor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)', borderRadius: '99px', fontSize: '12px', fontWeight: 700, color: 'var(--white)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '10px', border: '1px solid rgba(255,255,255,0.3)' }}>
-                  {gig.type === 'skilled' ? 'Skilled Role' : 'Physical Event Support'}
+                <div style={{ display: 'inline-block', padding: '5px 12px', backgroundColor: '#2BFFA0', color: '#0B1238', borderRadius: '99px', fontSize: '13px', fontWeight: 700, marginBottom: '12px' }}>
+                  {postedAgo(gig.created_at)}
                 </div>
                 <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--white)', margin: 0, lineHeight: 1.2, textShadow: '0 2px 8px rgba(11, 18, 56, 0.3)' }}>
                   {gig.title}
@@ -215,11 +246,10 @@ const GigDetail: React.FC = () => {
 
             {/* Tags row */}
             <div style={{ padding: '16px 24px', display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #D6E8DF' }}>
-              <span className={`tag ${gig.type === 'skilled' ? 'skilled' : 'physical'}`}>{gig.type === 'skilled' ? 'Skilled' : 'Physical'}</span>
-              <span className="tag category">Environment</span>
-              <span className="tag skilled" style={{ backgroundColor: '#C9FAE3', color: '#0B5A38' }}>Open to all</span>
+              <span className={`tag ${gig.type === 'skilled' ? 'skilled' : 'physical'}`}>{gig.type === 'skilled' ? 'Uses a skill' : 'Hands-on'}</span>
+              {gig.category && <span className="tag category">{gig.category}</span>}
               <span className="tag physical" style={{ backgroundColor: '#F3FBF7', color: '#0B1238' }}>
-                {(gig.location || 'Remote') === 'Remote' ? '🌐 Remote' : `📍 ${gig.location}`}
+                {remote ? 'Remote' : gig.location?.trim() || 'Nigeria'}
               </span>
             </div>
           </div>
@@ -227,9 +257,21 @@ const GigDetail: React.FC = () => {
           {/* Main body card */}
           <div className="dash-card">
             <div className="dash-card-padding">
-              <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px' }}>About this Gig</h2>
+              <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px' }}>What you’ll do</h2>
               <p style={{ color: 'var(--body)', lineHeight: 1.7, marginBottom: '16px', fontSize: '15px', whiteSpace: 'pre-wrap' }}>
                 {gig.description}
+              </p>
+              {skills.length > 0 && (
+                <>
+                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', margin: '28px 0 12px' }}>Skills that help</h2>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {skills.map((skill) => <span key={skill} className="tag skilled">{skill}</span>)}
+                  </div>
+                </>
+              )}
+              <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', margin: '28px 0 12px' }}>What you get</h2>
+              <p style={{ color: 'var(--body)', lineHeight: 1.7, margin: 0, fontSize: '15px' }}>
+                When the organisation confirms you did it, they give you a certificate with a code. Anyone can check it online.
               </p>
             </div>
           </div>

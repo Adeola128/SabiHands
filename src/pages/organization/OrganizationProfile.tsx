@@ -1,5 +1,6 @@
 import { coverFor, letterMark } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -87,7 +88,7 @@ const OrganizationProfile: React.FC = () => {
       if (!error) setOrg((prev: any) => ({ ...prev, logo_url: url }));
     } catch (err: any) {
       console.error(err);
-      alert('Failed to upload logo.');
+      toast.error('Failed to upload logo.');
     } finally {
       setUploadingLogo(false);
     }
@@ -102,7 +103,7 @@ const OrganizationProfile: React.FC = () => {
       if (!error) setOrg((prev: any) => ({ ...prev, cover_url: url }));
     } catch (err: any) {
       console.error(err);
-      alert('Failed to upload cover picture.');
+      toast.error('Failed to upload cover picture.');
     } finally {
       setUploadingCover(false);
     }

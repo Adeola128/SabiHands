@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { gigDate } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -12,6 +13,7 @@ const VolunteerDetailOrg: React.FC = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [certificates, setCertificates] = useState<any[]>([]);
   const [isMessaging, setIsMessaging] = useState(false);
   
   // Invite states
@@ -31,6 +33,13 @@ const VolunteerDetailOrg: React.FC = () => {
         
       if (data) setProfile(data);
       setLoading(false);
+
+      const { data: earned } = await supabase
+        .from('certificates')
+        .select('id, issued_at, verification_code, gigs(title, organizations(name))')
+        .eq('volunteer_id', id)
+        .order('issued_at', { ascending: false });
+      setCertificates(earned ?? []);
     };
 
     fetchProfile();
@@ -141,7 +150,7 @@ const VolunteerDetailOrg: React.FC = () => {
 
   return (
     <>
-      {/* â”€â”€ SIDEBAR â”€â”€ */}
+      
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
@@ -170,7 +179,7 @@ const VolunteerDetailOrg: React.FC = () => {
         </button>
       </aside>
 
-      {/* â”€â”€ MAIN CONTENT â”€â”€ */}
+      
       <div className="main-content">
         <div className="dash-card" style={{ marginBottom: '24px', position: 'relative' }}>
           <div style={{ height: '140px', backgroundColor: 'var(--purple-900)', borderRadius: '16px 16px 0 0', position: 'relative', overflow: 'hidden' }}>
@@ -207,11 +216,6 @@ const VolunteerDetailOrg: React.FC = () => {
                 </div>
               </div>
 
-              {/* Verified badge - Default to true for now since we don't have identity verification system */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: 'var(--teal-50)', color: 'var(--teal-700)', borderRadius: '99px', fontSize: '13px', fontWeight: 600 }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                Identity Verified
-              </div>
             </div>
 
             {profile.bio && (
@@ -236,18 +240,25 @@ const VolunteerDetailOrg: React.FC = () => {
           </div>
         </div>
 
-        {/* Track Record - Empty State for now */}
+        {/* Track record: certificates given on Ralvo */}
         <div className="dash-card">
           <div className="dash-card-header">
-            <h2 className="dash-card-title">Ralvo Track Record</h2>
+            <h2 className="dash-card-title">What they’ve done on Ralvo</h2>
           </div>
-          
-          <div style={{ padding: '32px' }}>
-            <EmptyState 
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>}
-              title="No Track Record Yet"
-              description="This volunteer has not completed any gigs on Ralvo yet."
-            />
+          <div style={{ padding: '8px 24px 24px' }}>
+            {certificates.length === 0 ? (
+              <p style={{ margin: '16px 0 0', color: 'var(--body)', fontSize: '15px' }}>No certificates yet. Everyone starts somewhere.</p>
+            ) : (
+              certificates.map((one) => (
+                <div key={one.id} style={{ padding: '16px 0', borderBottom: '1px solid #D6E8DF', display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+                  <div>
+                    <strong style={{ color: 'var(--ink)', fontSize: '15px' }}>{one.gigs?.title}</strong>
+                    <div style={{ color: 'var(--body)', fontSize: '14px', marginTop: '2px' }}>{one.gigs?.organizations?.name}, {gigDate(one.issued_at)}</div>
+                  </div>
+                  <Link to={`/verify/${one.verification_code}`} style={{ color: 'var(--ink)', fontWeight: 600, fontSize: '14px' }}>See the certificate</Link>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

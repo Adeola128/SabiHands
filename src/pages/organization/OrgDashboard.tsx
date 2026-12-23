@@ -37,6 +37,7 @@ const OrgDashboard: React.FC = () => {
         .select('*', { count: 'exact' })
         .eq('organization_id', orgData.id)
         .in('status', ['published', 'active'])
+        .or(`date_end.is.null,date_end.gte.${new Date().toISOString()}`)
         .order('created_at', { ascending: false })
         .limit(3);
 
@@ -145,6 +146,15 @@ const OrgDashboard: React.FC = () => {
 
       {/* ── MAIN CONTENT ── */}
       <div className="main-content">
+        {org && org.verification_status !== 'verified' && (
+          <div role="status" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', padding: '18px 22px', borderRadius: '18px', background: '#FFF3CD', color: '#0B1238', marginBottom: '24px' }}>
+            <div style={{ flex: '1 1 260px' }}>
+              <strong style={{ display: 'block', fontSize: '16px' }}>{org.verification_status === 'rejected' ? 'We couldn’t verify you yet' : 'We’re checking your organisation'}</strong>
+              <span style={{ fontSize: '14px', lineHeight: 1.5 }}>{org.verification_status === 'rejected' ? org.rejection_reason || 'Check your details and send them again.' : 'You can publish gigs once we’ve verified you. A CAC number helps us check faster.'}</span>
+            </div>
+            <Link to="/dashboard/org/settings?tab=verification" className="gig-action">Add your CAC number</Link>
+          </div>
+        )}
         {/* Compact Page Header */}
         <motion.div 
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}

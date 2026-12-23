@@ -11,7 +11,6 @@ import ForVolunteers from './pages/ForVolunteers';
 import ForOrganizations from './pages/ForOrganizations';
 import Community from './pages/Community';
 import CommunityLayoutWrapper from './layouts/CommunityLayoutWrapper';
-import CommunityRecommendations from './pages/CommunityRecommendations';
 import Membership from './pages/Membership';
 import About from './pages/About';
 import CertificateVerification from './pages/CertificateVerification';
@@ -69,7 +68,6 @@ import ProgrammaticLandingPage from './pages/public/ProgrammaticLandingPage';
 import GuidesDirectory from './pages/public/guides/GuidesDirectory';
 import VolunteerNoExperience from './pages/public/guides/VolunteerNoExperience';
 import VerifyNGO from './pages/public/guides/VerifyNGO';
-import { Rewards } from './pages/Rewards';
 
 import AdminLogin from './pages/auth/AdminLogin';
 const AdminLayout = React.lazy(() => import('./layouts/AdminLayout'));
@@ -159,11 +157,12 @@ const App: React.FC = () => {
           <Route path="my-gigs" element={<MyGigs />} />
           <Route path="gigs/:applicationId/submit" element={<SubmitWork />} />
           <Route path="check-in" element={<GigCheckIn />} />
+          <Route path="check-in/:applicationId" element={<GigCheckIn />} />
           <Route path="certificates" element={<MyCertificates />} />
           <Route path="certificates/:id" element={<CertificateDetail />} />
           <Route path="profile" element={<VolunteerProfile />} />
           <Route path="settings" element={<EditProfile />} />
-          <Route path="rewards" element={<Rewards />} />
+          <Route path="rewards" element={<Navigate to="/dashboard/volunteer" replace />} />
         </Route>
 
         {/* Global Dashboard Routes */}
@@ -172,7 +171,7 @@ const App: React.FC = () => {
           <Route path="notifications" element={<Notifications />} />
           <Route path="messages" element={<Messages />} />
           <Route path="community" element={<Community />} />
-          <Route path="community/recommendations" element={<CommunityRecommendations />} />
+          <Route path="community/recommendations" element={<Navigate to="/dashboard/community" replace />} />
           <Route path="organization/profile" element={<OrganizationProfile />} />
         </Route>
 

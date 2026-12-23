@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
@@ -130,7 +131,7 @@ const IssueCertificates: React.FC = () => {
         organizations: { ...prev.organizations, logo_url: url }
       }));
     } catch (err: any) {
-      alert(`Failed to upload logo: ${err.message}`);
+      toast.error(`Failed to upload logo: ${err.message}`);
     } finally {
       setUploadingLogo(false);
     }
@@ -159,7 +160,7 @@ const IssueCertificates: React.FC = () => {
       .insert(certificates);
 
     if (certError) {
-      alert('Failed to issue certificates');
+      toast.error('Failed to issue certificates');
       setIssuing(false);
       return;
     }
@@ -200,7 +201,7 @@ const IssueCertificates: React.FC = () => {
 
   return (
     <>
-      {/* â”€â”€ SIDEBAR â”€â”€ */}
+      
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
@@ -262,7 +263,7 @@ const IssueCertificates: React.FC = () => {
         </Link>
       </aside>
 
-      {/* â”€â”€ MAIN CONTENT â”€â”€ */}
+      
       <div className="main-content">
         <AnimatePresence mode="wait">
           {!issued ? (

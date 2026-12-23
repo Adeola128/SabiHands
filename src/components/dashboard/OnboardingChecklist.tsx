@@ -41,9 +41,9 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
     {
       id: 'verify',
       title: 'Get Verified',
-      description: 'Upload your CAC documents to get verified.',
-      link: '/dashboard/org/settings',
-      linkText: 'Upload Docs',
+      description: 'Add your CAC number so we can check you.',
+      link: '/dashboard/org/settings?tab=verification',
+      linkText: 'Add it',
       isComplete: hasDocs
     },
     {

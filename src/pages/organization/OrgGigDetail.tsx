@@ -1,5 +1,6 @@
 import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -29,7 +30,7 @@ const OrgGigDetail: React.FC = () => {
       
     if (error) {
       console.error(error);
-      alert("Failed to close gig.");
+      toast.error("Failed to close gig.");
     } else {
       setGig({ ...gig, status: 'closed' });
     }

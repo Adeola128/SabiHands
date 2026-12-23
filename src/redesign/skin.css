@@ -567,3 +567,26 @@ body:has(.messages-main) .support-open {
     gap: 12px !important;
   }
 }
+
+/* Phones: gigs come before the filters and side cards */
+.filters-toggle {
+  display: none;
+}
+@media (max-width: 768px) {
+  .app-skin .filters-toggle {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 1.5px solid #b4d2c5;
+    border-radius: 14px;
+    background: #fff;
+    color: #0b1238;
+    font: 700 16px/1.2 var(--sans);
+  }
+  .app-skin .gig-filters:not(.is-open) {
+    display: none;
+  }
+  .app-skin .after-main {
+    order: 2;
+  }
+}

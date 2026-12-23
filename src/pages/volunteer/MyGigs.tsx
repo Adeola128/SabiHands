@@ -5,16 +5,18 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
+import { checkInState, gigClock, gigDate, isOver, isRemoteGig } from '../../lib/gigs';
 import { MapPin, UploadCloud, Clock, AlertCircle, Award, Star } from 'lucide-react';
 import ReviewModal from '../../components/ReviewModal';
 
 type Tab = 'upcoming' | 'completed';
 
 const statusStyles: Record<string, { bg: string; color: string; label: string }> = {
-  active:    { bg: '#C9FAE3', color: '#0B5A38', label: 'Check-In Open' },
-  upcoming:  { bg: '#FFF3CD', color: '#856404', label: 'Pending / Confirmed' },
-  completed: { bg: '#C9FAE3', color: '#0B5A38', label: 'Completed' },
-  past:      { bg: '#F3FBF7', color: '#3B4468', label: 'Closed' },
+  confirmed: { bg: '#FFF3CD', color: '#6B5200', label: 'You’re in' },
+  open:      { bg: '#2BFFA0', color: '#0B1238', label: 'Check-in is open' },
+  here:      { bg: '#C9FAE3', color: '#0B5A38', label: 'Checked in' },
+  completed: { bg: '#C9FAE3', color: '#0B5A38', label: 'Certificate ready' },
+  past:      { bg: '#F3FBF7', color: '#3B4468', label: 'Waiting for the organiser' },
 };
 
 const MyGigs: React.FC = () => {
@@ -32,8 +34,7 @@ const MyGigs: React.FC = () => {
       let { data, error } = await supabase
         .from('applications')
         .select(`
-          id,
-          status,
+          *,
           gigs (
             id,
             title,
@@ -45,7 +46,8 @@ const MyGigs: React.FC = () => {
             image_url,
             organizations (
               name,
-              user_id
+              user_id,
+              logo_url
             )
           ),
           attendance(
@@ -62,8 +64,7 @@ const MyGigs: React.FC = () => {
         const fallback = await supabase
           .from('applications')
           .select(`
-            id,
-            status,
+            *,
             gigs (
               id,
               title,
@@ -75,7 +76,8 @@ const MyGigs: React.FC = () => {
               image_url,
               organizations (
                 name,
-                user_id
+                user_id,
+                logo_url
               )
             ),
             attendance(
@@ -96,7 +98,6 @@ const MyGigs: React.FC = () => {
 
         data.forEach((app: any) => {
           if (!app.gigs) return;
-          const gigDate = app.gigs.date_start ? new Date(app.gigs.date_start) : new Date();
           
           // Check if there is a certificate via attendance
           let hasCert = false;
@@ -110,21 +111,13 @@ const MyGigs: React.FC = () => {
               certCode = att.certificates[0].verification_code;
             }
           }
-          let isPast = false;
-          if (app.gigs.date_end) {
-            isPast = new Date(app.gigs.date_end) < new Date();
-          } else if (app.gigs.date_start) {
-            // Assume end of day if end date missing
-            const end = new Date(app.gigs.date_start);
-            end.setHours(23, 59, 59, 999);
-            isPast = end < new Date();
-          }
+          const isPast = isOver(app.gigs);
 
-          let currentStatus = 'upcoming';
+          let currentStatus = 'confirmed';
           if (hasCert) {
             currentStatus = 'completed';
           } else if (app.status === 'accepted') {
-            currentStatus = isPast ? 'past' : 'active';
+            currentStatus = isPast ? 'past' : app.checked_in_at ? 'here' : !isRemoteGig(app.gigs) && checkInState(app.gigs) === 'open' ? 'open' : 'confirmed';
           } else if (app.status === 'completed') {
             currentStatus = 'completed';
           }
@@ -136,11 +129,12 @@ const MyGigs: React.FC = () => {
             org: app.gigs.organizations?.name || 'Organization',
             org_id: app.gigs.organizations?.user_id,
             location: app.gigs.location,
-            date: app.gigs.date_start ? gigDate.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' }) : 'TBD',
-            time: app.gigs.date_start ? gigDate.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '',
+            date: gigDate(app.gigs.date_start),
+            time: gigClock(app.gigs.date_start),
             status: currentStatus,
             coverImg: coverFor(app.gigs.image_url, app.gigs.id),
-            orgImg: letterMark(app.gigs.organizations?.name),
+            orgImg: app.gigs.organizations?.logo_url || letterMark(app.gigs.organizations?.name),
+            remote: isRemoteGig(app.gigs),
             description: app.gigs.description,
             type: app.gigs.type,
             submission: app.submissions && app.submissions.length > 0 ? app.submissions[0] : null,
@@ -177,22 +171,21 @@ const MyGigs: React.FC = () => {
 
   return (
     <>
-      <aside className="context-col">
+      <aside className="context-col after-main">
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '20px' }}>Filter by Status</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {[
-                { label: 'All Gigs', count: upcomingGigs.length + completedGigs.length },
-                { label: 'Upcoming & Active', count: upcomingGigs.length },
-                { label: 'Completed', count: completedGigs.length },
-              ].map(f => (
-                <label key={f.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '14px', cursor: 'pointer', padding: '6px 0' }}>
+            <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '14px' }}>Show</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {([
+                ['upcoming', 'Coming up', upcomingGigs.length],
+                ['completed', 'Finished', completedGigs.length],
+              ] as [Tab, string, number][]).map(([tab, label, count]) => (
+                <label key={tab} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '14px', cursor: 'pointer', padding: '8px 0' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <input type="checkbox" defaultChecked={f.label === 'All Gigs'} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} />
-                    {f.label}
+                    <input type="radio" name="show" checked={activeTab === tab} onChange={() => setActiveTab(tab)} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} />
+                    {label}
                   </span>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--muted)', backgroundColor: 'var(--paper)', padding: '2px 8px', borderRadius: '99px' }}>{f.count}</span>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--muted)', backgroundColor: 'var(--paper)', padding: '2px 8px', borderRadius: '99px' }}>{count}</span>
                 </label>
               ))}
             </div>
@@ -204,10 +197,10 @@ const MyGigs: React.FC = () => {
             <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>Quick Actions</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <Link to="/dashboard/volunteer/gigs" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--purple-600)', border: 'none', borderRadius: '8px', color: 'var(--white)', fontWeight: 600, fontSize: '14px', textDecoration: 'none' }}>
-                Browse New Gigs
+                Find a gig
               </Link>
               <Link to="/dashboard/volunteer/check-in" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px solid #D6E8DF', borderRadius: '8px', color: 'var(--ink)', fontWeight: 600, fontSize: '14px', textDecoration: 'none' }}>
-                Check In Now
+                Check in
               </Link>
             </div>
           </div>
@@ -235,7 +228,7 @@ const MyGigs: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px 0', width: '100%' }}>
               <h2 className="dash-card-title">My Gigs</h2>
               <Link to="/dashboard/volunteer/gigs" className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
-                + Find Gigs
+                Find a gig
               </Link>
             </div>
             <div style={{ display: 'flex', gap: '0', borderBottom: '1px solid #D6E8DF', padding: '0 24px', width: '100%', marginTop: '16px', overflowX: 'auto', whiteSpace: 'nowrap' }}>
@@ -250,7 +243,7 @@ const MyGigs: React.FC = () => {
                     marginBottom: '-1px', transition: 'all 0.15s ease',
                   }}
                 >
-                  {tab === 'upcoming' ? `Upcoming & Active (${upcomingGigs.length})` : `Completed (${completedGigs.length})`}
+                  {tab === 'upcoming' ? `Coming up (${upcomingGigs.length})` : `Finished (${completedGigs.length})`}
                 </button>
               ))}
             </div>
@@ -281,22 +274,22 @@ const MyGigs: React.FC = () => {
                     </div>
                     <p style={{ color: 'var(--body)', fontSize: '14px', margin: '0 0 16px 0', lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'pre-wrap' }}>{gig.description}</p>
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                      {gig.status === 'active' && gig.type !== 'skilled' && (
-                        <Link to="/dashboard/volunteer/check-in" className="gig-action" style={{ background: 'var(--purple-600)', color: 'white', border: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.25)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <MapPin size={16} /> Check In Now
+                      {!gig.remote && gig.status === 'open' && (
+                        <Link to={`/dashboard/volunteer/check-in/${gig.app_id}`} className="gig-action" style={{ background: 'var(--purple-600)', color: 'white', border: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.25)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <MapPin size={16} /> Check in
                         </Link>
                       )}
-                      {gig.status === 'active' && gig.type === 'skilled' && !gig.submission && (
+                      {(gig.remote || gig.type === 'skilled') && !gig.submission && (
                         <Link to={`/dashboard/volunteer/gigs/${gig.app_id}/submit`} className="gig-action" style={{ background: 'var(--purple-600)', color: 'white', border: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.25)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <UploadCloud size={16} /> Submit Work
                         </Link>
                       )}
-                      {gig.status === 'active' && gig.submission?.status === 'pending' && (
+                      {gig.submission?.status === 'pending' && (
                         <span className="gig-action" style={{ background: '#F3FBF7', color: '#5B6485', border: '1.5px solid #D6E8DF', cursor: 'default', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <Clock size={16} /> Review Pending
                         </span>
                       )}
-                      {gig.status === 'active' && gig.submission?.status === 'rejected' && (
+                      {gig.submission?.status === 'rejected' && (
                         <Link to={`/dashboard/volunteer/gigs/${gig.app_id}/submit`} className="gig-action" style={{ background: '#F8D7DA', color: '#721C24', border: '1.5px solid #F5C6CB', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <AlertCircle size={16} /> Fix & Resubmit
                         </Link>
@@ -311,34 +304,34 @@ const MyGigs: React.FC = () => {
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: 'var(--purple-50)', color: 'var(--purple-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                 </div>
-                <h3 style={{ fontSize: '24px', color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '12px', fontWeight: 800 }}>Ready to Make an Impact?</h3>
-                <p style={{ color: 'var(--body)', fontSize: '16px', maxWidth: '480px', margin: '0 auto 40px', lineHeight: 1.6 }}>You don't have any active gigs yet. Here is how your volunteering journey will unfold:</p>
+                <h3 style={{ fontSize: '24px', color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '12px', fontWeight: 800 }}>No gigs yet</h3>
+                <p style={{ color: 'var(--body)', fontSize: '16px', maxWidth: '480px', margin: '0 auto 40px', lineHeight: 1.6 }}>This is how it works:</p>
                 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '24px', textAlign: 'left', maxWidth: '800px', margin: '0 auto 48px' }}>
                   <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--purple-600)', marginBottom: '8px' }}>Step 1</div>
                     <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Apply</div>
-                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Browse our gig board and apply to opportunities that match your skills.</div>
+                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Pick a gig and tell them why you’d like to help.</div>
                   </div>
                   <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--teal-600)', marginBottom: '8px' }}>Step 2</div>
-                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Get Accepted</div>
-                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Organizations will review your profile and accept your application.</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Hear back</div>
+                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>The organisation reads your application and answers.</div>
                   </div>
                   <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: '#EA580C', marginBottom: '8px' }}>Step 3</div>
-                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Check-in & Submit</div>
-                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Check-in to physical gigs or submit your work for remote roles.</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Do the work</div>
+                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Check in when you get there, or send your work if the gig is remote.</div>
                   </div>
                   <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: '#F59E0B', marginBottom: '8px' }}>Step 4</div>
-                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Earn Certificates</div>
-                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Get recognized for your impact and build your volunteer resume.</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>Get your certificate</div>
+                    <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>They confirm you came, and you get a certificate anyone can check.</div>
                   </div>
                 </div>
 
                 <Link to="/dashboard/volunteer/gigs" className="btn-primary" style={{ display: 'inline-flex', padding: '12px 32px', fontSize: '16px' }}>
-                  Find Gigs Now
+                  Find a gig
                 </Link>
               </div>
             )
@@ -357,7 +350,7 @@ const MyGigs: React.FC = () => {
                         </Link>
                       </div>
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <span className="tag status" style={{ backgroundColor: '#C9FAE3', color: '#0B5A38' }}>Completed</span>
+                        <span className="tag status" style={{ backgroundColor: statusStyles[gig.status]?.bg, color: statusStyles[gig.status]?.color }}>{statusStyles[gig.status]?.label}</span>
                         <div style={{ fontSize: '12px', color: 'var(--body)', marginTop: '6px' }}>{gig.date}</div>
                       </div>
                     </div>
@@ -379,8 +372,8 @@ const MyGigs: React.FC = () => {
             ) : (
               <EmptyState 
                 icon={<Award size={48} color="var(--purple-500)" />}
-                title="No Completed Gigs"
-                description="You haven't completed any gigs yet. Once you check in and finish a gig, it will appear here along with your certificate."
+                title="Nothing finished yet"
+                description="When you finish a gig, it shows up here with your certificate."
                 actionButton={<Link to="/dashboard/volunteer/gigs" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>Explore Gigs</Link>}
               />
             )
@@ -394,7 +387,7 @@ const MyGigs: React.FC = () => {
           onClose={() => setReviewingGig(null)}
           gigId={reviewingGig.id}
           reviewerId={user.id}
-          revieweeId={reviewingGig.org_id || reviewingGig.app_id} /* Need actual org user id, wait... I mapped org name, not org user_id */
+          revieweeId={reviewingGig.org_id || reviewingGig.app_id}
           orgName={reviewingGig.org}
           onSuccess={() => setReviewingGig(null)}
         />

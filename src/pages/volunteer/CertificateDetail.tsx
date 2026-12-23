@@ -108,7 +108,7 @@ const CertificateDetail: React.FC = () => {
 
   return (
     <>
-      {/* â”€â”€ SIDEBAR â”€â”€ */}
+      
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">

@@ -1,11 +1,12 @@
 import { img } from '../../redesign/helpers';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
+import { extraGigFields, isMissingColumn } from '../../lib/gigs';
 import { generateSlug } from '../../utils/slug';
 import './PostGig.css';
 
@@ -30,6 +31,14 @@ const PostGig: React.FC = () => {
     submissionFormats: ['text'], submissionNotes: ''
   });
   
+  const [verified, setVerified] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    void supabase.from('organizations').select('verification_status').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => setVerified(data ? data.verification_status === 'verified' : null));
+  }, [user]);
+
   const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
 
   const update = (field: string, value: string | boolean | string[]) => setForm(prev => ({ ...prev, [field]: value }));
@@ -43,11 +52,12 @@ const PostGig: React.FC = () => {
       // 1. Get the organization ID for the current user
       const { data: orgData, error: orgError } = await supabase
         .from('organizations')
-        .select('id')
+        .select('id, verification_status')
         .eq('user_id', user.id)
         .single();
 
       if (orgError) throw new Error("Could not find organization profile");
+      if (orgData.verification_status !== 'verified') throw new Error('We need to verify your organisation before you can publish a gig.');
 
       // 2. Parse date & time to a full timestamp
       let dateStart = null;
@@ -78,29 +88,28 @@ const PostGig: React.FC = () => {
       }
 
       // 4. Insert the gig
-      const { data: gigData, error: insertError } = await supabase
-        .from('gigs')
-        .insert({
-          organization_id: orgData.id,
-          title: form.title,
-          slug: slug,
-          description: form.description,
-          type: form.type,
-          location: form.remote ? 'Remote' : form.location,
-          date_start: dateStart,
-          date_end: dateEnd,
-          status: 'published',
-          hours_required: parseInt(form.duration) || 0,
-          resume_requirement: form.requireResume,
-          linkedin_requirement: form.requireLinkedin,
-          portfolio_requirement: form.requirePortfolio,
-          pitch_requirement: form.requirePitch,
-          image_url: form.coverImage,
-          submission_formats: form.submissionFormats,
-          submission_notes: form.submissionNotes
-        })
-        .select()
-        .single();
+      const gigFields = {
+        organization_id: orgData.id,
+        title: form.title,
+        slug: slug,
+        description: form.description,
+        type: form.type,
+        location: form.remote ? 'Remote' : form.location,
+        date_start: dateStart,
+        date_end: dateEnd,
+        status: 'published',
+        hours_required: parseInt(form.duration) || 0,
+        resume_requirement: form.requireResume,
+        linkedin_requirement: form.requireLinkedin,
+        portfolio_requirement: form.requirePortfolio,
+        pitch_requirement: form.requirePitch,
+        image_url: form.coverImage,
+        submission_formats: form.submissionFormats,
+        submission_notes: form.submissionNotes
+      };
+      const save = (row: object) => supabase.from('gigs').insert(row).select().single();
+      let { data: gigData, error: insertError } = await save({ ...gigFields, ...extraGigFields(form) });
+      if (isMissingColumn(insertError)) ({ data: gigData, error: insertError } = await save(gigFields));
 
       if (insertError) throw insertError;
 
@@ -175,7 +184,7 @@ const PostGig: React.FC = () => {
               Quick Tip
             </div>
             <p style={{ fontSize: '13px', color: 'var(--body)', margin: 0, lineHeight: 1.5 }}>
-              {step === 1 && "A clear, exciting title and detailed description can increase your applications by up to 300%."}
+              {step === 1 && "Say the work in the title, like “Register children at a health outreach”. Then say what people will do when they arrive."}
               {step === 2 && "If the work doesn't require physical presence, marking it as 'Remote' opens it up to a nationwide talent pool."}
               {step === 3 && "Determine how volunteers will deliver their completed work so it meets your needs."}
               {step === 4 && "Preview your gig card exactly as it will appear to volunteers in the marketplace before hitting publish."}
@@ -186,6 +195,15 @@ const PostGig: React.FC = () => {
 
       {/* ── RIGHT MAIN CONTENT ── */}
       <div className="post-gig-main">
+        {verified === false && (
+          <div role="status" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', padding: '18px 22px', borderRadius: '18px', background: '#FFF3CD', color: '#0B1238', marginBottom: '24px' }}>
+            <div style={{ flex: '1 1 260px' }}>
+              <strong style={{ display: 'block', fontSize: '16px' }}>You can’t publish yet</strong>
+              <span style={{ fontSize: '14px', lineHeight: 1.5 }}>We check every organisation first. You can look around here, and publish as soon as we’ve verified you.</span>
+            </div>
+            <Link to="/dashboard/org/settings?tab=verification" className="gig-action">Add your CAC number</Link>
+          </div>
+        )}
         <AnimatePresence mode="wait">
           
           {/* STEP 1: Basic Info */}
@@ -279,9 +297,9 @@ const PostGig: React.FC = () => {
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
                     <button onClick={() => {
-                      if (!form.title.trim()) return alert('Please provide a gig title.');
-                      if (!form.description.trim()) return alert('Please provide a gig description.');
-                      if (!form.category) return alert('Please select a category.');
+                      if (!form.title.trim()) return toast.error('Please provide a gig title.');
+                      if (!form.description.trim()) return toast.error('Please provide a gig description.');
+                      if (!form.category) return toast.error('Please select a category.');
                       setStep(2);
                     }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next: Logistics →
@@ -519,23 +537,23 @@ const PostGig: React.FC = () => {
                     </button>
                     <button onClick={() => {
                       if (form.type === 'physical' && form.remote) {
-                        alert('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
+                        toast.error('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
                         return;
                       }
                       if (!form.remote && !form.location.trim()) {
-                        alert('Please enter a location for this gig.');
+                        toast.error('Please enter a location for this gig.');
                         return;
                       }
                       if (!form.date) {
-                        alert('Please provide a date/deadline.');
+                        toast.error('Please provide a date/deadline.');
                         return;
                       }
                       if (!form.duration) {
-                        alert('Please provide an estimated duration in hours.');
+                        toast.error('Please provide an estimated duration in hours.');
                         return;
                       }
                       if (!form.volunteers) {
-                        alert('Please provide the number of volunteers needed.');
+                        toast.error('Please provide the number of volunteers needed.');
                         return;
                       }
                       setStep(form.type === 'skilled' ? 3 : 4);
@@ -670,7 +688,7 @@ const PostGig: React.FC = () => {
                     <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'} disabled={isPublishing}>
                       ← Back
                     </button>
-                    <button onClick={handlePublish} disabled={isPublishing} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(43, 255, 160, 0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 255, 160, 0.3)'; } }}>
+                    <button onClick={handlePublish} disabled={isPublishing || verified === false} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(43, 255, 160, 0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 255, 160, 0.3)'; } }}>
                       {isPublishing ? (
                         <>
                           <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>

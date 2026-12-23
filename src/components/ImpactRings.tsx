@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { Trophy } from 'lucide-react';
 import './ImpactRings.css';
@@ -109,7 +110,7 @@ export const ImpactRings: React.FC<ImpactRingsProps> = ({
                 marginTop: 12, padding: '8px 16px', background: '#f5a623', 
                 color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' 
               }}
-              onClick={() => alert("Trigger Mega Mystery Box (Hook this up to parent UI!)")}
+              onClick={() => toast.error("Trigger Mega Mystery Box (Hook this up to parent UI!)")}
             >
               Claim Mega Mystery Box
             </button>

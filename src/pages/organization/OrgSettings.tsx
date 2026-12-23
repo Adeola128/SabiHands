@@ -7,7 +7,8 @@ import LoadingScreen from '../../components/LoadingScreen';
 
 const OrgSettings: React.FC = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'profile' | 'contact' | 'verification' | 'notifications'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'contact' | 'verification'>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'verification' ? 'verification' : 'profile');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -111,7 +112,7 @@ const OrgSettings: React.FC = () => {
 
   return (
     <>
-      {/* â”€â”€ SIDEBAR â”€â”€ */}
+      
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
@@ -121,7 +122,6 @@ const OrgSettings: React.FC = () => {
                 { id: 'profile', label: 'Organization Profile', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
                 { id: 'contact', label: 'Contact Details', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> },
                 { id: 'verification', label: 'Verification (CAC)', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
-                { id: 'notifications', label: 'Notifications', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> },
               ].map(t => (
                 <button
                   key={t.id}
@@ -144,7 +144,7 @@ const OrgSettings: React.FC = () => {
         </div>
       </aside>
 
-      {/* â”€â”€ MAIN CONTENT â”€â”€ */}
+      
       <div className="main-content">
         <div className="dash-card">
           <div className="dash-card-header">
@@ -152,7 +152,6 @@ const OrgSettings: React.FC = () => {
               {activeTab === 'profile' && 'Organization Profile'}
               {activeTab === 'contact' && 'Contact Details'}
               {activeTab === 'verification' && 'Verification & Trust'}
-              {activeTab === 'notifications' && 'Notification Preferences'}
             </h2>
           </div>
 
@@ -299,7 +298,7 @@ const OrgSettings: React.FC = () => {
                       </div>
                       <div>
                         <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--teal-900)', margin: '0 0 4px' }}>Your Organization is Verified</h3>
-                        <p style={{ fontSize: '13px', color: 'var(--teal-900)', margin: 0, opacity: 0.8 }}>Ralvo has verified your registration details. Volunteers trust verified organizations more.</p>
+                        <p style={{ fontSize: '13px', color: 'var(--teal-900)', margin: 0, opacity: 0.8 }}>We checked your details. Volunteers see a Verified mark beside your name.</p>
                       </div>
                     </div>
                   ) : (
@@ -308,8 +307,8 @@ const OrgSettings: React.FC = () => {
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>Verification Pending or Not Started</h3>
-                        <p style={{ fontSize: '13px', color: '#92400E', margin: 0, opacity: 0.8 }}>Provide your CAC details to get verified. Verified NGOs get 3x more applications.</p>
+                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>Not verified yet</h3>
+                        <p style={{ fontSize: '13px', color: '#92400E', margin: 0, opacity: 0.8 }}>Send us your CAC number so we can check you. You can publish gigs after that.</p>
                       </div>
                     </div>
                   )}
@@ -327,11 +326,6 @@ const OrgSettings: React.FC = () => {
                 </div>
               )}
 
-              {activeTab === 'notifications' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <p style={{ color: 'var(--body)', fontSize: '15px' }}>Email and SMS notification preferences coming soon.</p>
-                </div>
-              )}
             </form>
           </div>
         </div>

@@ -21,7 +21,20 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
   const [isBannerDismissed, setIsBannerDismissed] = useState(false);
 
+  const [unread, setUnread] = useState(false);
+
   const { user, loading, signOut } = useAuth();
+
+  // The dot on the bell only shows when there is something new
+  useEffect(() => {
+    if (!user) return;
+    void supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('is_read', false)
+      .then(({ count }) => setUnread(!!count));
+  }, [user, location.pathname]);
 
   const actualRole = user?.user_metadata?.role || role;
   const isVolunteer = actualRole === 'volunteer';
@@ -118,7 +131,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
           <nav className="dashboard-nav">
             <Link to="/dashboard/notifications" className="nav-item" style={{ position: 'relative' }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span style={{ position: 'absolute', top: '8px', right: '10px', width: '8px', height: '8px', backgroundColor: 'var(--pink-500)', borderRadius: '50%', border: '2px solid var(--white)' }}></span>
+              {unread && <span style={{ position: 'absolute', top: '8px', right: '10px', width: '8px', height: '8px', backgroundColor: 'var(--pink-500)', borderRadius: '50%', border: '2px solid var(--white)' }}></span>}
             </Link>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -157,12 +170,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               </div>
               <div>
-                <h4>Your profile is incomplete!</h4>
-                <p>Add a bio, skills, and an avatar to stand out.</p>
+                <h4>Your profile isn’t finished</h4>
+                <p>Organisations read it before they accept you. Add a photo, a short bio and your skills.</p>
               </div>
             </div>
             <Link to="/dashboard/volunteer/settings" className="profile-incomplete-btn">
-              Complete Profile
+              Finish my profile
             </Link>
           </div>
         </div>
@@ -232,9 +245,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
               Notifications
               {location.pathname === '/dashboard/notifications' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             </Link>
-            <Link to="/dashboard/volunteer/profile" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/profile' ? 'active' : ''}`}>
+            <Link to={isVolunteer ? "/dashboard/volunteer/profile" : "/dashboard/organization/profile"} onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname.endsWith('/profile') ? 'active' : ''}`}>
               Profile
-              {location.pathname === '/dashboard/volunteer/profile' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+              {location.pathname.endsWith('/profile') && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             </Link>
           </div>
         </div>

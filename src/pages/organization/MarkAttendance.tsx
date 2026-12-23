@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { gigClock } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -51,7 +53,7 @@ const MarkAttendance: React.FC = () => {
           }
           app.resolved_name = name || 'Volunteer';
           
-          initialAttendance[app.id] = app.attendance && app.attendance.length > 0 ? app.attendance[0].attended : true; // Default to true if no record yet
+          initialAttendance[app.id] = app.attendance && app.attendance.length > 0 ? app.attendance[0].attended : !!app.checked_in_at; // Never assume someone came
         }
         setAttendance(initialAttendance);
         setApplications(appsData);
@@ -97,7 +99,7 @@ const MarkAttendance: React.FC = () => {
     if (!error) {
       navigate(`/dashboard/org/gigs/${id}/certificates`);
     } else {
-      alert('Failed to save attendance: ' + error.message);
+      toast.error('Failed to save attendance: ' + error.message);
     }
   };
 
@@ -156,6 +158,14 @@ const MarkAttendance: React.FC = () => {
             {applications.length === 0 && (
               <div style={{ padding: '48px', textAlign: 'center', color: 'var(--muted)' }}>No accepted volunteers found.</div>
             )}
+            {applications.length > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '16px 0', borderBottom: '1px solid #D6E8DF' }}>
+                <span style={{ fontSize: '14px', color: 'var(--body)' }}>People who checked in are already ticked. Tick anyone else you saw.</span>
+                <button type="button" onClick={() => setAttendance(Object.fromEntries(applications.map((app) => [app.id, true])))} style={{ background: 'none', border: 'none', padding: '6px 0', color: 'var(--ink)', fontWeight: 700, fontSize: '14px', textDecoration: 'underline', cursor: 'pointer' }}>
+                  Everyone came
+                </button>
+              </div>
+            )}
             {applications.map((app, i) => {
               const name = app.resolved_name || 'Volunteer';
               const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
@@ -168,6 +178,9 @@ const MarkAttendance: React.FC = () => {
                   </div>
                   <div>
                     <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', margin: '0 0 2px' }}>{name}</h3>
+                    <p style={{ margin: 0, fontSize: '13px', color: app.checked_in_at ? '#0B7A4B' : 'var(--muted)', fontWeight: app.checked_in_at ? 600 : 400 }}>
+                      {app.checked_in_at ? `Checked in at ${gigClock(app.checked_in_at)}` : 'Did not check in on Ralvo'}
+                    </p>
                   </div>
                 </div>
 

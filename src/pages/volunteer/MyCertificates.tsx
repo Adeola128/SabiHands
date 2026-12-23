@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
 
-const typeStyles: Record<string, { bg: string; color: string }> = {
-  Mentorship:  { bg: '#F3FBF7', color: 'var(--purple-700)' },
-  Medical:     { bg: '#FEF0E7', color: '#C05621' },
-  Logistics:   { bg: '#E2FCF0', color: 'var(--teal-700)' },
-  Environment: { bg: '#E2FCF0', color: '#0B5A38' },
-};
 
 const MyCertificates: React.FC = () => {
   const { user } = useAuth();
@@ -45,7 +40,7 @@ const MyCertificates: React.FC = () => {
 
   return (
     <>
-      {/* â”€â”€ LEFT SIDEBAR â”€â”€ */}
+      
       <aside className="context-col">
         <div className="dash-card">
           <div className="dash-card-padding">
@@ -65,20 +60,6 @@ const MyCertificates: React.FC = () => {
 
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '20px' }}>Filter by Type</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {['All Types', 'Mentorship', 'Medical', 'Logistics', 'Environment'].map(type => (
-                <label key={type} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer', padding: '4px 0' }}>
-                  <input type="checkbox" defaultChecked={type === 'All Types'} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} />
-                  {type}
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="dash-card">
-          <div className="dash-card-padding">
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '12px' }}>Share your achievements</h2>
             <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.5, marginBottom: '16px' }}>
               All Ralvo certificates are publicly verifiable. Add them to your LinkedIn or share a link directly.
@@ -90,7 +71,7 @@ const MyCertificates: React.FC = () => {
         </div>
       </aside>
 
-      {/* â”€â”€ MAIN CONTENT â”€â”€ */}
+      
       <div className="main-content">
         <div className="dash-card">
           <div className="dash-card-header">
@@ -107,7 +88,6 @@ const MyCertificates: React.FC = () => {
             />
           )}
           {certificates.map((cert) => {
-            const gigType = cert.gigs?.type || 'Mentorship';
             const orgName = cert.gigs?.organizations?.name || 'Unknown Org';
             return (
             <div key={cert.id} className="gig-media-card">
@@ -128,15 +108,6 @@ const MyCertificates: React.FC = () => {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <span
-                      className="tag status"
-                      style={{
-                        backgroundColor: typeStyles[gigType]?.bg ?? 'var(--paper)',
-                        color: typeStyles[gigType]?.color ?? 'var(--ink)',
-                      }}
-                    >
-                      {gigType}
-                    </span>
                     <div style={{ fontSize: '12px', color: 'var(--body)', marginTop: '6px' }}>{new Date(cert.issued_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</div>
                   </div>
                 </div>
@@ -150,7 +121,7 @@ const MyCertificates: React.FC = () => {
                   <button
                     className="gig-action"
                     style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)' }}
-                    onClick={() => navigator.clipboard.writeText(`https://www.ralvo.com.ng/verify/${cert.verification_code}`)}
+                    onClick={() => void navigator.clipboard.writeText(`https://www.ralvo.com.ng/verify/${cert.verification_code}`).then(() => toast.success('Link copied'), () => toast.error('We couldn’t copy it. Open the certificate and copy from there.'))}
                   >
                     Copy Link
                   </button>
