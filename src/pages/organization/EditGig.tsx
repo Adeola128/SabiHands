@@ -3,9 +3,10 @@ import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
-import { extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
+import { briefFields, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
+import { BriefFields } from '../../components/gig/BriefFields';
 import LoadingScreen from '../../components/LoadingScreen';
 import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
 import './PostGig.css';
@@ -28,6 +29,7 @@ const EditGig: React.FC = () => {
     location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
     coverImage: coverForCategory(''),
     requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
+    doneWhen: [] as string[], briefFiles: [] as string[], submissionNotes: '',
   });
   
   const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
@@ -50,7 +52,7 @@ const EditGig: React.FC = () => {
         let timeStr = '';
         if (gigData.date_start) {
           const d = new Date(gigData.date_start);
-          dateStr = d.toISOString().split('T')[0];
+          dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           timeStr = d.toTimeString().substring(0, 5);
         }
         
@@ -76,6 +78,9 @@ const EditGig: React.FC = () => {
           requireLinkedin: gigData.linkedin_requirement || 'optional',
           requirePortfolio: gigData.portfolio_requirement || 'optional',
           requirePitch: gigData.pitch_requirement || 'optional',
+          doneWhen: gigData.done_when || [],
+          briefFiles: gigData.brief_files || [],
+          submissionNotes: gigData.submission_notes || '',
         });
 
         const { data: questionsData, error: qError } = await supabase.from('gig_questions').select('*').eq('gig_id', id);
@@ -95,7 +100,7 @@ const EditGig: React.FC = () => {
     fetchGig();
   }, [id]);
 
-  const update = (field: string, value: string | boolean) => setForm(prev => ({ ...prev, [field]: value }));
+  const update = (field: string, value: string | boolean | string[]) => setForm(prev => ({ ...prev, [field]: value }));
 
   const handlePublish = async () => {
     if (!user) return;
@@ -137,10 +142,11 @@ const EditGig: React.FC = () => {
         linkedin_requirement: form.requireLinkedin,
         portfolio_requirement: form.requirePortfolio,
         pitch_requirement: form.requirePitch,
-        image_url: form.coverImage
+        image_url: form.coverImage,
+        submission_notes: form.submissionNotes,
       };
       const save = (row: object) => supabase.from('gigs').update(row).eq('id', id).select().single();
-      let { error: updateError } = await save({ ...gigFields, ...extraGigFields(form) });
+      let { error: updateError } = await save({ ...gigFields, ...extraGigFields(form), ...briefFields(form) });
       if (isMissingColumn(updateError)) ({ error: updateError } = await save(gigFields));
 
       if (updateError) throw updateError;
@@ -547,6 +553,8 @@ const EditGig: React.FC = () => {
                   </div>
                 </div>
 
+                {form.type === 'skilled' && <BriefFields doneWhen={form.doneWhen} files={form.briefFiles} onDoneWhen={(list) => update('doneWhen', list)} onFiles={(change) => setForm((prev) => ({ ...prev, briefFiles: change(prev.briefFiles) }))} />}
+
                 <div style={{ marginTop: '16px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <button onClick={() => setStep(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                     ← Back
@@ -573,7 +581,7 @@ const EditGig: React.FC = () => {
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} style={{ maxWidth: '800px' }}>
               <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px' }}>Review & Publish</h2>
-              <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '32px' }}>This is exactly how your gig will appear to volunteers in the marketplace.</p>
+              <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '32px' }}>This is how volunteers will see it. If you changed the date, the place or what you need, we’ll ask the people you accepted if it’s still okay.</p>
               
               {error && <div style={{ padding: '12px', backgroundColor: 'var(--pink-50)', color: 'var(--pink-600)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 500 }}>{error}</div>}
               

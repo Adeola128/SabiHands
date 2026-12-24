@@ -18,6 +18,7 @@ interface Booking {
     date_start: string | null;
     date_end: string | null;
     image_url: string | null;
+    cancelled_at: string | null;
     organizations: { name: string } | null;
   };
 }
@@ -36,7 +37,7 @@ const GigCheckIn: React.FC = () => {
     const load = async () => {
       let query = supabase
         .from('applications')
-        .select('*, gigs(id, title, location, date_start, date_end, image_url, organizations(name))')
+        .select('*, gigs(id, title, cancelled_at, location, date_start, date_end, image_url, organizations(name))')
         .eq('volunteer_id', user.id)
         .eq('status', 'accepted');
       if (applicationId) query = query.eq('id', applicationId);
@@ -44,7 +45,7 @@ const GigCheckIn: React.FC = () => {
       setFailed(!!error);
       setBookings(
         ((data ?? []) as unknown as Booking[])
-          .filter(({ gigs }) => gigs && !isRemoteGig(gigs) && checkInState(gigs) !== 'over')
+          .filter(({ gigs }) => gigs && !gigs.cancelled_at && !isRemoteGig(gigs) && checkInState(gigs) !== 'over')
           .sort((a, b) => (a.gigs.date_start ?? '9').localeCompare(b.gigs.date_start ?? '9')),
       );
       setLoading(false);

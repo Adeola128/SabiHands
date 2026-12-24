@@ -82,11 +82,10 @@ const ReviewApplicants: React.FC = () => {
     if (!user) return;
     setIsMessaging(volunteerId);
     try {
-      // Check if conversation already exists for this gig
+      // Check if conversation already exists. Two people share one chat
       const { data: existing } = await supabase
         .from('conversations')
         .select('id')
-        .eq('gig_id', id)
         .or(`and(user1_id.eq.${user.id},user2_id.eq.${volunteerId}),and(user1_id.eq.${volunteerId},user2_id.eq.${user.id})`)
         .limit(1);
 
@@ -191,10 +190,10 @@ const ReviewApplicants: React.FC = () => {
       <div className="main-content">
         {justAccepted && (
           <div className="skin-note" role="status" style={{ maxWidth: 'none' }}>
-            <span>{justAccepted.name} is in, and we’ve told them. Say where to meet and what to bring.</span>
+            <span>We’ve told {justAccepted.name}. They have 3 days to say yes, then you’ll see them on your gig page.</span>
             <span className="links">
               <button type="button" onClick={() => handleMessageVolunteer(justAccepted.id)} disabled={isMessaging === justAccepted.id}>Message {justAccepted.name.split(' ')[0]}</button>
-              <button type="button" onClick={() => setActiveFilter('accepted')}>See who’s coming</button>
+              <button type="button" onClick={() => navigate(`/dashboard/org/gigs/${id}`)}>Open gig page</button>
             </span>
           </div>
         )}

@@ -200,9 +200,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
                 Applications
                 {location.pathname === '/dashboard/volunteer/applications' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
-              <Link to="/dashboard/volunteer/my-gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/my-gigs' ? 'active' : ''}`}>
+              <Link to="/dashboard/volunteer/my-gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname.startsWith('/dashboard/volunteer/my-gigs') ? 'active' : ''}`}>
                 My Gigs
-                {location.pathname === '/dashboard/volunteer/my-gigs' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                {location.pathname.startsWith('/dashboard/volunteer/my-gigs') && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/certificates" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/certificates' ? 'active' : ''}`}>
                 Certificates

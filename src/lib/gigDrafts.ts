@@ -5,7 +5,7 @@ export interface GigForm {
   location: string; date: string; time: string; duration: string; volunteers: string; skills: string; remote: boolean;
   coverImage: string; coverPicked: boolean;
   requireResume: string; requireLinkedin: string; requirePortfolio: string; requirePitch: string;
-  submissionFormats: string[]; submissionNotes: string;
+  submissionFormats: string[]; submissionNotes: string; doneWhen: string[]; briefFiles: string[];
 }
 
 export interface GigQuestion { id: string; text: string; required: boolean }
@@ -71,5 +71,7 @@ export const fromGigRow = (row: Record<string, any>): Partial<GigForm> => {
     requirePitch: row.pitch_requirement ?? 'optional',
     submissionFormats: row.submission_formats?.length ? row.submission_formats : ['text'],
     submissionNotes: row.submission_notes ?? '',
+    doneWhen: row.done_when ?? [],
+    briefFiles: row.brief_files ?? [],
   };
 };

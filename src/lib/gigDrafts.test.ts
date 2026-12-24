@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { coverForCategory } from './gigCovers';
 import { clearKeptGig, fromGigRow, hasContent, keepGig, readKeptGig, type GigForm } from './gigDrafts';
 
-const form = { title: '', type: 'skilled', category: '', description: '', location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false, coverImage: 'x', coverPicked: false, requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional', submissionFormats: ['text'], submissionNotes: '' } as GigForm;
+const form = { title: '', type: 'skilled', category: '', description: '', location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false, coverImage: 'x', coverPicked: false, requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional', submissionFormats: ['text'], submissionNotes: '', doneWhen: [], briefFiles: [] } as GigForm;
 
 describe('gig drafts', () => {
   beforeEach(() => localStorage.clear());

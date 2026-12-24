@@ -5,7 +5,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
 import { motion } from 'framer-motion';
 import CountUp from '../../components/CountUp';
-import { checkInState, getPlaces, gigClock, gigDate, isOver, isRemoteGig } from '../../lib/gigs';
+import { getPlaces, isOver } from '../../lib/gigs';
+import { PLACE_FIELDS, placeLine, placeState, toPlace } from '../../lib/place';
+import type { Place, PlaceState } from '../../lib/place';
 import NoGigs from '../../components/NoGigs';
 import GigCard from '../../components/GigCard';
 
@@ -13,7 +15,7 @@ const VolunteerDashboard: React.FC = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState({ gigsDone: 0, hours: 0, certs: 0, upcoming: 0, waiting: 0 });
-  const [nextGig, setNextGig] = useState<any>(null);
+  const [nextGig, setNextGig] = useState<{ place: Place; state: PlaceState } | null>(null);
   const [recommended, setRecommended] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,7 +35,7 @@ const VolunteerDashboard: React.FC = () => {
       const [mine, certs, openGigs] = await Promise.all([
         supabase
           .from('applications')
-          .select('id, status, gig_id, attendance(attended, hours), gigs(id, title, location, date_start, date_end)')
+          .select(PLACE_FIELDS)
           .eq('volunteer_id', user.id),
         supabase.from('certificates').select('id', { count: 'exact', head: true }).eq('volunteer_id', user.id),
         supabase
@@ -46,9 +48,12 @@ const VolunteerDashboard: React.FC = () => {
 
       const applications = (mine.data ?? []) as any[];
       const came = applications.flatMap((app) => app.attendance ?? []).filter((one: any) => one.attended);
+      // What needs them comes first, then what is coming up
       const upcoming = applications
-        .filter((app) => app.status === 'accepted' && app.gigs && !isOver(app.gigs) && ![app.attendance ?? []].flat().some((one: any) => one.attended))
-        .sort((a, b) => (a.gigs.date_start ?? '9').localeCompare(b.gigs.date_start ?? '9'));
+        .filter((app) => app.status === 'accepted')
+        .map((app) => ({ place: toPlace(app), state: placeState(toPlace(app)) }))
+        .filter(({ state }) => state.turn !== 'finished' && !['approved', 'missed'].includes(state.key))
+        .sort((a, b) => Number(b.state.turn === 'you') - Number(a.state.turn === 'you') || (a.state.due?.getTime() ?? Infinity) - (b.state.due?.getTime() ?? Infinity));
 
       setStats({
         gigsDone: came.length,
@@ -172,21 +177,12 @@ const VolunteerDashboard: React.FC = () => {
           transition={{ duration: 0.4, delay: 0.1 }}
         >
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '10px', color: 'var(--ink)' }}>{nextGig ? 'Your next gig' : 'No gig booked yet'}</h2>
-            {nextGig ? (
-              <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 14px', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--ink)' }}>{nextGig.gigs.title}</strong><br />
-                {gigDate(nextGig.gigs.date_start)}{nextGig.gigs.date_start && `, ${gigClock(nextGig.gigs.date_start)}`}
-              </p>
-            ) : (
-              <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 14px', lineHeight: 1.5 }}>When an organisation accepts you, the date shows here.</p>
-            )}
-            <Link
-              className="gig-action"
-              style={{ width: '100%' }}
-              to={!nextGig ? '/dashboard/volunteer/gigs' : !isRemoteGig(nextGig.gigs) && checkInState(nextGig.gigs) === 'open' ? `/dashboard/volunteer/check-in/${nextGig.id}` : `/dashboard/volunteer/gigs/${nextGig.gigs.id}`}
-            >
-              {!nextGig ? 'Find a gig' : !isRemoteGig(nextGig.gigs) && checkInState(nextGig.gigs) === 'open' ? 'Check in' : 'See the details'}
+            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '10px', color: 'var(--ink)' }}>{!nextGig ? 'No gig booked yet' : nextGig.state.turn === 'you' ? 'It’s your turn' : 'Your next gig'}</h2>
+            <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 14px', lineHeight: 1.5 }}>
+              {nextGig ? <><strong style={{ color: 'var(--ink)' }}>{nextGig.place.gig?.title}</strong><br />{placeLine(nextGig.place, nextGig.state)}</> : 'When an organisation accepts you, what to do next shows here.'}
+            </p>
+            <Link className="gig-action" style={{ width: '100%' }} to={nextGig ? `/dashboard/volunteer/my-gigs/${nextGig.place.id}` : '/dashboard/volunteer/gigs'}>
+              {!nextGig ? 'Find a gig' : nextGig.state.key === 'checkin' ? 'Check in' : 'Open gig'}
             </Link>
           </div>
         </motion.div>

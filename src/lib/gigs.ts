@@ -72,6 +72,12 @@ export const placesLeft = (needed?: number | null, taken?: number | null) => {
 /** True when the database does not have a column yet, because a migration has not been run. */
 export const isMissingColumn = (error: { code?: string } | null) => error?.code === 'PGRST204' || error?.code === '42703';
 
+/** What "done" means and the files volunteers need. Only gigs that end with work handed in have them. */
+export const briefFields = (form: { type: string; doneWhen: string[]; briefFiles: string[] }) => ({
+  done_when: form.type === 'skilled' ? form.doneWhen.map((one) => one.trim()).filter(Boolean) : [],
+  brief_files: form.type === 'skilled' ? form.briefFiles : [],
+});
+
 /** The answers from the posting form that the database can only save after the "make it real" migration. */
 export const extraGigFields = (form: { category: string; skills: string; volunteers: string }) => {
   const count = parseInt(form.volunteers, 10);

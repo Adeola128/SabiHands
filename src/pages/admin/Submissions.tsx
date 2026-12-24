@@ -13,7 +13,7 @@ export const workState = (one: ApplicationRow) => (one.work === 'pending' ? 'to_
 const FILTERS: Filter<ApplicationRow>[] = [
   { key: 'all', label: 'All', test: () => true },
   { key: 'review', label: 'To review', test: (one) => one.work === 'pending' },
-  { key: 'late', label: 'Waiting over 3 days', test: (one) => one.work === 'pending' && Date.now() - new Date(one.submitted_at ?? 0).getTime() > 3 * 86400000 },
+  { key: 'late', label: 'Ralvo steps in (5 days)', test: (one) => one.work === 'pending' && Date.now() - new Date(one.submitted_at ?? 0).getTime() > 5 * 86400000 },
   { key: 'changes', label: 'Changes asked for', test: (one) => one.work === 'rejected' },
   { key: 'approved', label: 'Approved', test: (one) => one.work === 'approved' },
   { key: 'missing', label: 'Ended, nothing handed in', test: missing },

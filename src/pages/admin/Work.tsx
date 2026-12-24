@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FileText, Link2 } from 'lucide-react';
 import { act, adminCall, dayTime } from '../../lib/admin';
 import type { ApplicationRow } from '../../lib/admin';
+import { readFile } from '../../lib/place';
 import { Tag } from './ui';
 
 const safe = (url: string) => /^https?:\/\//i.test(url);
@@ -22,7 +23,7 @@ export const WorkBox: React.FC<{ work: ApplicationRow | null; onClose: () => voi
   }, [work]);
   const answer = async (approve: boolean) => {
     setBusy(true);
-    const ok = await act(adminCall('review_work', { submission: work?.work_id, approve, comments: approve ? null : text }), approve ? 'Work approved' : 'Sent back for changes');
+    const ok = await act(adminCall('review_work', { submission: work?.work_id, approve, comments: approve ? null : text }), approve ? 'Approved. They have the certificate.' : 'Sent back for changes');
     setBusy(false);
     if (ok) {
       onDone();
@@ -41,7 +42,7 @@ export const WorkBox: React.FC<{ work: ApplicationRow | null; onClose: () => voi
           {(work.work_link || !!work.work_files?.length) && (
             <ul className="hq-docs">
               {work.work_link && <li>{safe(work.work_link) ? <a href={work.work_link} target="_blank" rel="noreferrer nofollow"><Link2 size={20} aria-hidden="true" />{work.work_link}</a> : work.work_link}</li>}
-              {work.work_files?.filter(safe).map((url, i) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><FileText size={20} aria-hidden="true" />File {i + 1}</a></li>)}
+              {work.work_files?.filter(safe).map(readFile).map((file) => <li key={file.url}><a href={file.url} target="_blank" rel="noreferrer"><FileText size={20} aria-hidden="true" />{file.name}{file.size && ` (${file.size})`}</a></li>)}
             </ul>
           )}
           {work.work_feedback && <p className="hq-tell"><b>{work.work === 'rejected' ? 'Changes asked for:' : 'Said last time:'}</b> {work.work_feedback}</p>}
@@ -53,11 +54,11 @@ export const WorkBox: React.FC<{ work: ApplicationRow | null; onClose: () => voi
             ) : (
               <>
                 {work.work === 'pending' && <button type="button" className="hq-btn" onClick={() => setAsking(true)}>Ask for changes</button>}
-                <button type="button" className="hq-btn go" disabled={busy} onClick={() => answer(true)}>Approve</button>
+                <button type="button" className="hq-btn go" disabled={busy} onClick={() => answer(true)}>Approve and give certificate</button>
               </>
             )}
           </div>
-          {work.work === 'pending' && !asking && <p className="hq-soft">{work.org_name} usually decides this. The volunteer gets an email either way.</p>}
+          {work.work === 'pending' && !asking && <p className="hq-soft">{work.org_name} usually decides this. If you approve it, the volunteer gets the certificate straight away.</p>}
         </form>
       )}
     </dialog>

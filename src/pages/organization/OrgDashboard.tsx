@@ -240,7 +240,7 @@ const OrgDashboard: React.FC = () => {
                       </div>
                     </div>
                     <div style={{ padding: '16px 20px 16px 8px', display: 'flex', gap: '8px', flexShrink: 0 }}>
-                      <Link to={`/dashboard/org/gigs/${s.gig_id}/submissions`} className="gig-action" style={{ textDecoration: 'none', padding: '8px 16px', fontSize: '13px', background: 'var(--teal-600)', color: 'white', border: 'none' }}>Review Work</Link>
+                      <Link to={`/dashboard/org/gigs/${s.gig_id}/volunteers/${s.application_id}`} className="gig-action" style={{ textDecoration: 'none', padding: '8px 16px', fontSize: '13px', background: 'var(--teal-600)', color: 'white', border: 'none' }}>Review Work</Link>
                     </div>
                   </div>
                 )

@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
-import { extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
+import { briefFields, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { generateSlug } from '../../utils/slug';
 import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
 import { clearKeptGig, fromGigRow, hasContent, keepGig, readKeptGig, type GigForm, type GigQuestion } from '../../lib/gigDrafts';
+import { BriefFields } from '../../components/gig/BriefFields';
 import LoadingScreen from '../../components/LoadingScreen';
 import VerifyNotice from '../../components/VerifyNotice';
 import './PostGig.css';
@@ -20,7 +21,7 @@ const BLANK: GigForm = {
   location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
   coverImage: coverForCategory(''), coverPicked: false,
   requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
-  submissionFormats: ['text'], submissionNotes: '',
+  submissionFormats: ['text'], submissionNotes: '', doneWhen: [], briefFiles: [],
 };
 
 const PostGig: React.FC = () => {
@@ -163,7 +164,7 @@ const PostGig: React.FC = () => {
       if (questionsError) throw questionsError;
     };
     if (draftId) await writeQuestions(draftId);
-    let { data: gig, error: saveError } = await write({ ...gigFields, ...extraGigFields(form) });
+    let { data: gig, error: saveError } = await write({ ...gigFields, ...extraGigFields(form), ...briefFields(form) });
     if (isMissingColumn(saveError)) ({ data: gig, error: saveError } = await write(gigFields));
     if (saveError || !gig) throw saveError ?? new Error('The gig wasn’t saved.');
     if (!draftId) await writeQuestions(gig.id);
@@ -689,6 +690,8 @@ const PostGig: React.FC = () => {
                     onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} 
                   />
                 </div>
+
+                <BriefFields doneWhen={form.doneWhen} files={form.briefFiles} onDoneWhen={(list) => update('doneWhen', list)} onFiles={(change) => setForm((prev) => ({ ...prev, briefFiles: change(prev.briefFiles) }))} />
 
                 <div style={{ marginTop: '32px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <button onClick={() => goTo(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>

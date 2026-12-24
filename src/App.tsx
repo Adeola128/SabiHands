@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MainLayout from './layouts/MainLayout';
 import MinimalProfileLayout from './layouts/MinimalProfileLayout';
@@ -44,12 +44,12 @@ const MyCertificates = React.lazy(() => import('./pages/volunteer/MyCertificates
 const CertificateDetail = React.lazy(() => import('./pages/volunteer/CertificateDetail'));
 const VolunteerProfile = React.lazy(() => import('./pages/volunteer/VolunteerProfile'));
 const EditProfile = React.lazy(() => import('./pages/volunteer/EditProfile'));
-const SubmitWork = React.lazy(() => import('./pages/volunteer/SubmitWork'));
+const GigPage = React.lazy(() => import('./pages/volunteer/GigPage'));
 const OrgDashboard = React.lazy(() => import('./pages/organization/OrgDashboard'));
 const ManageGigs = React.lazy(() => import('./pages/organization/ManageGigs'));
 const PostGig = React.lazy(() => import('./pages/organization/PostGig'));
 const EditGig = React.lazy(() => import('./pages/organization/EditGig'));
-const ReviewSubmissions = React.lazy(() => import('./pages/organization/ReviewSubmissions'));
+const VolunteerWork = React.lazy(() => import('./pages/organization/VolunteerWork'));
 const OrgGigDetail = React.lazy(() => import('./pages/organization/OrgGigDetail'));
 const ReviewApplicants = React.lazy(() => import('./pages/organization/ReviewApplicants'));
 const VolunteerDetailOrg = React.lazy(() => import('./pages/organization/VolunteerDetailOrg'));
@@ -92,6 +92,9 @@ import PermissionDenied from './pages/system/PermissionDenied';
 import Maintenance from './pages/system/Maintenance';
 
 const SupportChatWidget = React.lazy(() => import('./components/SupportChatWidget'));
+
+/** Addresses in emails we already sent keep working */
+const OldLink: React.FC<{ to: (params: Record<string, string | undefined>) => string }> = ({ to }) => <Navigate to={to(useParams())} replace />;
 
 const App: React.FC = () => {
   return (
@@ -164,7 +167,8 @@ const App: React.FC = () => {
           <Route path="applications" element={<MyApplications />} />
           <Route path="invitations" element={<VolunteerInvitations />} />
           <Route path="my-gigs" element={<MyGigs />} />
-          <Route path="gigs/:applicationId/submit" element={<SubmitWork />} />
+          <Route path="my-gigs/:applicationId" element={<GigPage />} />
+          <Route path="gigs/:applicationId/submit" element={<OldLink to={({ applicationId }) => `/dashboard/volunteer/my-gigs/${applicationId}?do=send`} />} />
           <Route path="check-in" element={<GigCheckIn />} />
           <Route path="check-in/:applicationId" element={<GigCheckIn />} />
           <Route path="certificates" element={<MyCertificates />} />
@@ -191,7 +195,8 @@ const App: React.FC = () => {
           <Route path="gigs/new" element={<PostGig />} />
           <Route path="gigs/:id" element={<OrgGigDetail />} />
           <Route path="gigs/:id/edit" element={<EditGig />} />
-          <Route path="gigs/:id/submissions" element={<ReviewSubmissions />} />
+          <Route path="gigs/:id/submissions" element={<OldLink to={({ id }) => `/dashboard/org/gigs/${id}`} />} />
+          <Route path="gigs/:id/volunteers/:applicationId" element={<VolunteerWork />} />
           <Route path="gigs/:id/applicants" element={<ReviewApplicants />} />
           <Route path="gigs/:id/attendance" element={<MarkAttendance />} />
           <Route path="gigs/:id/certificates" element={<IssueCertificates />} />

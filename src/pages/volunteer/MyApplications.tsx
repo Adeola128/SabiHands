@@ -187,8 +187,8 @@ const MyApplications: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', gap: '12px' }}>
-                    <Link to={`/dashboard/volunteer/gigs/${app.gigs?.id}`} className="gig-action" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{app.status === 'accepted' ? 'See the date and place' : 'View Gig Details'}</Link>
-                    {(app.status === 'pending' || app.status === 'accepted') && (
+                    <Link to={app.status === 'accepted' ? `/dashboard/volunteer/my-gigs/${app.id}` : `/dashboard/volunteer/gigs/${app.gigs?.id}`} className="gig-action" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{app.status === 'accepted' ? 'Open your gig page' : 'View Gig Details'}</Link>
+                    {app.status === 'pending' && (
                       <button 
                         onClick={() => { setWithdrawAppId(app.id); setWithdrawModalOpen(true); }} 
                         className="gig-action" 

@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fromRalvo, notAllowed } from "../_shared/guard.ts";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { adminInvite, teamInvite } from "../_shared/emails.ts";
+import { adminInvite, firstName, gigNotice, teamInvite } from "../_shared/emails.ts";
 import { handle as auth } from "./auth.ts";
 import { handle as applicationAccepted } from "./application-accepted.ts";
 import { handle as applicationDeclined } from "./application-declined.ts";
@@ -28,6 +28,15 @@ const invite = (build: (details: any) => { subject: string; html: string }) => a
   return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
 };
 
+/** One short email about a gig in progress. The database sends everything it needs, so nothing is looked up here. */
+const notice = async (req: Request) => {
+  const details = await req.json();
+  const mail = gigNotice({ ...details, name: firstName(details.name) });
+  if (!mail || !details.to) return new Response(JSON.stringify({ error: "Nothing to send" }), { status: 400 });
+  await sendBrevoEmail(details.to, details.name || "Ralvo member", mail.subject, mail.html);
+  return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
+};
+
 const emails: Record<string, (req: Request) => Promise<Response>> = {
   "application-accepted": applicationAccepted,
   "application-declined": applicationDeclined,
@@ -43,6 +52,7 @@ const emails: Record<string, (req: Request) => Promise<Response>> = {
   "submission-reviewed": submissionReviewed,
   "welcome": welcome,
   "deadline-reminder": deadlineReminder,
+  "gig-notice": notice,
   "team-invite": invite(teamInvite),
   "admin-invite": invite((details) => adminInvite(details.link)),
 };

@@ -18,6 +18,7 @@ export const handle = async (req: Request): Promise<Response> => {
       .from('gigs')
       .select('id, title, date_end, organization_id')
       .eq('status', 'published')
+      .eq('type', 'physical') // work that is handed in has its own date for each person; gig_clock() reminds them
       .lte('date_end', in48Hours.toISOString())
       .gt('date_end', now.toISOString());
 

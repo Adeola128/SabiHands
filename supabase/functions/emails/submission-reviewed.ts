@@ -52,6 +52,7 @@ export const handle = async (req: Request): Promise<Response> => {
       orgName,
       approved: status === 'approved',
       feedback: record.feedback,
+      applicationId: record.application_id,
     });
 
     const result = await sendBrevoEmail(volUser.email, volunteerName, subject, html);

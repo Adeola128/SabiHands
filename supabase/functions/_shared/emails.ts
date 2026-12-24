@@ -419,22 +419,54 @@ export const invitedToGig = (name: string, orgName: string, gigTitle: string) =>
   why: VOL_WHY,
 });
 
-export const applicationAccepted = (o: { name: string; gigTitle: string; orgName: string; date?: string | null; location?: string | null; url?: string | null }) => layout({
+export const applicationAccepted = (o: { name: string; gigTitle: string; orgName: string; date?: string | null; location?: string | null; url?: string | null; skilled?: boolean; due?: string | null; answerBy?: string | null }) => layout({
   subject: `You're in: ${o.gigTitle}`,
-  preview: `${o.orgName} picked you. Here's what to do next.`,
+  preview: `${o.orgName} picked you. Say yes to keep your place.`,
   headline: `You're in${comma(o.name)}!`,
   pic: 'accepted',
   alt: 'A young woman in a boat, smiling at good news on her phone',
-  body: p(`<b>${esc(o.orgName)}</b> read your application and picked you.`)
-    + facts([['When', o.date], ['Where', o.location], ['With', o.orgName]], esc(o.gigTitle))
-    + button('See the gig details', o.url || `${SITE}/dashboard/volunteer/my-gigs`)
-    + steps([
-      ['Check the date, the place and who to ask for', 'Save the contact before you leave home.'],
-      ['Plan your way home too', "And tell someone where you'll be."],
-      ["Can't make it any more?", 'Tell them early. Someone else can take your place.'],
-    ]),
+  body: p(`<b>${esc(o.orgName)}</b> read your application and picked you. Are you still free?`)
+    + facts([['Answer by', niceDate(o.answerBy)], ...(o.skilled ? [['Work due', niceDate(o.due)]] : [['When', o.date], ['Where', o.location]]) as Array<[string, string]>, ['With', o.orgName]], esc(o.gigTitle))
+    + button('Say yes or no', o.url || `${SITE}/dashboard/volunteer/my-gigs`)
+    + small("If you don't answer in time, your place goes to someone else. Not free any more? Say no, and they can ask the next person."),
   why: VOL_WHY,
 });
+
+/* ------------------------------------------------- the gig page, for both sides */
+
+/** The short emails about a gig in progress. Null when we have nothing to say about it. */
+export const gigNotice = (o: { kind: string; name: string; gigTitle: string; orgName: string; volunteerName?: string | null; gigId: string; applicationId: string; day?: string; why?: string; reason?: string }) => {
+  const mine = `${SITE}/dashboard/volunteer/my-gigs/${encodeURIComponent(o.applicationId)}`;
+  const theirs = `${SITE}/dashboard/org/gigs/${encodeURIComponent(o.gigId)}`;
+  const place = `${theirs}/volunteers/${encodeURIComponent(o.applicationId)}`;
+  const gig = `<b>${esc(o.gigTitle)}</b>`;
+  const org = `<b>${esc(o.orgName)}</b>`;
+  const who = `<b>${esc(o.volunteerName || 'Your volunteer')}</b>`;
+  const short = o.volunteerName ? firstName(o.volunteerName) : 'Your volunteer';
+  const day = o.day ? esc(o.day) : '';
+  const LEFT: Record<string, string> = { not_free: "They aren't free any more.", no_time: "They don't have the time now.", not_well: "They aren't well.", not_expected: "It wasn't what they expected.", no_answers: "They didn't get answers to their messages.", private: 'They kept the reason private.' };
+  const say = (subject: string, headline: string, words: string, action: [string, string], extra = '', forOrg = false) => layout({
+    subject, preview: words.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"'), headline, tone: 'navy', body: p(words) + extra + button(action[0], action[1]), why: forOrg ? ORG_WHY : VOL_WHY,
+  });
+  switch (o.kind) {
+    case 'confirm_soon': return say(`Are you still free? ${o.gigTitle}`, 'One day left to say yes.', `${org} is holding a place for you on ${gig}. Say yes today, or it goes to someone else.`, ['Say yes or no', mine]);
+    case 'place_closed': return o.reason === 'late'
+      ? say(`Your place on ${o.gigTitle}`, 'Your place went to someone else.', `Nothing came for ${gig} 3 days after the deadline, so ${org} gave your place to someone else. If something happened, you can still message them.`, ['Find another gig', `${SITE}/dashboard/volunteer/gigs`])
+      : say(`Your place on ${o.gigTitle}`, 'Your place was given back.', `We didn't hear from you in 3 days, so ${org} can offer your place on ${gig} to someone else. Next time, one tap keeps it.`, ['Find another gig', `${SITE}/dashboard/volunteer/gigs`]);
+    case 'time_asked': return say(`${short} needs more time: ${o.gigTitle}`, `${short} needs more time.`, `${who} wants until <b>${day}</b> to finish ${gig}. If you don't answer in 2 days, they get the new date.`, ['Answer them', place], line(o.why) ? note('What they said', esc(o.why)) : '', true);
+    case 'time_given': return say(`You have until ${o.day}: ${o.gigTitle}`, 'You have more time.', `Send your work for ${gig} by <b>${day}</b>.`, ['Open the gig', mine]);
+    case 'time_refused': return say(`About your new date: ${o.gigTitle}`, 'They need it on time.', `${org} can't move the date for ${gig}. It's still <b>${day}</b>. If you can't make it, tell them now so they can plan.`, ['Open the gig', mine]);
+    case 'work_due': return say(`Due ${o.day}: ${o.gigTitle}`, 'Your work is due soon.', `Send your work for ${gig} by <b>${day}</b>. Need longer? Ask for more time before then.`, ['Send my work', mine]);
+    case 'work_late': return say(`Your work is late: ${o.gigTitle}`, 'You can still send it.', `Your work for ${gig} was due on <b>${day}</b>. Send it now, or tell ${org} when it will come. After 3 days they can give your place to someone else.`, ['Send it or give a new date', mine]);
+    case 'volunteer_left': return say(`${short} left ${o.gigTitle}`, `${short} can't do it.`, `${who} left ${gig}. ${LEFT[o.reason ?? ''] ?? ''} Their place is open again.`, ['Open the gig', theirs], '', true);
+    case 'work_waiting': return say(`${short} is waiting: ${o.gigTitle}`, `${short} is waiting for you.`, `${who} sent work for ${gig} 3 days ago. Please check it by <b>${day}</b>.`, ['Check the work', place], '', true);
+    case 'work_overdue': return say(`${short} has waited 5 days: ${o.gigTitle}`, 'Please check this work.', `${who} sent work for ${gig} more than 5 days ago and hasn't heard back. Our team is now helping. You can still answer yourself, and it only takes a minute.`, ['Check the work', place], '', true);
+    case 'ralvo_helping': return say(`We're helping with ${o.gigTitle}`, "We've stepped in.", `${org} hasn't checked your work for ${gig} yet, so we're contacting them. If we can't reach them, our team checks it. If it's good, you still get your certificate.`, ['See your gig', mine]);
+    case 'gig_changed': return say(`Your gig changed: ${o.gigTitle}`, 'Is it still okay?', `${org} changed ${gig}.${day ? ` The new date is <b>${day}</b>.` : ''} See what's new and say if you can still do it.`, ['See what changed', mine]);
+    case 'gig_cancelled': return say(`Cancelled: ${o.gigTitle}`, 'This gig was cancelled.', `${org} cancelled ${gig}. It doesn't count against you.`, ['Open the gig', mine], line(o.why) ? note('What they said', esc(o.why)) : '');
+    default: return null;
+  }
+};
 
 export const applicationDeclined = (o: { name: string; gigTitle: string; orgName: string; url?: string | null }) => layout({
   subject: `About your application: ${o.gigTitle}`,
@@ -462,7 +494,7 @@ export const deadlineReminder = (o: { name: string; gigTitle: string; gigId: str
   why: 'You got this because you were accepted for this gig.',
 });
 
-export const workReviewed = (o: { name: string; gigTitle: string; orgName: string; approved: boolean; feedback?: string | null }) => o.approved
+export const workReviewed = (o: { name: string; gigTitle: string; orgName: string; approved: boolean; feedback?: string | null; applicationId?: string }) => o.approved
   ? layout({
     subject: `Approved: your work on ${o.gigTitle}`,
     preview: `${o.orgName} checked your work and said yes.`,
@@ -483,7 +515,7 @@ export const workReviewed = (o: { name: string; gigTitle: string; orgName: strin
       + (line(o.feedback)
         ? note('What they said', esc(o.feedback))
         : note("They didn't leave a note", 'Send them a message and ask what to change before you send it again.'))
-      + button('Fix it and send again', `${SITE}/dashboard/volunteer/my-gigs`),
+      + button('Fix it and send again', `${SITE}/dashboard/volunteer/my-gigs${o.applicationId ? `/${encodeURIComponent(o.applicationId)}` : ''}`),
     why: VOL_WHY,
   });
 

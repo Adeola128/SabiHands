@@ -23,6 +23,7 @@ const GigDetail: React.FC = () => {
   const [gig, setGig] = useState<any>(null);
   const [taken, setTaken] = useState<number | null>(null);
   const [myStatus, setMyStatus] = useState('');
+  const [myId, setMyId] = useState('');
   const [loading, setLoading] = useState(true);
   const [isMessaging, setIsMessaging] = useState(false);
 
@@ -54,11 +55,12 @@ const GigDetail: React.FC = () => {
       const [places, mine] = await Promise.all([
         getPlaces([data.id]),
         user
-          ? supabase.from('applications').select('status').eq('gig_id', data.id).eq('volunteer_id', user.id).limit(1)
+          ? supabase.from('applications').select('id, status').eq('gig_id', data.id).eq('volunteer_id', user.id).limit(1)
           : Promise.resolve({ data: [] }),
       ]);
       if (places) setTaken(places[data.id] ?? 0);
       setMyStatus(mine.data?.[0]?.status ?? '');
+      setMyId(mine.data?.[0]?.id ?? '');
     };
 
     fetchGig();
@@ -72,11 +74,10 @@ const GigDetail: React.FC = () => {
     setIsMessaging(true);
     try {
       const orgUserId = gig.organizations.user_id;
-      // Check if conversation already exists for this gig
+      // Check if conversation already exists. Two people share one chat
       const { data: existing } = await supabase
         .from('conversations')
         .select('id')
-        .eq('gig_id', gig.id)
         .or(`and(user1_id.eq.${user.id},user2_id.eq.${orgUserId}),and(user1_id.eq.${orgUserId},user2_id.eq.${user.id})`)
         .limit(1);
 
@@ -108,7 +109,8 @@ const GigDetail: React.FC = () => {
 
   const remote = isRemoteGig(gig);
   const org = gig.organizations;
-  const over = isOver(gig) || gig.status !== 'published';
+  const accepted = myStatus === 'accepted';
+  const over = !accepted && (isOver(gig) || gig.status !== 'published');
   const places = placesLeft(gig.volunteers_needed, taken);
   const full = places === 'All places taken';
   const applied = !!ANSWERS[myStatus];
@@ -128,7 +130,7 @@ const GigDetail: React.FC = () => {
               {over
                 ? 'It has ended or the organisation closed it.'
                 : applied
-                  ? 'You can follow it from your applications.'
+                  ? accepted ? 'Everything you need for it is on your gig page.' : 'You can follow it from your applications.'
                   : full
                     ? 'You can still message them and ask if a place opens.'
                     : places || 'Tell them who you are and why you’d like to help.'}
@@ -141,8 +143,8 @@ const GigDetail: React.FC = () => {
             )}
 
             {applied || over ? (
-              <Link to={applied ? (myStatus === 'accepted' ? '/dashboard/volunteer/my-gigs' : '/dashboard/volunteer/applications') : '/dashboard/volunteer/gigs'} className="gig-action" style={{ width: '100%', marginBottom: '12px' }}>
-                {applied ? (myStatus === 'accepted' ? 'Open my gigs' : 'See my application') : 'See open gigs'}
+              <Link to={applied ? (accepted ? `/dashboard/volunteer/my-gigs/${myId}` : '/dashboard/volunteer/applications') : '/dashboard/volunteer/gigs'} className="gig-action" style={{ width: '100%', marginBottom: '12px' }}>
+                {applied ? (accepted ? 'Open your gig page' : 'See my application') : 'See open gigs'}
               </Link>
             ) : (
               !full && (
