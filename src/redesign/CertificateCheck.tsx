@@ -24,9 +24,10 @@ export const CertificateCheck: React.FC<{ asPage?: boolean; startWith?: string }
     setMessage('Checking.');
     try {
       const result = await findCertificate(wanted);
-      setFound(result);
-      setMessage(result ? 'This one is real. See the details on the card.' : 'We don’t have a certificate with that code. Check it and try again.');
-      if (result && window.innerWidth < 1060) card.current?.scrollIntoView?.({ block: 'center' });
+      const real = result && !result.cancelled ? result : null;
+      setFound(real);
+      setMessage(result?.cancelled ? 'This certificate was cancelled. It doesn’t count as proof any more.' : result ? 'This one is real. See the details on the card.' : 'We don’t have a certificate with that code. Check it and try again.');
+      if (real && window.innerWidth < 1060) card.current?.scrollIntoView?.({ block: 'center' });
     } catch (error) {
       console.error('Could not check the certificate', error);
       setMessage('We couldn’t check that just now. Try again in a moment.');

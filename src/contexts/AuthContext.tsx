@@ -24,6 +24,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(session?.user ?? null);
       
       if (session?.user) {
+        // Counts one visit a day, so HQ can tell how many people use Ralvo and who comes back
+        const today = `${session.user.id} ${new Date().toDateString()}`;
+        try {
+          if (localStorage.getItem('ralvo_seen') !== today) {
+            localStorage.setItem('ralvo_seen', today);
+            void supabase.rpc('i_was_here').then(({ error }) => error && localStorage.removeItem('ralvo_seen'));
+          }
+        } catch {
+          // The browser blocks storage: skip the count
+        }
         // Sync any pending onboarding data
         let currentMetadata = session.user.user_metadata;
         const pendingData = localStorage.getItem('pendingOnboardingData');

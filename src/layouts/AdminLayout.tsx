@@ -1,85 +1,233 @@
-import React, { useState } from 'react';
-import { Outlet, Link, useLocation, Navigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, History, House, Inbox, Lightbulb, LogOut, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import './AdminLayout.css';
+import { adminCall } from '../lib/admin';
+import type { Overview } from '../lib/admin';
+import { Logo } from '../redesign/parts';
+import '../redesign/base.css';
+import '../pages/admin/hq.css';
 
-const AdminLayout: React.FC = () => {
-  const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, role, loading } = useAuth();
+const GROUPS = [
+  { name: '', items: [{ to: '/hq', label: 'Home', icon: House }] },
+  {
+    name: 'Manage',
+    items: [
+      { to: '/hq/people', label: 'People', icon: Users },
+      { to: '/hq/organisations', label: 'Organisations', icon: Building2, count: 'verify' },
+      { to: '/hq/gigs', label: 'Gigs', icon: Briefcase },
+      { to: '/hq/applications', label: 'Applications', icon: ClipboardList },
+      { to: '/hq/certificates', label: 'Certificates', icon: Award },
+    ],
+  },
+  {
+    name: 'Look after',
+    items: [
+      { to: '/hq/inbox', label: 'Inbox', icon: Inbox, count: 'inbox' },
+      { to: '/hq/community', label: 'Community', icon: MessagesSquare, count: 'reports' },
+    ],
+  },
+  {
+    name: 'Product',
+    items: [
+      { to: '/hq/product', label: 'Numbers', icon: ChartNoAxesColumn },
+      { to: '/hq/ideas', label: 'Ideas', icon: Lightbulb },
+    ],
+  },
+  {
+    name: 'Ralvo team',
+    items: [
+      { to: '/hq/admins', label: 'Admins', icon: ShieldCheck },
+      { to: '/hq/activity', label: 'Activity log', icon: History },
+    ],
+  },
+] as const;
 
-  if (loading) return <div>Loading HQ portal...</div>;
-  if (!user || role !== 'admin') {
-    // If not logged in, or logged in but not admin, kick to secure login
-    return <Navigate to="/hq-login" replace />;
-  }
+interface Hit { kind: string; id: string; title: string; detail: string }
+const PAGE: Record<string, string> = { person: 'people', organisation: 'organisations', gig: 'gigs', certificate: 'people' };
 
-  const navItems = [
-    { path: '/hq', label: 'Dashboard', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> },
-    { path: '/hq/org-verification', label: 'Verification Queue', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> },
-    { path: '/hq/users', label: 'User Management', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> },
-    { path: '/hq/gig-moderation', label: 'Gig Moderation', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> },
-    { path: '/hq/certificates', label: 'Certificate Registry', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/></svg> },
-    { path: '/hq/support', label: 'Support & Disputes', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> },
-    { path: '/hq/reports', label: 'Reports & Analytics', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z"/></svg> },
-  ];
+const SearchAll: React.FC = () => {
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [words, setWords] = useState('');
+  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(0);
+
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+      }
+    };
+    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener('keydown', keys);
+    window.addEventListener('pointerdown', outside);
+    return () => {
+      window.removeEventListener('keydown', keys);
+      window.removeEventListener('pointerdown', outside);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (words.trim().length < 2) {
+      setHits(null);
+      return;
+    }
+    let old = false;
+    const timer = setTimeout(async () => {
+      const found = await adminCall<Hit[]>('admin_search', { words }).catch(() => []);
+      if (old) return;
+      setHits(found);
+      setAt(0);
+    }, 200);
+    return () => {
+      old = true;
+      clearTimeout(timer);
+    };
+  }, [words]);
+
+  const go = (hit: Hit) => {
+    setOpen(false);
+    setWords('');
+    navigate(`/hq/${PAGE[hit.kind]}/${hit.id}`);
+  };
+  const showing = open && hits !== null;
 
   return (
-    <div className="admin-layout">
-      {/* Sidebar */}
-      <aside className={`admin-sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
-        <div className="admin-sidebar-header">
-          <Link to="/hq" className="admin-sidebar-logo">
-            Ralvo HQ
-          </Link>
-          <span className="admin-sidebar-badge">Internal</span>
-        </div>
+    <div className="hq-search" ref={box}>
+      <Search size={20} aria-hidden="true" />
+      <input
+        ref={input} type="search" value={words} placeholder={window.innerWidth < 640 ? 'Search everything' : 'Find a person, organisation, gig or certificate'} role="combobox" aria-label="Search everything"
+        aria-expanded={showing} aria-controls="hq-hits" aria-activedescendant={showing && hits.length ? `hq-hit-${at}` : undefined}
+        onFocus={() => setOpen(true)}
+        onChange={(e) => {
+          setWords(e.target.value);
+          setOpen(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false);
+          if (!showing || !hits.length) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            setAt((at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length);
+          }
+          if (e.key === 'Enter') go(hits[at]);
+        }}
+      />
+      <kbd>Ctrl K</kbd>
+      {showing && (
+        <ul id="hq-hits" role="listbox">
+          {hits.length === 0 && <li className="none">Nobody and nothing called that.</li>}
+          {hits.map((hit, i) => (
+            <li key={hit.kind + hit.id} id={`hq-hit-${i}`} role="option" aria-selected={i === at} onPointerEnter={() => setAt(i)} onClick={() => go(hit)}>
+              <span><b>{hit.title}</b><small>{hit.detail}</small></span><em>{hit.kind}</em>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 
-        <nav className="admin-nav">
-          {navItems.map(item => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`admin-nav-item ${location.pathname === item.path ? 'active' : ''}`}
-              onClick={() => setMobileOpen(false)}
-            >
-              {item.icon}
-              {item.label}
-            </Link>
+const AdminLayout: React.FC = () => {
+  const { user, loading, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [todo, setTodo] = useState<Partial<Overview['todo']>>({});
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    // The database decides who is an admin, never the copy of the role kept in the browser
+    adminCall<boolean>('is_admin').then(setAllowed).catch(() => setAllowed(false));
+  }, [userId]);
+
+  const count = useCallback(() => {
+    adminCall<Overview>('admin_overview').then((now) => setTodo(now.todo)).catch(console.error);
+  }, []);
+  useEffect(() => {
+    if (!allowed) return;
+    count();
+    window.addEventListener('hq-changed', count);
+    return () => window.removeEventListener('hq-changed', count);
+  }, [allowed, count]);
+
+  useEffect(() => {
+    setMenu(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    window.addEventListener('keydown', close);
+    document.body.style.overflow = 'hidden'; // The page behind the menu shouldn't scroll
+    return () => {
+      window.removeEventListener('keydown', close);
+      document.body.style.overflow = '';
+    };
+  }, [menu]);
+
+  if (!loading && !user) return <Navigate to="/hq-login" replace />;
+  if (loading || allowed === null) return <div className="hq hq-full"><div className="hq-wait" role="status" aria-label="Opening HQ"><i /><i /><i /></div></div>;
+  if (!allowed) {
+    return (
+      <div className="hq hq-full">
+        <div className="hq-card hq-empty">
+          <h1>This account can’t open HQ</h1>
+          <p>{user?.email} isn’t a Ralvo admin. Ask an admin to add you, or sign in with another account.</p>
+          <div className="hq-actions">
+            <Link className="hq-btn quiet" to="/">Go to Ralvo</Link>
+            <button className="hq-btn" onClick={signOut}>Use another account</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="hq">
+      <a className="hq-skip" href="#hq-main">Skip to the page</a>
+      <aside className={`hq-side${menu ? ' open' : ''}`}>
+        <div className="hq-logo"><Link to="/hq" aria-label="Ralvo HQ home"><Logo tone="light" height={32} /></Link><span>HQ</span>
+          <button className="hq-close" onClick={() => setMenu(false)} aria-label="Close menu"><X size={24} aria-hidden="true" /></button>
+        </div>
+        <nav aria-label="HQ">
+          {GROUPS.map((group) => (
+            <div key={group.name}>
+              {group.name && <h2>{group.name}</h2>}
+              {group.items.map((item) => {
+                const waiting = 'count' in item ? todo[item.count] : 0;
+                return (
+                  <NavLink key={item.to} to={item.to} end={item.to === '/hq'}>
+                    <item.icon size={20} aria-hidden="true" />{item.label}
+                    {!!waiting && <span aria-label={`${waiting} waiting`}>{waiting}</span>}
+                  </NavLink>
+                );
+              })}
+            </div>
           ))}
         </nav>
+        <div className="hq-me">
+          <p title={user?.email}>{user?.email}</p>
+          <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={18} aria-hidden="true" />Open the website</a>
+          <button onClick={signOut}><LogOut size={18} aria-hidden="true" />Sign out</button>
+        </div>
       </aside>
-
-      {/* Main Content */}
-      <div className="admin-main-wrapper">
-        <header className="admin-topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <button 
-              className="mobile-menu-btn" 
-              style={{ display: 'none' }} // Would be shown on mobile via CSS
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-            <div className="admin-topbar-search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" placeholder="Search anything (CMD+K)..." />
-            </div>
-          </div>
-          
-          <div className="admin-user-menu">
-            <div className="admin-avatar">A</div>
-            <div style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>Admin User</div>
-          </div>
-        </header>
-
-        <main className="admin-content">
-          <Outlet />
-        </main>
+      {menu && <button className="hq-shade" onClick={() => setMenu(false)} aria-label="Close menu" />}
+      <div className="hq-body">
+        <div className="hq-top">
+          <button className="hq-menu" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}><Menu size={24} aria-hidden="true" /></button>
+          <SearchAll />
+        </div>
+        <main id="hq-main" tabIndex={-1}><Outlet /></main>
       </div>
     </div>
   );
 };
 
 export default AdminLayout;
-

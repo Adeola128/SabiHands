@@ -71,13 +71,21 @@ import VerifyNGO from './pages/public/guides/VerifyNGO';
 
 import AdminLogin from './pages/auth/AdminLogin';
 const AdminLayout = React.lazy(() => import('./layouts/AdminLayout'));
-const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard'));
-const OrgVerificationQueue = React.lazy(() => import('./pages/admin/OrgVerificationQueue'));
-const UserManagement = React.lazy(() => import('./pages/admin/UserManagement'));
-const GigModeration = React.lazy(() => import('./pages/admin/GigModeration'));
-const CertificateRegistry = React.lazy(() => import('./pages/admin/CertificateRegistry'));
-const SupportDisputes = React.lazy(() => import('./pages/admin/SupportDisputes'));
-const ReportsAnalytics = React.lazy(() => import('./pages/admin/ReportsAnalytics'));
+const HqHome = React.lazy(() => import('./pages/admin/Home'));
+const HqPeople = React.lazy(() => import('./pages/admin/People'));
+const HqPerson = React.lazy(() => import('./pages/admin/PersonPage'));
+const HqOrganisations = React.lazy(() => import('./pages/admin/Organisations'));
+const HqOrganisation = React.lazy(() => import('./pages/admin/OrganisationPage'));
+const HqGigs = React.lazy(() => import('./pages/admin/Gigs'));
+const HqGig = React.lazy(() => import('./pages/admin/GigPage'));
+const HqApplications = React.lazy(() => import('./pages/admin/Applications'));
+const HqCertificates = React.lazy(() => import('./pages/admin/Certificates'));
+const HqInbox = React.lazy(() => import('./pages/admin/Inbox'));
+const HqCommunity = React.lazy(() => import('./pages/admin/Community'));
+const HqProduct = React.lazy(() => import('./pages/admin/Product'));
+const HqIdeas = React.lazy(() => import('./pages/admin/Ideas'));
+const HqAdmins = React.lazy(() => import('./pages/admin/Admins'));
+const HqActivity = React.lazy(() => import('./pages/admin/Activity'));
 
 import PermissionDenied from './pages/system/PermissionDenied';
 import Maintenance from './pages/system/Maintenance';
@@ -195,13 +203,27 @@ const App: React.FC = () => {
         {/* Dashboard Routes - Internal Admin */}
         <Route path="/hq-login" element={<AdminLogin />} />
         <Route path="/hq" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="org-verification" element={<OrgVerificationQueue />} />
-          <Route path="users" element={<UserManagement />} />
-          <Route path="gig-moderation" element={<GigModeration />} />
-          <Route path="certificates" element={<CertificateRegistry />} />
-          <Route path="support" element={<SupportDisputes />} />
-          <Route path="reports" element={<ReportsAnalytics />} />
+          <Route index element={<HqHome />} />
+          <Route path="people" element={<HqPeople />} />
+          <Route path="people/:id" element={<HqPerson />} />
+          <Route path="organisations" element={<HqOrganisations />} />
+          <Route path="organisations/:id" element={<HqOrganisation />} />
+          <Route path="gigs" element={<HqGigs />} />
+          <Route path="gigs/:id" element={<HqGig />} />
+          <Route path="applications" element={<HqApplications />} />
+          <Route path="certificates" element={<HqCertificates />} />
+          <Route path="inbox" element={<HqInbox />} />
+          <Route path="community" element={<HqCommunity />} />
+          <Route path="product" element={<HqProduct />} />
+          <Route path="ideas" element={<HqIdeas />} />
+          <Route path="admins" element={<HqAdmins />} />
+          <Route path="activity" element={<HqActivity />} />
+          {/* Addresses the old HQ used */}
+          <Route path="org-verification" element={<Navigate to="/hq/organisations?show=pending" replace />} />
+          <Route path="users" element={<Navigate to="/hq/people" replace />} />
+          <Route path="gig-moderation" element={<Navigate to="/hq/gigs" replace />} />
+          <Route path="support" element={<Navigate to="/hq/inbox" replace />} />
+          <Route path="reports" element={<Navigate to="/hq/product" replace />} />
         </Route>
 
         {/* System Routes */}

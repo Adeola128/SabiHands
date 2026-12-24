@@ -4,12 +4,14 @@ import { supabase } from '../lib/supabase';
 interface Props {
   /** Set on sign-up, so the choice survives the trip to Google. AuthContext reads it when they return. */
   role?: 'volunteer' | 'organization';
+  /** Where to land after Google */
+  to?: string;
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onProblem: (error: unknown) => void;
 }
 
-export const GoogleButton: React.FC<Props> = ({ role, busy, onBusy, onProblem }) => {
+export const GoogleButton: React.FC<Props> = ({ role, to = '/dashboard', busy, onBusy, onProblem }) => {
   const start = async () => {
     try {
       onBusy(true);
@@ -17,7 +19,7 @@ export const GoogleButton: React.FC<Props> = ({ role, busy, onBusy, onProblem })
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/dashboard`,
+          redirectTo: `${window.location.origin}${to}`,
           queryParams: { access_type: 'offline', prompt: 'consent' },
         },
       });

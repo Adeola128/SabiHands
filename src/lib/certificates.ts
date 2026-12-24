@@ -6,6 +6,8 @@ export interface VerifiedCertificate {
   org: string;
   date: string;
   code: string;
+  /** Ralvo cancelled it, so it proves nothing any more */
+  cancelled: boolean;
 }
 
 const first = <T,>(value: T | T[] | null | undefined): T | null =>
@@ -45,5 +47,6 @@ export const findCertificate = async (code: string): Promise<VerifiedCertificate
     org: org?.name || 'Verified Organization',
     date: issued ? new Date(issued).toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' }) : 'Recently',
     code: data.verification_code || code,
+    cancelled: !!data.revoked_at,
   };
 };

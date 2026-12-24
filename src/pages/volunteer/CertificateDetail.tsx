@@ -86,7 +86,8 @@ const CertificateDetail: React.FC = () => {
           date: new Date(data.issued_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(),
           type: gig?.type,
           hours: attendance?.hours || 0,
-          code: data.verification_code
+          code: data.verification_code,
+          cancelled: !!data.revoked_at
         });
       }
       setLoading(false);
@@ -97,6 +98,7 @@ const CertificateDetail: React.FC = () => {
   if (loading) return <LoadingScreen message="Loading certificate details..." fullScreen={true} />;
   if (fetchError) return <div style={{ padding: '48px', textAlign: 'center', color: 'red' }}>Error fetching certificate: {fetchError}</div>;
   if (!cert) return <div style={{ padding: '48px', textAlign: 'center' }}>Certificate not found.</div>;
+  if (cert.cancelled) return <div style={{ padding: '48px', textAlign: 'center' }}>This certificate was cancelled, so it can’t be shared or downloaded. Contact us if you think that’s a mistake.</div>;
 
   const linkedIn = `https://www.linkedin.com/profile/add?${new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',

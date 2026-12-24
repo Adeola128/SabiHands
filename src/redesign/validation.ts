@@ -48,6 +48,7 @@ export const suggestEmail = (value: string) => {
 export const plainError = (error: unknown) => {
   const { message = '', status } = (error ?? {}) as { message?: string; status?: number };
   if (/invalid login credentials/i.test(message)) return 'That email and password don’t match. Check them, or reset your password.';
+  if (/banned/i.test(message)) return 'This account is suspended. Write to us from the contact page if you think that’s a mistake.';
   if (status === 429 || /rate limit|security purposes/i.test(message)) return 'Too many tries. Wait a minute, then try again.';
   if (/expired|invalid.*(token|otp)|(token|otp).*invalid/i.test(message)) return 'That code is wrong or has expired. Check it, or send a new one.';
   if (/different from the old/i.test(message)) return 'Choose a password you haven’t used here before.';
