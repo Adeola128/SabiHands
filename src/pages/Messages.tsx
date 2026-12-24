@@ -1,3 +1,5 @@
+import '../components/NextStep.css';
+import { Link } from 'react-router-dom';
 import { letterMark } from '../redesign/helpers';
 import { plain } from '../lib/plain';
 import { useDraft } from '../lib/draft';
@@ -411,10 +413,10 @@ const Messages: React.FC = () => {
 
         <div className="messages-list">
           {conversations.length === 0 ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--muted)' }}>
-              {role === 'organization' 
-                ? 'No conversations yet. Conversations begin after an application is received or a candidate is shortlisted.'
-                : 'No conversations yet. Apply to a gig to start chatting!'}
+            <div className="empty-go">
+              <h3>No messages yet</h3>
+              <p>{role === 'organization' ? 'You can write to anyone who applies to your gigs.' : 'When you’re on a gig, you and the organisation talk here.'}</p>
+              <Link className="gig-action" to={role === 'organization' ? '/dashboard/org/gigs' : '/dashboard/volunteer/gigs'}>{role === 'organization' ? 'See your gigs' : 'Find a gig'}</Link>
             </div>
           ) : (
             conversations.map((conv) => {

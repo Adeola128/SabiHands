@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import '../../components/NextStep.css';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -108,14 +110,14 @@ const ImpactDashboard: React.FC = () => {
               ))}
             </div>
             {topSkills.length === 0 && (
-              <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0, lineHeight: 1.5 }}>This fills up after you mark who came to a gig.</p>
+              <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0, lineHeight: 1.5 }}>This fills up after you mark who came to a gig. <Link to="/dashboard/org/gigs" style={{ color: 'var(--ink)', fontWeight: 700, textDecoration: 'underline' }}>See your gigs</Link></p>
             )}
           </div>
         </div>
       </aside>
 
       {/* ── MAIN CONTENT ── */}
-      <div className="main-content">
+      <div className="main-content first">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
           
           <div className="dash-card">

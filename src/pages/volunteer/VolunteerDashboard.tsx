@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
-import { motion } from 'framer-motion';
+import NextStep from '../../components/NextStep';
+import { volunteerStep } from '../../lib/nextStep';
+import type { Step } from '../../lib/nextStep';
 import CountUp from '../../components/CountUp';
 import { getPlaces, isOver } from '../../lib/gigs';
-import { PLACE_FIELDS, placeLine, placeState, toPlace } from '../../lib/place';
-import type { Place, PlaceState } from '../../lib/place';
+import { PLACE_FIELDS, placeState, toPlace } from '../../lib/place';
 import NoGigs from '../../components/NoGigs';
 import GigCard from '../../components/GigCard';
 
@@ -15,7 +16,7 @@ const VolunteerDashboard: React.FC = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState({ gigsDone: 0, hours: 0, certs: 0, upcoming: 0, waiting: 0 });
-  const [nextGig, setNextGig] = useState<{ place: Place; state: PlaceState } | null>(null);
+  const [step, setStep] = useState<Step | null>(null);
   const [recommended, setRecommended] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,16 +24,10 @@ const VolunteerDashboard: React.FC = () => {
     const fetchDashboardData = async () => {
       if (!user) return;
 
-      // Fetch profile
-      const { data: profileData } = await supabase
-        .from('volunteer_profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-      
-      if (profileData) setProfile(profileData);
-
-      const [mine, certs, openGigs] = await Promise.all([
+      // All at once: on a weak network each wait costs more than the answer
+      const [{ data: profileData }, invites, mine, certs, openGigs] = await Promise.all([
+        supabase.from('volunteer_profiles').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('invitations').select('id, gigs (title, status, date_start, date_end, organizations (name))').eq('volunteer_id', user.id).eq('status', 'pending'),
         supabase
           .from('applications')
           .select(PLACE_FIELDS)
@@ -46,6 +41,7 @@ const VolunteerDashboard: React.FC = () => {
           .limit(100),
       ]);
 
+      if (profileData) setProfile(profileData);
       const applications = (mine.data ?? []) as any[];
       const came = applications.flatMap((app) => app.attendance ?? []).filter((one: any) => one.attended);
       // What needs them comes first, then what is coming up
@@ -62,7 +58,6 @@ const VolunteerDashboard: React.FC = () => {
         upcoming: upcoming.length,
         waiting: applications.filter((app) => app.status === 'pending').length,
       });
-      setNextGig(upcoming[0] ?? null);
 
       // Open gigs they have not applied to. Ones that use their skills or are in their state come first.
       const appliedTo = new Set(applications.filter((app) => app.status !== 'withdrawn').map((app) => app.gig_id));
@@ -82,14 +77,23 @@ const VolunteerDashboard: React.FC = () => {
         }))
         .sort((a, b) => b.matchedSkills.length + Number(b.locationFit) - (a.matchedSkills.length + Number(a.locationFit)))
         .slice(0, 12);
-      const taken = await getPlaces(picks.map((gig) => gig.id));
-      setRecommended(
-        picks
-          .map((gig) => (taken ? { ...gig, taken: taken[gig.id] ?? 0 } : gig))
-          .filter((gig) => !gig.volunteers_needed || (gig.taken ?? 0) < gig.volunteers_needed)
-          .slice(0, 3),
-      );
+      const show = (list: any[]) => {
+        const best = list.filter((gig) => !gig.volunteers_needed || (gig.taken ?? 0) < gig.volunteers_needed).slice(0, 3);
+        setRecommended(best);
+        setStep(volunteerStep({ ...facts, gig: best[0] ?? null }));
+      };
+      const facts = {
+        places: upcoming,
+        invites: ((invites.data ?? []) as any[]).filter((one) => one.gigs?.status === 'published' && !isOver(one.gigs)).map((one) => ({ gig: one.gigs.title, org: one.gigs.organizations?.name })),
+        waiting: applications.filter((app) => app.status === 'pending' && app.gigs && !isOver(app.gigs)).map((app) => ({ gig: app.gigs.title, org: app.gigs.organizations?.name })),
+        done: came.length,
+        profile: profileData ?? null,
+      };
+      show(picks);
       setLoading(false);
+      // How many places are left comes a moment later, so nobody waits for it
+      const taken = picks.length ? await getPlaces(picks.map((gig) => gig.id)) : null;
+      if (taken) show(picks.map((gig) => ({ ...gig, taken: taken[gig.id] ?? 0 })));
     };
 
     fetchDashboardData();
@@ -114,15 +118,13 @@ const VolunteerDashboard: React.FC = () => {
   const milestone = getMilestone(stats.gigsDone);
   const progressPercent = milestone.target > milestone.current ? (milestone.current / milestone.target) * 100 : 100;
 
+  const hasRecord = !!(stats.gigsDone || stats.hours || stats.certs || stats.upcoming || stats.waiting);
+
   return (
     <>
       <aside className="context-col">
-        <motion.div 
-          className="dash-card glass-card skin-impact"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
+        {hasRecord ? (
+        <div className="dash-card glass-card skin-impact rise">
           <div className="dash-card-padding">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--teal-600)' }}></div>
@@ -168,35 +170,35 @@ const VolunteerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-        </motion.div>
-        
-        <motion.div 
-          className="dash-card glass-card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
-          <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '10px', color: 'var(--ink)' }}>{!nextGig ? 'No gig booked yet' : nextGig.state.turn === 'you' ? 'It’s your turn' : 'Your next gig'}</h2>
-            <p style={{ fontSize: '14px', color: 'var(--body)', margin: '0 0 14px', lineHeight: 1.5 }}>
-              {nextGig ? <><strong style={{ color: 'var(--ink)' }}>{nextGig.place.gig?.title}</strong><br />{placeLine(nextGig.place, nextGig.state)}</> : 'When an organisation accepts you, what to do next shows here.'}
-            </p>
-            <Link className="gig-action" style={{ width: '100%' }} to={nextGig ? `/dashboard/volunteer/my-gigs/${nextGig.place.id}` : '/dashboard/volunteer/gigs'}>
-              {!nextGig ? 'Find a gig' : nextGig.state.key === 'checkin' ? 'Check in' : 'Open gig'}
-            </Link>
+        </div>
+        ) : (
+          <div className="dash-card skin-impact home-soon rise">
+            <h2 className="dash-card-title">What one gig gives you</h2>
+            <ul>
+              <li>Hours on your record</li>
+              <li>A certificate employers can check</li>
+              <li>A few words from the organisation</li>
+            </ul>
           </div>
-        </motion.div>
+        )}
       </aside>
 
-      <div className="main-content">
-        
-        <motion.div 
-          className="hero-section"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="hero-greeting">Let's make a difference, {profile?.full_name ? profile.full_name.split(' ')[0] : 'Volunteer'}!</h1>
+      <div className="main-content first">
+        <h1 className="hero-greeting" style={{ marginBottom: '20px' }}>Hi {profile?.full_name ? profile.full_name.split(' ')[0] : 'there'}</h1>
+        {step && <NextStep step={step} />}
+
+        <div className="gig-carousel-wrapper rise">
+          <div className="gig-carousel-header">
+            <h2 className="gig-carousel-title">{recommended.some((gig) => gig.locationFit || gig.matchedSkills?.length) ? 'Picked for you' : recommended.length ? 'Newest gigs' : 'Gigs'}</h2>
+          </div>
+          <div className="gig-carousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '20px' }}>
+            {recommended.length > 0 ? recommended.map(gig => (
+              <GigCard key={gig.id} gig={gig} userRole="volunteer" layout="grid" />
+            )) : (
+              <NoGigs />
+            )}
+          </div>
+          {recommended.length > 0 && <div style={{ marginTop: '24px' }}>
           <div className="hero-actions">
             <Link to="/dashboard/volunteer/gigs?place=in-person" className="hero-btn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -211,15 +213,10 @@ const VolunteerDashboard: React.FC = () => {
               My gigs
             </Link>
           </div>
-        </motion.div>
+          </div>}
+        </div>
 
-        <motion.div 
-          className="dash-card skin-milestone" 
-          style={{ marginBottom: '40px', position: 'relative' }}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
+        <div className="dash-card skin-milestone" style={{ marginBottom: '40px', position: 'relative' }}>
           <div className="skin-doors" aria-hidden="true">
             <i /><i /><i /><i />
           </div>
@@ -249,31 +246,10 @@ const VolunteerDashboard: React.FC = () => {
               <div className="skin-badge-door"><i /></div>
             </div>
           </div>
-        </motion.div>
-
-        <motion.div 
-          className="gig-carousel-wrapper"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <div className="gig-carousel-header">
-            <h2 className="gig-carousel-title">{recommended.some((gig) => gig.locationFit || gig.matchedSkills?.length) ? 'Picked for you' : 'Newest gigs'}</h2>
-          </div>
-          
-          <div className="gig-carousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-            {recommended.length > 0 ? recommended.map(gig => (
-              <GigCard key={gig.id} gig={gig} userRole="volunteer" layout="grid" />
-            )) : (
-              <NoGigs />
-            )}
-          </div>
-        </motion.div>
-
+        </div>
       </div>
     </>
   );
 };
 
 export default VolunteerDashboard;
-

@@ -2,34 +2,33 @@ import React from 'react';
 import { BrowserRouter, Navigate, Routes, Route, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MainLayout from './layouts/MainLayout';
-import MinimalProfileLayout from './layouts/MinimalProfileLayout';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import NetBar from './components/NetBar';
 import { lazyPage } from './lib/lazyPage';
 import Home from './pages/Home';
+const MinimalProfileLayout = lazyPage(() => import('./layouts/MinimalProfileLayout'));
 
-import ForVolunteers from './pages/ForVolunteers';
-import ForOrganizations from './pages/ForOrganizations';
-import Community from './pages/Community';
-import CommunityLayoutWrapper from './layouts/CommunityLayoutWrapper';
-import Membership from './pages/Membership';
-import About from './pages/About';
-import CertificateVerification from './pages/CertificateVerification';
-import FAQ from './pages/FAQ';
-import Contact from './pages/Contact';
-import Legal from './pages/Legal';
-import NotFound from './pages/NotFound';
+const ForVolunteers = lazyPage(() => import('./pages/ForVolunteers'));
+const ForOrganizations = lazyPage(() => import('./pages/ForOrganizations'));
+const Community = lazyPage(() => import('./pages/Community'));
+const Membership = lazyPage(() => import('./pages/Membership'));
+const About = lazyPage(() => import('./pages/About'));
+const CertificateVerification = lazyPage(() => import('./pages/CertificateVerification'));
+const FAQ = lazyPage(() => import('./pages/FAQ'));
+const Contact = lazyPage(() => import('./pages/Contact'));
+const Legal = lazyPage(() => import('./pages/Legal'));
+const NotFound = lazyPage(() => import('./pages/NotFound'));
 
-import Login from './pages/auth/Login';
-import Signup from './pages/auth/Signup';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import ResetPassword from './pages/auth/ResetPassword';
-import VerifyContact from './pages/auth/VerifyContact';
-import VolunteerOnboarding from './pages/auth/VolunteerOnboarding';
-import OrganizationOnboarding from './pages/auth/OrganizationOnboarding';
-import OrgVerificationPending from './pages/auth/OrgVerificationPending';
-import JoinTeam from './pages/auth/JoinTeam';
+const Login = lazyPage(() => import('./pages/auth/Login'));
+const Signup = lazyPage(() => import('./pages/auth/Signup'));
+const ForgotPassword = lazyPage(() => import('./pages/auth/ForgotPassword'));
+const ResetPassword = lazyPage(() => import('./pages/auth/ResetPassword'));
+const VerifyContact = lazyPage(() => import('./pages/auth/VerifyContact'));
+const VolunteerOnboarding = lazyPage(() => import('./pages/auth/VolunteerOnboarding'));
+const OrganizationOnboarding = lazyPage(() => import('./pages/auth/OrganizationOnboarding'));
+const OrgVerificationPending = lazyPage(() => import('./pages/auth/OrgVerificationPending'));
+const JoinTeam = lazyPage(() => import('./pages/auth/JoinTeam'));
 
 const DashboardLayout = lazyPage(() => import('./layouts/DashboardLayout'));
 const DashboardRedirect = lazyPage(() => import('./components/DashboardRedirect'));
@@ -62,15 +61,15 @@ const ImpactDashboard = lazyPage(() => import('./pages/organization/ImpactDashbo
 const Notifications = lazyPage(() => import('./pages/Notifications'));
 const Messages = lazyPage(() => import('./pages/Messages'));
 const OrganizationProfile = lazyPage(() => import('./pages/organization/OrganizationProfile'));
-import PublicVolunteerProfile from './pages/public/PublicVolunteerProfile';
-import PublicOrganizationProfile from './pages/public/PublicOrganizationProfile';
-import PublicGigDetail from './pages/public/PublicGigDetail';
-import ProgrammaticLandingPage from './pages/public/ProgrammaticLandingPage';
-import GuidesDirectory from './pages/public/guides/GuidesDirectory';
-import VolunteerNoExperience from './pages/public/guides/VolunteerNoExperience';
-import VerifyNGO from './pages/public/guides/VerifyNGO';
+const PublicVolunteerProfile = lazyPage(() => import('./pages/public/PublicVolunteerProfile'));
+const PublicOrganizationProfile = lazyPage(() => import('./pages/public/PublicOrganizationProfile'));
+const PublicGigDetail = lazyPage(() => import('./pages/public/PublicGigDetail'));
+const ProgrammaticLandingPage = lazyPage(() => import('./pages/public/ProgrammaticLandingPage'));
+const GuidesDirectory = lazyPage(() => import('./pages/public/guides/GuidesDirectory'));
+const VolunteerNoExperience = lazyPage(() => import('./pages/public/guides/VolunteerNoExperience'));
+const VerifyNGO = lazyPage(() => import('./pages/public/guides/VerifyNGO'));
 
-import AdminLogin from './pages/auth/AdminLogin';
+const AdminLogin = lazyPage(() => import('./pages/auth/AdminLogin'));
 const AdminLayout = lazyPage(() => import('./layouts/AdminLayout'));
 const HqHome = lazyPage(() => import('./pages/admin/Home'));
 const HqPeople = lazyPage(() => import('./pages/admin/People'));
@@ -92,14 +91,25 @@ const HqAdmins = lazyPage(() => import('./pages/admin/Admins'));
 const HqProblems = lazyPage(() => import('./pages/admin/Problems'));
 const HqActivity = lazyPage(() => import('./pages/admin/Activity'));
 
-import PermissionDenied from './pages/system/PermissionDenied';
-import Maintenance from './pages/system/Maintenance';
+const PermissionDenied = lazyPage(() => import('./pages/system/PermissionDenied'));
+const Maintenance = lazyPage(() => import('./pages/system/Maintenance'));
 
 // Small and optional: if it can't load, the page carries on without it
-const SupportChatWidget = React.lazy(() => import('./components/SupportChatWidget').catch(() => ({ default: () => null })));
+const SupportChatWidget = React.lazy(() =>
+  new Promise((ready) => setTimeout(ready, 2500)) // after the page itself has what it needs
+    .then(() => import('./components/SupportChatWidget'))
+    .catch(() => ({ default: () => null })));
 
 /** Addresses in emails we already sent keep working */
 const OldLink: React.FC<{ to: (params: Record<string, string | undefined>) => string }> = ({ to }) => <Navigate to={to(useParams())} replace />;
+
+// The page they asked for starts loading together with its frame, not after it
+if (typeof window !== 'undefined') {
+  const path = window.location.pathname.replace(/\/$/, '');
+  if (path.startsWith('/dashboard')) void import('./layouts/DashboardLayout').catch(() => {});
+  if (path === '/dashboard/volunteer') void import('./pages/volunteer/VolunteerDashboard').catch(() => {});
+  if (path === '/dashboard/org') void import('./pages/organization/OrgDashboard').catch(() => {});
+}
 
 const App: React.FC = () => {
   return (
@@ -141,7 +151,9 @@ const App: React.FC = () => {
         </Route>
 
         {/* Dynamic Layout for Community (Checks auth internally) */}
-        <Route path="/community" element={<CommunityLayoutWrapper />} />
+        <Route path="/community" element={<MinimalProfileLayout />}>
+          <Route index element={<div className="public-community"><Community /></div>} />
+        </Route>
 
         {/* Public Entity Profiles (Minimal Header) */}
         <Route path="/" element={<MinimalProfileLayout />}>

@@ -8,14 +8,14 @@ export default defineConfig({
     react(),
   ],
   build: {
+    manifest: true, // read by scripts/first-paint.mjs, then removed
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react')) return 'react-vendor';
+            // Needed by every page. Everything else travels with the page that uses it.
+            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|react-helmet-async|cookie|set-cookie-parser)\//.test(id)) return 'react-vendor';
             if (id.includes('@supabase')) return 'supabase';
-            if (id.includes('framer-motion')) return 'ui-vendor';
-            return 'vendor';
           }
         }
       }

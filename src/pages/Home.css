@@ -3,7 +3,7 @@
     --purple-900:#26215C; --purple-700:#3C3489; --purple-600:#534AB7; --purple-400:#7F77DD; --purple-200:#AFA9EC; --purple-50:#EEEDFE;
     --teal-900:#04342C; --teal-600:#0F6E56; --teal-400:#1D9E75; --teal-200:#5DCAA5; --teal-50:#E1F5EE;
     --ink:#26215C; --body:#4A4770; --muted:#8B87B0; --paper:#FBFAFF; --white:#FFFFFF;
-    --display:'Fraunces',serif; --sans:'Inter',sans-serif;
+    --display:Archivo,Arial,sans-serif; --sans:Archivo,Arial,sans-serif;
   }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}

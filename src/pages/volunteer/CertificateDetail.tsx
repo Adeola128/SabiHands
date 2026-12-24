@@ -1,3 +1,4 @@
+import '../../components/NextStep.css';
 import { toast } from 'react-hot-toast';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -182,7 +183,7 @@ const CertificateDetail: React.FC = () => {
       </aside>
 
       {/* ── MAIN CONTENT: The Certificate ── */}
-      <div className="main-content">
+      <div className="main-content first">
         <motion.div
           style={{ containerType: 'inline-size' }}
           initial={{ opacity: 0, y: 20 }}

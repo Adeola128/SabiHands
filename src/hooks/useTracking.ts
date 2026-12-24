@@ -1,9 +1,9 @@
-import posthog from 'posthog-js';
+import { withCounter } from '../lib/visits';
 
 export const useTracking = () => {
   const trackEvent = (eventName: string, properties?: Record<string, any>) => {
     if (typeof window !== 'undefined' && import.meta.env.VITE_POSTHOG_KEY) {
-      posthog.capture(eventName, properties);
+      withCounter((posthog) => posthog.capture(eventName, properties));
     } else {
       console.log(`[Tracking] ${eventName}`, properties);
     }
@@ -11,7 +11,7 @@ export const useTracking = () => {
 
   const identifyUser = (userId: string, traits?: Record<string, any>) => {
     if (typeof window !== 'undefined' && import.meta.env.VITE_POSTHOG_KEY) {
-      posthog.identify(userId, traits);
+      withCounter((posthog) => posthog.identify(userId, traits));
     }
   };
 

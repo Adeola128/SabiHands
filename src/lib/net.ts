@@ -166,7 +166,9 @@ export const watchedFetch: typeof fetch = async (input, init = {}) => {
         answer = await once(input, { ...init, headers }, limit);
       }
     }
-    if (answer.status >= 500 || answer.status === 429 || answer.status === 408) failed('broken', true);
+    // Still refused for someone who is signed in: say so, never show it as nothing there
+    const refused = answer.status === 401 && headers.get('authorization')?.split('.').length === 3;
+    if (answer.status >= 500 || answer.status === 429 || answer.status === 408 || refused) failed('broken', true);
     else {
       mine.failed.delete(url);
       if (mine === page) tell();

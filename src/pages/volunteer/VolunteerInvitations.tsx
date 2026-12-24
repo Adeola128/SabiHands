@@ -1,3 +1,4 @@
+import '../../components/NextStep.css';
 import React, { useEffect, useState } from 'react';
 import { plain } from '../../lib/plain';
 import { Link } from 'react-router-dom';
@@ -90,8 +91,10 @@ const VolunteerInvitations: React.FC = () => {
         </div>
         <div style={{ padding: '0 24px 24px' }}>
           {pending.length === 0 ? (
-             <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--muted)' }}>
-               You have no pending invitations.
+             <div className="empty-go">
+               <h3>No invitations yet</h3>
+               <p>Organisations invite people whose skills fit their gig. A full profile helps them find you.</p>
+               <Link className="gig-action" to="/dashboard/volunteer/settings">Finish my profile</Link>
              </div>
           ) : (
              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

@@ -1,3 +1,4 @@
+import '../../components/NextStep.css';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -72,7 +73,7 @@ const MyCertificates: React.FC = () => {
       </aside>
 
       
-      <div className="main-content">
+      <div className="main-content first">
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-card-title">My Certificates</h2>

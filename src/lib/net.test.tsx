@@ -66,6 +66,18 @@ describe('A sign-in that ran out', () => {
     expect(got.status).toBe(200);
     expect(new Headers(server.mock.calls[1][1].headers).get('authorization')).toBe('Bearer new.good.token');
   });
+  it('never shows nothing there when it is still refused', async () => {
+    onExpired(async () => 'new.good.token');
+    server.mockImplementation(async () => answer(401));
+    const Private: React.FC = () => {
+      const [text, setText] = useState('Loading');
+      useEffect(() => { void watchedFetch(URL_, { headers: { Authorization: 'Bearer old.bad.token' } }).then(() => setText('0 certificates')); }, []);
+      return <p>{text}</p>;
+    };
+    render(<MemoryRouter initialEntries={['/five']}><PageGate><Private /></PageGate></MemoryRouter>);
+    expect(await screen.findByText('This page didn’t load')).toBeVisible();
+    expect(screen.getByText('0 certificates')).not.toBeVisible();
+  });
   it('goes back only to pages that kind of account can open', () => {
     saveNext('/dashboard/volunteer/my-gigs/1?do=send');
     expect(takeNext('volunteer')).toBe('/dashboard/volunteer/my-gigs/1?do=send');

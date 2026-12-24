@@ -1,3 +1,4 @@
+import '../components/NextStep.css';
 import toast from 'react-hot-toast';
 import { plain } from '../lib/plain';
 import React, { useState, useEffect } from 'react';
@@ -140,9 +141,11 @@ const Notifications: React.FC = () => {
           <AnimatePresence>
             {filtered.length === 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="notifications-empty">
-                <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎉</div>
-                <div style={{ fontSize: '18px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>All caught up!</div>
-                <div style={{ fontSize: '15px', color: 'var(--muted)' }}>Nothing new here right now.</div>
+                <div className="empty-go">
+                  <h3>You’ve seen everything</h3>
+                  <p>Answers, messages and new certificates show up here.</p>
+                  <Link className="gig-action" to="/dashboard">See what to do next</Link>
+                </div>
               </motion.div>
             ) : (
               filtered.map((n, i) => {

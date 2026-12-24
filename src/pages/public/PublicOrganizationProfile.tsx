@@ -5,8 +5,10 @@ import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import { GigTile } from '../../redesign/GigTile';
-import './PublicOrganizationProfile.css';
+import '../../redesign/base.css';
+import '../../redesign/landing.css';
 import '../../redesign/pages.css';
+import './PublicOrganizationProfile.css';
 import { useAuth } from '../../contexts/AuthContext';
 
 const PublicOrganizationProfile: React.FC = () => {

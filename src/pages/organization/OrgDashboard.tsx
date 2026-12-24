@@ -1,14 +1,15 @@
 import CountUp from '../../components/CountUp';
 import { coverFor } from '../../redesign/helpers';
-import VerifyNotice from '../../components/VerifyNotice';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
-import EmptyState from '../../components/EmptyState';
 import OnboardingChecklist from '../../components/dashboard/OnboardingChecklist';
-import { motion } from 'framer-motion';
+import NextStep from '../../components/NextStep';
+import { orgStep } from '../../lib/nextStep';
+import type { Step } from '../../lib/nextStep';
+import { isOver } from '../../lib/gigs';
 
 const OrgDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ const OrgDashboard: React.FC = () => {
   const [pendingApplicants, setPendingApplicants] = useState<any[]>([]);
   const [pendingSubmissions, setPendingSubmissions] = useState<any[]>([]);
   const [activeGigs, setActiveGigs] = useState<any[]>([]);
+  const [step, setStep] = useState<Step | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,67 +34,38 @@ const OrgDashboard: React.FC = () => {
       if (!orgData) return;
       setOrg(orgData);
 
-      // Fetch active gigs
-      const { data: activeGigsData, count: activeGigsCount } = await supabase
-        .from('gigs')
-        .select('*', { count: 'exact' })
-        .eq('organization_id', orgData.id)
-        .in('status', ['published', 'active'])
-        .or(`date_end.is.null,date_end.gte.${new Date().toISOString()}`)
-        .order('created_at', { ascending: false })
-        .limit(3);
-
-      const parsedActiveGigs = (activeGigsData || []).map(g => {
-        if (g.status === 'published' && g.date_end && new Date(g.date_end) < new Date()) {
-          return { ...g, status: 'completed' };
-        }
-        return g;
-      }).filter(g => g.status === 'published' || g.status === 'active');
-
-      setActiveGigs(parsedActiveGigs);
-
-      // Fetch pending applications count & top 5
-      const { data: pendingAppsData, count: pendingAppsCount } = await supabase
-        .from('applications')
-        .select('*, volunteer_profiles(full_name), gigs!inner(title, organization_id)', { count: 'exact' })
-        .eq('gigs.organization_id', orgData.id)
-        .eq('status', 'pending')
-        .order('applied_at', { ascending: false })
-        .limit(5);
-
-      setPendingApplicants(pendingAppsData || []);
-
-      // Fetch pending submissions count & top 5
-      const { data: pendingSubsData, count: pendingSubsCount } = await supabase
-        .from('submissions')
-        .select('*, applications(volunteer_profiles(full_name)), gigs!inner(title, organization_id)', { count: 'exact' })
-        .eq('gigs.organization_id', orgData.id)
-        .eq('status', 'pending')
-        .order('submitted_at', { ascending: false })
-        .limit(5);
-
-      setPendingSubmissions(pendingSubsData || []);
-
-      // Fetch unique volunteers engaged (accepted applications)
-      const { data: acceptedAppsData } = await supabase
-        .from('applications')
-        .select('volunteer_id, gigs!inner(organization_id)')
-        .eq('gigs.organization_id', orgData.id)
-        .eq('status', 'accepted');
-
-      const uniqueVolunteers = new Set(acceptedAppsData?.map(a => a.volunteer_id) || []).size;
-
-      // Fetch certs issued
-      const { count: certsCount } = await supabase
-        .from('certificates')
-        .select('id, gigs!inner(organization_id)', { count: 'exact', head: true })
-        .eq('gigs.organization_id', orgData.id);
-
-      // Fetch team members
-      const { count: teamCount } = await supabase
-        .from('organization_members')
-        .select('*', { count: 'exact', head: true })
-        .eq('organization_id', orgData.id);
+      // All at once: on a weak network each wait costs more than the answer
+      const mine = <T,>(query: T): T => (query as any).eq('gigs.organization_id', orgData.id);
+      const [gigsRes, waiting, sent, accepted, certs, team] = await Promise.all([
+        supabase.from('gigs').select('*').eq('organization_id', orgData.id).order('created_at', { ascending: false }).limit(200),
+        mine(supabase.from('applications').select('*, volunteer_profiles(full_name), gigs!inner(title, organization_id)', { count: 'exact' })).eq('status', 'pending').order('applied_at', { ascending: true }).limit(5),
+        mine(supabase.from('submissions').select('*, applications(volunteer_profiles(full_name)), gigs!inner(title, organization_id)', { count: 'exact' })).eq('status', 'pending').order('submitted_at', { ascending: true }).limit(5),
+        mine(supabase.from('applications').select('volunteer_id, gig_id, attendance (id), gigs!inner(organization_id)')).eq('status', 'accepted'),
+        mine(supabase.from('certificates').select('id, gigs!inner(organization_id)', { count: 'exact', head: true })),
+        supabase.from('organization_members').select('*', { count: 'exact', head: true }).eq('organization_id', orgData.id),
+      ]);
+      const gigs = (gigsRes.data ?? []) as any[];
+      const open = gigs.filter((gig) => ['published', 'active'].includes(gig.status) && !isOver(gig));
+      setActiveGigs(open.slice(0, 3));
+      const pendingAppsData = (waiting.data ?? []) as any[];
+      const pendingSubsData = (sent.data ?? []) as any[];
+      setPendingApplicants(pendingAppsData);
+      setPendingSubmissions(pendingSubsData);
+      const acceptedApps = (accepted.data ?? []) as any[];
+      const uniqueVolunteers = new Set(acceptedApps.map((one) => one.volunteer_id)).size;
+      const nobodyMarked = (gig: any) => {
+        const team = acceptedApps.filter((one) => one.gig_id === gig.id);
+        return team.length > 0 && team.every((one) => ![one.attendance ?? []].flat().length);
+      };
+      const activeGigsCount = open.length, pendingAppsCount = waiting.count, pendingSubsCount = sent.count, certsCount = certs.count, teamCount = team.count;
+      setStep(orgStep({
+        org: orgData,
+        work: pendingSubsData.map((one) => ({ gig_id: one.gig_id, application_id: one.application_id, gig: one.gigs?.title, name: one.applications?.volunteer_profiles?.full_name })),
+        applicants: { count: waiting.count ?? 0, first: pendingAppsData[0] && { gig_id: pendingAppsData[0].gig_id, gig: pendingAppsData[0].gigs?.title, name: pendingAppsData[0].volunteer_profiles?.full_name } },
+        unmarked: gigs.filter((gig) => gig.type !== 'skilled' && !gig.cancelled_at && ['published', 'active'].includes(gig.status) && isOver(gig) && nobodyMarked(gig)),
+        gigs: open,
+        everPosted: gigs.some((gig) => gig.status !== 'draft'),
+      }));
 
       setStats({
         activeGigs: activeGigsCount || 0,
@@ -122,12 +95,7 @@ const OrgDashboard: React.FC = () => {
       {/* ── SIDEBAR ── */}
       <aside className="context-col">
         {/* Stats */}
-        <motion.div 
-          className="dash-card glass-card skin-impact"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-        >
+        <div className="dash-card glass-card skin-impact rise">
           <div className="dash-card-padding">
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Organisation Overview</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -142,54 +110,23 @@ const OrgDashboard: React.FC = () => {
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </aside>
 
       {/* ── MAIN CONTENT ── */}
-      <div className="main-content">
-        {org && org.verification_status !== 'verified' && (
-          <VerifyNotice org={org} />
-        )}
-        {/* Compact Page Header */}
-        <motion.div 
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <div>
-            <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '4px' }}>Welcome back, {org?.name || 'Organisation'}!</h1>
-            <p style={{ fontSize: '15px', color: 'var(--body)', margin: 0 }}>Here is what's happening today.</p>
-          </div>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <Link to="/dashboard/org/gigs/new" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '8px', fontSize: '14px', fontWeight: 600, textDecoration: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.2)' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Post a gig
-            </Link>
-          </div>
-        </motion.div>
+      <div className="main-content first">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+          <h1 className="hero-greeting" style={{ margin: 0 }}>{org?.name || 'Your organisation'}</h1>
+          {step?.to !== '/dashboard/org/gigs/new' && step?.also?.to !== '/dashboard/org/gigs/new' && <Link to="/dashboard/org/gigs/new" className="gig-action">Post a gig</Link>}
+        </div>
+        {step && <NextStep step={step} />}
 
-        <OnboardingChecklist organization={org} stats={stats} />
-
-        {/* Today's Queue — Pending Applicants & Submissions */}
-        <motion.div 
-          className="dash-card glass-card" 
-          style={{ marginBottom: '32px', boxShadow: 'inset 0 7px #2BFFA0' }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
+        {/* Everything waiting for an answer, when there is more than the next step shows */}
+        {pendingApplicants.length + pendingSubmissions.length > 0 && <div className="dash-card glass-card rise" style={{ marginBottom: '32px', boxShadow: 'inset 0 7px #2BFFA0' }}>
           <div className="dash-card-header">
-            <h2 className="dash-card-title">Today's Queue</h2>
-            <span style={{ fontSize: '13px', fontWeight: 600, backgroundColor: 'var(--amber-50)', color: 'var(--amber-700)', padding: '4px 10px', borderRadius: '99px' }}>{pendingApplicants.length + pendingSubmissions.length} tasks</span>
+            <h2 className="dash-card-title">Waiting for you</h2>
+            <span style={{ fontSize: '13px', fontWeight: 600, backgroundColor: 'var(--amber-50)', color: 'var(--amber-700)', padding: '4px 10px', borderRadius: '99px' }}>{stats.pending + stats.pendingSubs}</span>
           </div>
-          {pendingApplicants.length === 0 && pendingSubmissions.length === 0 ? (
-            <EmptyState 
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
-              title="No pending actions"
-              description="You're all caught up! New applicants and volunteer submissions will appear here for you to review."
-            />
-          ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
               {pendingApplicants.map((a, i) => {
                 const name = a.volunteer_profiles?.full_name || 'Volunteer';
@@ -246,23 +183,17 @@ const OrgDashboard: React.FC = () => {
                 )
               })}
             </div>
-          )}
-        </motion.div>
+        </div>}
 
         {/* Active Gigs Carousel */}
-        <motion.div 
-          className="gig-carousel-wrapper"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
+        <div className="gig-carousel-wrapper rise">
           <div className="gig-carousel-header">
             <h2 className="gig-carousel-title">Your Gigs</h2>
             <Link to="/dashboard/org/gigs" style={{ fontSize: '14px', color: 'var(--purple-600)', fontWeight: 600, textDecoration: 'none' }}>View all →</Link>
           </div>
           <div className="gig-carousel">
             {activeGigs.length === 0 ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)' }}>No active gigs.</div>
+              null
             ) : activeGigs.map((g, i) => (
               <Link key={i} to={`/dashboard/org/gigs/${g.id}`} className="gig-media-card-horizontal" style={{ textDecoration: 'none' }}>
                 <div className="gig-media-cover-horizontal" style={{ backgroundImage: `url(${coverFor(g.image_url, g.id)})` }} />
@@ -285,7 +216,8 @@ const OrgDashboard: React.FC = () => {
               </div>
             </Link>
           </div>
-        </motion.div>
+        </div>
+        <OnboardingChecklist organization={org} stats={stats} />
       </div>
     </>
   );

@@ -370,7 +370,7 @@ const Community: React.FC = () => {
     if (author?.volunteer_profiles?.length > 0) {
       return author.volunteer_profiles[0].full_name;
     }
-    return 'Unknown User';
+    return 'A volunteer';
   };
 
   const getAuthorAvatar = (author: Author) => {

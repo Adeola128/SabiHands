@@ -1,3 +1,4 @@
+import '../../components/NextStep.css';
 import { coverFor } from '../../redesign/helpers';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -167,7 +168,7 @@ const ManageGigs: React.FC = () => {
       </aside>
 
       {/* ── MAIN CONTENT ── */}
-      <div className="main-content">
+      <div className="main-content first">
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-card-title">Manage Gigs</h2>
