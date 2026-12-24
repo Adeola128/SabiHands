@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Send } from 'lucide-react';
+import { useDraft } from '../../lib/draft';
+import { plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { gigClock } from '../../lib/gigs';
 import { sayDay } from '../../lib/place';
@@ -30,6 +32,7 @@ export const GigChat: React.FC<{ me: string; them: string; name: string; gigId: 
   const [chat, setChat] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [text, setText] = useState('');
+  useDraft(`chat:${me}:${them}:${gigId}`, text.trim() ? text : null, setText);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const load = useCallback(async (known?: string | null) => {
@@ -52,7 +55,7 @@ export const GigChat: React.FC<{ me: string; them: string; name: string; gigId: 
       setText('');
       await load(used);
     } catch (error) {
-      setProblem((error as Error).message);
+      setProblem(plain(error));
     }
     setBusy(false);
   };

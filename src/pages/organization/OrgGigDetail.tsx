@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Check, ChevronRight } from 'lucide-react';
@@ -59,7 +60,7 @@ const OrgGigDetail: React.FC = () => {
       return true;
     } catch (error) {
       setProblem((error as Error).message);
-      toast.error((error as Error).message);
+      toast.error(plain(error));
       setBusy('');
       return false;
     }

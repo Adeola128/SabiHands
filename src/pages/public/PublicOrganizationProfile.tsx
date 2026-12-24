@@ -90,7 +90,7 @@ const PublicOrganizationProfile: React.FC = () => {
         if (err?.code === 'PGRST116') {
           setError('Organisation profile not found.');
         } else {
-          setError(err.message || 'Failed to load profile');
+          setError('We couldn’t find that page. It may have moved, or the link is wrong.');
         }
       } finally {
         setLoading(false);

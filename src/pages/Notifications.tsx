@@ -1,3 +1,5 @@
+import toast from 'react-hot-toast';
+import { plain } from '../lib/plain';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,8 +61,13 @@ const Notifications: React.FC = () => {
 
   const markAllRead = async () => {
     if (!user) return;
+    const before = notifications;
     setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
-    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).is('read_at', null);
+    const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).is('read_at', null);
+    if (error) {
+      setNotifications(before);
+      toast.error(plain(error));
+    }
   };
 
   const markRead = async (id: string) => {
@@ -69,8 +76,13 @@ const Notifications: React.FC = () => {
   };
 
   const dismissNotification = async (id: string) => {
+    const before = notifications;
     setNotifications(prev => prev.filter(n => n.id !== id));
-    await supabase.from('notifications').delete().eq('id', id);
+    const { error } = await supabase.from('notifications').delete().eq('id', id);
+    if (error) {
+      setNotifications(before);
+      toast.error(plain(error));
+    }
   };
 
   const tabCounts = {

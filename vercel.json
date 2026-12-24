@@ -57,7 +57,7 @@
       ],
       "destination": "/api/prerender?path=$1"
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|email/|fonts/|images/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

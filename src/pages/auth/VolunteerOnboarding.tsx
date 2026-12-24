@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AuthShell } from '../../redesign/AuthShell';
 import { Choices, Field, Problem, Send } from '../../redesign/fields';
 import { plainError } from '../../redesign/validation';
+import { plain } from '../../lib/plain';
+import LoadingScreen from '../../components/LoadingScreen';
+import Stuck from '../../components/Stuck';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
 // `value` is what is saved and matched against gigs. Only change `label`.
@@ -55,6 +58,29 @@ const VolunteerOnboarding: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
+  // Never start over for someone who already told us these things
+  const [known, setKnown] = useState<{ full_name?: string } | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let old = false;
+    setFailed(false);
+    void supabase.from('volunteer_profiles').select('full_name, location, primary_goals, interests, skills').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+      if (old) return;
+      if (error) return setFailed(true);
+      if (data?.primary_goals?.length || data?.interests?.length) {
+        navigate('/dashboard/volunteer', { replace: true });
+        return;
+      }
+      setSkills((was) => (was.length ? was : Array.isArray(data?.skills) ? data.skills : []));
+      setLocation((was) => was || data?.location || '');
+      setKnown(data);
+    });
+    return () => { old = true; };
+  }, [userId, tries, navigate]);
+
   const last = step === STEPS.length - 1;
   const answered = [goals.length, causes.length, skills.length, location.trim().length][step] > 0;
 
@@ -69,11 +95,12 @@ const VolunteerOnboarding: React.FC = () => {
       const { error } = await supabase.from('volunteer_profiles').upsert(
         {
           user_id: user.id,
-          full_name: user.user_metadata?.full_name || 'Volunteer',
-          location: location.trim() || null,
-          primary_goals: goals,
-          interests: causes,
-          skills,
+          // Only what they answered, so nothing already saved is wiped
+          ...(!known?.full_name && { full_name: user.user_metadata?.full_name || 'Volunteer' }),
+          ...(location.trim() && { location: location.trim() }),
+          ...(goals.length && { primary_goals: goals }),
+          ...(causes.length && { interests: causes }),
+          ...(skills.length && { skills }),
         },
         { onConflict: 'user_id' },
       );
@@ -89,7 +116,7 @@ const VolunteerOnboarding: React.FC = () => {
       }
     } catch (error) {
       console.error('Could not save the profile', error);
-      setProblem(`We couldn’t save that. ${plainError(error)}`);
+      setProblem(`We couldn’t save that. ${plain(error, plainError(null))}`);
       setBusy(false);
     }
   };
@@ -100,6 +127,9 @@ const VolunteerOnboarding: React.FC = () => {
     if (last) void finish();
     else setStep(step + 1);
   };
+
+  if (failed) return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
+  if (user && known === undefined) return <LoadingScreen cover message="Opening Ralvo" />;
 
   return (
     <AuthShell say="You’re in." person="pair" welcome>

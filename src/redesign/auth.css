@@ -783,3 +783,13 @@
   font-weight: 800;
   text-decoration: underline;
 }
+
+.ac button.r-lk {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}

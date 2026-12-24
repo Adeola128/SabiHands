@@ -122,7 +122,7 @@ const PublicVolunteerProfile: React.FC = () => {
         if (err?.code === 'PGRST116') {
           setError('Volunteer profile not found.');
         } else {
-          setError(err.message || 'Failed to load profile');
+          setError('We couldn’t find that page. It may have moved, or the link is wrong.');
         }
       } finally {
         setLoading(false);

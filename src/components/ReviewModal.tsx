@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { plain } from '../lib/plain';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { toast } from 'react-hot-toast';
@@ -41,7 +42,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, gigId, revie
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error.message || 'Failed to submit review');
+      toast.error(plain(error, 'Failed to submit review'));
     } finally {
       setIsSubmitting(false);
     }

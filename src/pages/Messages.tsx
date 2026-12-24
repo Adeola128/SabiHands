@@ -1,4 +1,6 @@
 import { letterMark } from '../redesign/helpers';
+import { plain } from '../lib/plain';
+import { useDraft } from '../lib/draft';
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -42,6 +44,9 @@ const Messages: React.FC = () => {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
+  // Each chat keeps its own unsent words
+  useEffect(() => setNewMessage(''), [activeConversationId]);
+  useDraft(user && activeConversationId ? `chat:${user.id}:${activeConversationId}` : null, newMessage.trim() ? newMessage : null, setNewMessage);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -308,7 +313,7 @@ const Messages: React.FC = () => {
       } else if (err.message && err.message.includes('Rate limit')) {
         toast.error("You have reached your messaging limit for today.");
       } else {
-        toast.error("Failed to send message.");
+        toast.error(plain(err, 'That didn’t send. Your message is still here, so try again.'));
       }
       console.error("Error sending message:", err);
     } finally {
@@ -335,7 +340,7 @@ const Messages: React.FC = () => {
       setShowBlockModal(false);
       setShowOptions(false);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to block user');
+      toast.error(plain(err, 'Failed to block user'));
     } finally {
       setIsProcessing(false);
     }
@@ -360,7 +365,7 @@ const Messages: React.FC = () => {
       setReportReason('');
       setReportingMsgId(null);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to report message');
+      toast.error(plain(err, 'Failed to report message'));
     } finally {
       setIsProcessing(false);
     }

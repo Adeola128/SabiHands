@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import PageGate from '../components/PageGate';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import './MainLayout.css';
@@ -16,7 +17,7 @@ const CommunityLayoutWrapper: React.FC = () => {
       <div className="layout-root">
         <Header />
         <main className="layout-main">
-          <Community />
+          <PageGate><Community /></PageGate>
         </main>
         <Footer />
       </div>
@@ -43,7 +44,7 @@ const CommunityLayoutWrapper: React.FC = () => {
       </nav>
       
       <main className="minimal-main">
-        <Community />
+        <PageGate><Community /></PageGate>
       </main>
     </div>
   );

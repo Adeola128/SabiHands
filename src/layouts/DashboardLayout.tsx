@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation, Navigate, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { motion } from 'framer-motion';
 import LoadingScreen from '../components/LoadingScreen';
+import PageGate from '../components/PageGate';
+import SignInFirst from '../components/SignInFirst';
+import Stuck from '../components/Stuck';
+import type { Trouble } from '../lib/net';
 import { Logo } from '../redesign/parts';
 import '../redesign/base.css';
 import './DashboardLayout.css';
@@ -25,7 +29,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
 
   const [unread, setUnread] = useState(false);
 
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, unreachable, checkAgain, signOut } = useAuth();
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [checks, setChecks] = useState(0);
 
   // The dot on the bell only shows when there is something new
   useEffect(() => {
@@ -36,6 +42,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
       .eq('user_id', user.id)
       .or('channel.eq.in_app,type.eq.application_declined')
       .is('read_at', null)
+      .setHeader('x-extra', '1')
       .then(({ count }) => setUnread(!!count));
   }, [user, location.pathname]);
 
@@ -48,35 +55,45 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
       return;
     }
 
+    // Someone who finished joining is never sent back to it, and never because a check failed
+    const joined = user.user_metadata?.onboarding_complete === true;
+    if (joined) setCheckingProfile(false); // no need to keep them waiting for the answer
+    const failed = (error: { message?: string }) => {
+      if (!joined) setTrouble(!navigator.onLine ? 'offline' : /too long/.test(error.message ?? '') ? 'slow' : 'broken');
+    };
     const checkProfile = async () => {
       try {
         if (actualRole === 'volunteer') {
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from('volunteer_profiles')
             .select('interests, primary_goals, bio, avatar_url, skills')
             .eq('user_id', user.id)
-            .single();
-          
-          // If no data, or if both interests and primary_goals are empty, redirect to onboarding
-          if (!data || ((!data.interests || data.interests.length === 0) && (!data.primary_goals || data.primary_goals.length === 0))) {
+            .maybeSingle();
+          if (error) return failed(error);
+          setTrouble(null);
+
+          // New here, with nothing answered yet
+          if (!joined && (!data || ((!data.interests || data.interests.length === 0) && (!data.primary_goals || data.primary_goals.length === 0)))) {
             navigate('/onboarding/volunteer', { replace: true });
             return;
           }
 
           // Check for incomplete profile
-          if (!data.bio || !data.avatar_url || !data.skills || data.skills.length === 0) {
+          if (!data?.bio || !data.avatar_url || !data.skills || data.skills.length === 0) {
             setIsProfileIncomplete(true);
           } else {
             setIsProfileIncomplete(false);
           }
         } else if (actualRole === 'organization') {
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from('organizations')
             .select('location, focus_area')
             .eq('user_id', user.id)
-            .single();
-            
-          if (!data || (!data.location && !data.focus_area)) {
+            .maybeSingle();
+          if (error) return failed(error);
+          setTrouble(null);
+
+          if (!joined && (!data || (!data.location && !data.focus_area))) {
             navigate('/onboarding/organization', { replace: true });
             return;
           }
@@ -89,7 +106,15 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
     };
 
     checkProfile();
-  }, [user, role, navigate]);
+  }, [user, role, navigate, checks]);
+
+  // Checks again by itself when the network returns
+  useEffect(() => {
+    if (!trouble && !unreachable) return;
+    const again = () => (unreachable ? checkAgain() : setChecks((n) => n + 1));
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [trouble, unreachable, checkAgain]);
 
   // Every page opens at its top
   useEffect(() => {
@@ -98,13 +123,16 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
+  if (unreachable) return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={checkAgain} />;
+
   if (loading || checkingProfile) {
     return <LoadingScreen cover message="Opening Ralvo" />;
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <SignInFirst />;
   }
+  if (trouble) return <Stuck whole trouble={trouble} retry={() => setChecks((n) => n + 1)} tries={checks} />;
 
   const isFullWidthRoute = location.pathname.includes('/dashboard/messages') || 
     location.pathname.includes('/dashboard/organization/profile') || 
@@ -258,6 +286,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
       </nav>
 
       <main className={`dashboard-main ${location.pathname.includes('/dashboard/messages') ? 'messages-main' : ''} ${location.pathname.includes('/dashboard/community') ? 'community-main' : ''}`}>
+        <PageGate>
         {isFullWidthRoute ? (
           <div style={{ width: '100%', maxWidth: needsMaxWidth ? '1440px' : 'none', display: 'flex', justifyContent: 'center' }}>
             <Outlet />
@@ -267,6 +296,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
             <Outlet />
           </div>
         )}
+        </PageGate>
       </main>
     </div>
   );

@@ -1,9 +1,11 @@
 import { Logo } from '../../redesign/parts';
-import React, { useState, useEffect } from 'react';
+import { plain } from '../../lib/plain';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { idOrSlug } from '../../lib/ids';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useDraft } from '../../lib/draft';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -62,6 +64,18 @@ const ApplyGig: React.FC = () => {
     fetchData();
   }, [id, user]);
 
+  // What they write is kept on their phone until it is sent
+  const written = pitch.trim() || linkedin.trim() || portfolio.trim() || Object.values(answers).some((one) => one.trim());
+  const forget = useDraft(!loading && user && gig ? `apply:${user.id}:${gig.id}` : null, written && !showSuccess ? { pitch, linkedin, portfolio, answers } : null, (kept) => {
+    setPitch(kept.pitch ?? '');
+    setLinkedin(kept.linkedin ?? '');
+    setPortfolio(kept.portfolio ?? '');
+    setAnswers((now) => Object.fromEntries(Object.keys(now).map((key) => [key, kept.answers?.[key] ?? now[key]])));
+  });
+  // If sending stops half way, trying again carries on from there
+  const sentFile = useRef<{ file: File; url: string } | null>(null);
+  const sentId = useRef<string | null>(null);
+
   const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     setIsDragging(true);
@@ -94,9 +108,11 @@ const ApplyGig: React.FC = () => {
     try {
       let cv_url = null;
       if (selectedFile) {
-        cv_url = await uploadImage(selectedFile, 'resumes');
+        if (sentFile.current?.file !== selectedFile) sentFile.current = { file: selectedFile, url: await uploadImage(selectedFile, 'resumes') };
+        cv_url = sentFile.current.url;
       }
 
+      if (!sentId.current) {
       const { data: appData, error: insertError } = await supabase
         .from('applications')
         .insert({
@@ -112,10 +128,12 @@ const ApplyGig: React.FC = () => {
         .single();
         
       if (insertError) throw insertError;
+      sentId.current = appData.id;
+      }
 
       if (questions.length > 0) {
         const answersToInsert = questions.map(q => ({
-          application_id: appData.id,
+          application_id: sentId.current,
           question_id: q.id,
           answer_text: answers[q.id] || ''
         }));
@@ -123,12 +141,14 @@ const ApplyGig: React.FC = () => {
         if (ansError) throw ansError;
       }
       
+      forget();
       setShowSuccess(true);
     } catch (err: any) {
       if (err.code === '23505') {
-        toast.error("You have already applied for this gig.");
+        forget();
+        toast.error('You’ve already applied for this gig. See it under Applications.');
       } else {
-        toast.error(err.message || 'Failed to submit application');
+        toast.error(plain(err, 'Not sent yet. Your words are saved, so try again.'));
       }
       setIsSubmitting(false);
     }
@@ -140,7 +160,9 @@ const ApplyGig: React.FC = () => {
     return (
       <div className="apply-page-wrapper">
         <div style={{ padding: '80px', textAlign: 'center' }}>
-          <h2>Gig not found</h2>
+          <h2>This gig isn’t here any more</h2>
+          <p style={{ margin: '12px 0 24px' }}>It may have closed, or the link is wrong.</p>
+          <Link to="/dashboard/volunteer/gigs" className="hq-link" style={{ fontWeight: 700, textDecoration: 'underline' }}>See open gigs</Link>
         </div>
       </div>
     );

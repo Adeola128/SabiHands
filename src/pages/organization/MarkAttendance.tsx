@@ -1,3 +1,4 @@
+import { plain } from '../../lib/plain';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -99,7 +100,7 @@ const MarkAttendance: React.FC = () => {
     if (!error) {
       navigate(`/dashboard/org/gigs/${id}/certificates`);
     } else {
-      toast.error('Failed to save attendance: ' + error.message);
+      toast.error(plain(error, 'We couldn’t save that. Your ticks are still here, so try again.'));
     }
   };
 

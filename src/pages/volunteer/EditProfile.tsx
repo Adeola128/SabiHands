@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { plain } from '../../lib/plain';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { useDraft } from '../../lib/draft';
+import Unsaved from '../../components/Unsaved';
 import { uploadImage } from '../../lib/uploadImage';
 import { NIGERIA_STATES } from '../../utils/constants';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -46,14 +49,15 @@ const EditProfile: React.FC = () => {
     if (!user) return;
     
     const fetchProfile = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('volunteer_profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
-        
+        .maybeSingle();
+      if (error) return; // the page says it didn’t load: an empty form here could wipe the profile
+
       if (data) {
-        setProfile({
+        const now = {
           full_name: data.full_name || '',
           headline: data.headline || '',
           location: data.location || '',
@@ -73,7 +77,9 @@ const EditProfile: React.FC = () => {
           pref_work_mode: data.pref_work_mode || 'any',
           pref_availability: data.pref_availability || 'any',
           slug: data.slug || ''
-        });
+        };
+        setProfile(now);
+        setSaved(now);
       } else {
         // If no profile exists, create one from user metadata (onboarding data)
         const metadata = user.user_metadata || {};
@@ -84,13 +90,22 @@ const EditProfile: React.FC = () => {
           location: metadata.location || '',
         };
         await supabase.from('volunteer_profiles').insert(newProfile);
-        setProfile(prev => ({ ...prev, ...newProfile }));
+        setProfile(prev => {
+          const now = { ...prev, ...newProfile };
+          setSaved(now);
+          return now;
+        });
       }
       setLoading(false);
     };
 
     fetchProfile();
   }, [user]);
+
+  // Changes stay on this device until they are saved or undone, even if the page closes
+  const [saved, setSaved] = useState<typeof profile | null>(null);
+  const changed = !!saved && JSON.stringify(saved) !== JSON.stringify(profile);
+  const forget = useDraft(saved && user ? `profile:${user.id}` : null, changed ? profile : null, (kept) => setProfile((now) => ({ ...now, ...kept })));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setProfile(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -136,9 +151,11 @@ const EditProfile: React.FC = () => {
       .eq('user_id', user.id);
 
     if (error) {
-      toast.error(`Error: ${error.message}`);
+      toast.error(plain(error, 'We couldn’t save that. Your changes are still here, so try again.'));
     } else {
-      toast.success('Profile updated successfully!');
+      setSaved({ ...profile, skills: finalSkills });
+      forget();
+      toast.success('Saved');
     }
     setSaving(false);
   };
@@ -224,7 +241,7 @@ const EditProfile: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {activeTab === 'profile' && (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '80px' }}>
+            <form id="profile-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '80px' }}>
               <div className="linkedin-card">
                 <h2 className="linkedin-card-title">Basic Information</h2>
                 <p style={{ color: '#4A5377', marginBottom: '32px', fontSize: '14px' }}>This is how you will appear to organisations on the platform.</p>
@@ -241,7 +258,7 @@ const EditProfile: React.FC = () => {
                           try {
                             const url = await uploadImage(e.target.files[0], 'volunteer-covers');
                             setProfile(prev => ({ ...prev, cover_url: url }));
-                          } catch (err: any) { toast.error(err.message); } finally { setUploadingCover(false); }
+                          } catch (err: any) { toast.error(plain(err)); } finally { setUploadingCover(false); }
                         }
                       }} disabled={uploadingCover} />
                     </label>
@@ -262,7 +279,7 @@ const EditProfile: React.FC = () => {
                           try {
                             const url = await uploadImage(e.target.files[0], 'volunteer-avatars');
                             setProfile(prev => ({ ...prev, avatar_url: url }));
-                          } catch (err: any) { toast.error(err.message); } finally { setUploadingAvatar(false); }
+                          } catch (err: any) { toast.error(plain(err)); } finally { setUploadingAvatar(false); }
                         }
                       }} disabled={uploadingAvatar} />
                     </label>
@@ -300,6 +317,8 @@ const EditProfile: React.FC = () => {
                     <label className="premium-label">Location (State)</label>
                     <select name="location" className="premium-input" value={profile.location} onChange={handleChange} required>
                       <option value="">Select a state...</option>
+                      {/* Joining asks for a town, so keep whatever they typed there */}
+                      {(saved?.location || profile.location) && !NIGERIA_STATES.includes(saved?.location || profile.location) && <option value={saved?.location || profile.location}>{saved?.location || profile.location}</option>}
                       {NIGERIA_STATES.map(state => (
                         <option key={state} value={state}>{state}</option>
                       ))}
@@ -367,7 +386,7 @@ const EditProfile: React.FC = () => {
                             try {
                               const url = await uploadImage(e.target.files[0], 'volunteer-resumes');
                               setProfile(prev => ({ ...prev, resume_url: url }));
-                            } catch (err: any) { toast.error(err.message); } finally { setUploadingResume(false); }
+                            } catch (err: any) { toast.error(plain(err)); } finally { setUploadingResume(false); }
                           }
                         }} disabled={uploadingResume} />
                       </label>
@@ -397,7 +416,7 @@ const EditProfile: React.FC = () => {
               </div>
 
 
-              <div style={{ position: 'fixed', bottom: '32px', right: '108px', zIndex: 10 }}>
+              <div style={{ position: 'fixed', bottom: '32px', right: '108px', zIndex: 10, display: changed ? 'none' : undefined }}>
                 <button type="submit" style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '100px', fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }} disabled={saving}>
                   {saving ? 'Saving...' : 'Save Profile'}
                 </button>
@@ -410,7 +429,7 @@ const EditProfile: React.FC = () => {
               <h2 className="linkedin-card-title">Matching Preferences</h2>
               <p style={{ color: 'var(--body)', marginBottom: '32px', fontSize: '15px' }}>Help us recommend the best opportunities for you.</p>
               
-              <form onSubmit={handleSubmit}>
+              <form id="profile-form" onSubmit={handleSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
                   <div className="field">
                     <label className="premium-label">Causes you care about (comma separated)</label>
@@ -479,6 +498,7 @@ const EditProfile: React.FC = () => {
 
         </div>
       </div>
+      {changed && activeTab !== 'security' && <Unsaved form="profile-form" saving={saving} undo={() => saved && setProfile(saved)} />}
     </div>
   );
 };

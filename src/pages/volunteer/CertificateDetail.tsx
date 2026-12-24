@@ -96,7 +96,7 @@ const CertificateDetail: React.FC = () => {
   }, [id]);
 
   if (loading) return <LoadingScreen message="Loading certificate details..." fullScreen={true} />;
-  if (fetchError) return <div style={{ padding: '48px', textAlign: 'center', color: 'red' }}>Error fetching certificate: {fetchError}</div>;
+  if (fetchError) return <div style={{ padding: '48px 20px', textAlign: 'center' }}><h2>We couldn’t find that certificate</h2><p style={{ margin: '12px 0 20px' }}>Check the link, or open it from your list.</p><Link to="/dashboard/volunteer/certificates" style={{ fontWeight: 700, textDecoration: 'underline', color: 'var(--ink)' }}>See my certificates</Link></div>;
   if (!cert) return <div style={{ padding: '48px', textAlign: 'center' }}>Certificate not found.</div>;
   if (cert.cancelled) return <div style={{ padding: '48px', textAlign: 'center' }}>This certificate was cancelled, so it can’t be shared or downloaded. Contact us if you think that’s a mistake.</div>;
 
@@ -221,7 +221,7 @@ const CertificateDetail: React.FC = () => {
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.851cqw' }}>
-                 <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.ralvo.com.ng/verify/${cert.code}`} alt="QR Code" style={{ width: '8.511cqw', height: '8.511cqw' }} />
+                 <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.ralvo.com.ng/verify/${cert.code}`} alt="QR code" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} style={{ width: '8.511cqw', height: '8.511cqw' }} />
               </div>
             </div>
 

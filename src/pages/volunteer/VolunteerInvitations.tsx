@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -67,7 +68,7 @@ const VolunteerInvitations: React.FC = () => {
       setInvitations(prev => prev.map(inv => inv.id === id ? { ...inv, status: action } : inv));
       toast.success(`Invitation ${action}!`);
     } catch (err: any) {
-      toast.error(err.message || `Failed to ${action} invitation`);
+      toast.error(plain(err, `Failed to ${action} invitation`));
     }
   };
 

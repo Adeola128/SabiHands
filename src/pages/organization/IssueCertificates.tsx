@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { toast } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -120,10 +121,11 @@ const IssueCertificates: React.FC = () => {
       const url = await uploadImage(e.target.files[0], 'org-logos');
       
       // Update organization record
-      await supabase
+      const { error } = await supabase
         .from('organizations')
         .update({ logo_url: url })
         .eq('id', gig.organizations.id);
+      if (error) throw error;
         
       // Update local state
       setGig((prev: any) => ({
@@ -131,7 +133,7 @@ const IssueCertificates: React.FC = () => {
         organizations: { ...prev.organizations, logo_url: url }
       }));
     } catch (err: any) {
-      toast.error(`Failed to upload logo: ${err.message}`);
+      toast.error(plain(err, 'We couldn’t add that logo. Try again.'));
     } finally {
       setUploadingLogo(false);
     }
@@ -167,7 +169,7 @@ const IssueCertificates: React.FC = () => {
       .insert(certificates);
 
     if (certError) {
-      toast.error('Failed to issue certificates');
+      toast.error(plain(certError, 'The certificates weren’t given. Try again.'));
       setIssuing(false);
       return;
     }
@@ -189,15 +191,17 @@ const IssueCertificates: React.FC = () => {
         }));
 
       if (reviewRecords.length > 0) {
-        await supabase.from('reviews').insert(reviewRecords);
+        const { error } = await supabase.from('reviews').insert(reviewRecords);
+        if (error) toast.error('The certificates are out, but your ratings didn’t save.');
       }
     }
 
     // Update gig status
-    await supabase
+    const { error: closeError } = await supabase
       .from('gigs')
       .update({ status: 'completed' })
       .eq('id', gig.id);
+    if (closeError) toast.error('The certificates are out, but the gig is still open. Close it from Manage Gigs.');
 
     setIssuing(false);
     setIssued(true);

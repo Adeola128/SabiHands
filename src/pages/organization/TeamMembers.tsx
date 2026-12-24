@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
@@ -141,7 +142,7 @@ const TeamMembers: React.FC = () => {
       }
       
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(plain(err));
     } finally {
       setInviting(false);
     }

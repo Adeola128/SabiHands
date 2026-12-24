@@ -1,3 +1,5 @@
+import { useDraft } from '../lib/draft';
+import { plain } from '../lib/plain';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -234,6 +236,8 @@ const Community: React.FC = () => {
     }
   };
 
+  useDraft(currentUser ? `post:${currentUser.id}` : null, postText.trim() ? postText : null, setPostText);
+
   const handlePostSubmit = async () => {
     if ((!postText.trim() && !selectedImage) || !currentUser || isSubmitting) return;
     setIsSubmitting(true);
@@ -249,8 +253,7 @@ const Community: React.FC = () => {
           .upload(filePath, selectedImage);
         
         if (uploadError) {
-          console.error("Upload error", uploadError);
-          toast.error('Failed to upload image.');
+          throw uploadError; // a post must not go out without its picture
         } else {
           const { data: { publicUrl } } = supabase.storage
             .from('public-images')
@@ -271,7 +274,7 @@ const Community: React.FC = () => {
       fetchPosts(); // Reload posts
     } catch (err) {
       console.error('Error creating post', err);
-      toast.error('Failed to post. Please try again later.');
+      toast.error(plain(err, 'That didn’t post. Your words are still here, so try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -308,19 +311,22 @@ const Community: React.FC = () => {
 
     try {
       if (hasLiked) {
-        await supabase
+        const { error } = await supabase
           .from('community_likes')
           .delete()
           .match({ post_id: postId, user_id: currentUser.id });
+        if (error) throw error;
       } else {
-        await supabase
+        const { error } = await supabase
           .from('community_likes')
           .insert({ post_id: postId, user_id: currentUser.id });
+        if (error) throw error;
       }
       // Re-fetch to get updated like counts
       fetchPosts();
     } catch (err) {
       console.error('Error toggling like', err);
+      toast.error(plain(err, 'That like didn’t go through. Try again.'));
     }
   };
 

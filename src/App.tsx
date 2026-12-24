@@ -5,6 +5,8 @@ import MainLayout from './layouts/MainLayout';
 import MinimalProfileLayout from './layouts/MinimalProfileLayout';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
+import NetBar from './components/NetBar';
+import { lazyPage } from './lib/lazyPage';
 import Home from './pages/Home';
 
 import ForVolunteers from './pages/ForVolunteers';
@@ -18,7 +20,6 @@ import FAQ from './pages/FAQ';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
-import ErrorPage from './pages/ErrorPage';
 
 import Login from './pages/auth/Login';
 import Signup from './pages/auth/Signup';
@@ -30,37 +31,37 @@ import OrganizationOnboarding from './pages/auth/OrganizationOnboarding';
 import OrgVerificationPending from './pages/auth/OrgVerificationPending';
 import JoinTeam from './pages/auth/JoinTeam';
 
-const DashboardLayout = React.lazy(() => import('./layouts/DashboardLayout'));
-const DashboardRedirect = React.lazy(() => import('./components/DashboardRedirect'));
-const VolunteerDashboard = React.lazy(() => import('./pages/volunteer/VolunteerDashboard'));
-const BrowseGigs = React.lazy(() => import('./pages/volunteer/BrowseGigs'));
-const MyApplications = React.lazy(() => import('./pages/volunteer/MyApplications'));
-const VolunteerInvitations = React.lazy(() => import('./pages/volunteer/VolunteerInvitations'));
-const ApplyGig = React.lazy(() => import('./pages/volunteer/ApplyGig'));
-const GigDetail = React.lazy(() => import('./pages/volunteer/GigDetail'));
-const MyGigs = React.lazy(() => import('./pages/volunteer/MyGigs'));
-const GigCheckIn = React.lazy(() => import('./pages/volunteer/GigCheckIn'));
-const MyCertificates = React.lazy(() => import('./pages/volunteer/MyCertificates'));
-const CertificateDetail = React.lazy(() => import('./pages/volunteer/CertificateDetail'));
-const VolunteerProfile = React.lazy(() => import('./pages/volunteer/VolunteerProfile'));
-const EditProfile = React.lazy(() => import('./pages/volunteer/EditProfile'));
-const GigPage = React.lazy(() => import('./pages/volunteer/GigPage'));
-const OrgDashboard = React.lazy(() => import('./pages/organization/OrgDashboard'));
-const ManageGigs = React.lazy(() => import('./pages/organization/ManageGigs'));
-const PostGig = React.lazy(() => import('./pages/organization/PostGig'));
-const EditGig = React.lazy(() => import('./pages/organization/EditGig'));
-const VolunteerWork = React.lazy(() => import('./pages/organization/VolunteerWork'));
-const OrgGigDetail = React.lazy(() => import('./pages/organization/OrgGigDetail'));
-const ReviewApplicants = React.lazy(() => import('./pages/organization/ReviewApplicants'));
-const VolunteerDetailOrg = React.lazy(() => import('./pages/organization/VolunteerDetailOrg'));
-const MarkAttendance = React.lazy(() => import('./pages/organization/MarkAttendance'));
-const IssueCertificates = React.lazy(() => import('./pages/organization/IssueCertificates'));
-const OrgSettings = React.lazy(() => import('./pages/organization/OrgSettings'));
-const TeamMembers = React.lazy(() => import('./pages/organization/TeamMembers'));
-const ImpactDashboard = React.lazy(() => import('./pages/organization/ImpactDashboard'));
-const Notifications = React.lazy(() => import('./pages/Notifications'));
-const Messages = React.lazy(() => import('./pages/Messages'));
-const OrganizationProfile = React.lazy(() => import('./pages/organization/OrganizationProfile'));
+const DashboardLayout = lazyPage(() => import('./layouts/DashboardLayout'));
+const DashboardRedirect = lazyPage(() => import('./components/DashboardRedirect'));
+const VolunteerDashboard = lazyPage(() => import('./pages/volunteer/VolunteerDashboard'));
+const BrowseGigs = lazyPage(() => import('./pages/volunteer/BrowseGigs'));
+const MyApplications = lazyPage(() => import('./pages/volunteer/MyApplications'));
+const VolunteerInvitations = lazyPage(() => import('./pages/volunteer/VolunteerInvitations'));
+const ApplyGig = lazyPage(() => import('./pages/volunteer/ApplyGig'));
+const GigDetail = lazyPage(() => import('./pages/volunteer/GigDetail'));
+const MyGigs = lazyPage(() => import('./pages/volunteer/MyGigs'));
+const GigCheckIn = lazyPage(() => import('./pages/volunteer/GigCheckIn'));
+const MyCertificates = lazyPage(() => import('./pages/volunteer/MyCertificates'));
+const CertificateDetail = lazyPage(() => import('./pages/volunteer/CertificateDetail'));
+const VolunteerProfile = lazyPage(() => import('./pages/volunteer/VolunteerProfile'));
+const EditProfile = lazyPage(() => import('./pages/volunteer/EditProfile'));
+const GigPage = lazyPage(() => import('./pages/volunteer/GigPage'));
+const OrgDashboard = lazyPage(() => import('./pages/organization/OrgDashboard'));
+const ManageGigs = lazyPage(() => import('./pages/organization/ManageGigs'));
+const PostGig = lazyPage(() => import('./pages/organization/PostGig'));
+const EditGig = lazyPage(() => import('./pages/organization/EditGig'));
+const VolunteerWork = lazyPage(() => import('./pages/organization/VolunteerWork'));
+const OrgGigDetail = lazyPage(() => import('./pages/organization/OrgGigDetail'));
+const ReviewApplicants = lazyPage(() => import('./pages/organization/ReviewApplicants'));
+const VolunteerDetailOrg = lazyPage(() => import('./pages/organization/VolunteerDetailOrg'));
+const MarkAttendance = lazyPage(() => import('./pages/organization/MarkAttendance'));
+const IssueCertificates = lazyPage(() => import('./pages/organization/IssueCertificates'));
+const OrgSettings = lazyPage(() => import('./pages/organization/OrgSettings'));
+const TeamMembers = lazyPage(() => import('./pages/organization/TeamMembers'));
+const ImpactDashboard = lazyPage(() => import('./pages/organization/ImpactDashboard'));
+const Notifications = lazyPage(() => import('./pages/Notifications'));
+const Messages = lazyPage(() => import('./pages/Messages'));
+const OrganizationProfile = lazyPage(() => import('./pages/organization/OrganizationProfile'));
 import PublicVolunteerProfile from './pages/public/PublicVolunteerProfile';
 import PublicOrganizationProfile from './pages/public/PublicOrganizationProfile';
 import PublicGigDetail from './pages/public/PublicGigDetail';
@@ -70,30 +71,32 @@ import VolunteerNoExperience from './pages/public/guides/VolunteerNoExperience';
 import VerifyNGO from './pages/public/guides/VerifyNGO';
 
 import AdminLogin from './pages/auth/AdminLogin';
-const AdminLayout = React.lazy(() => import('./layouts/AdminLayout'));
-const HqHome = React.lazy(() => import('./pages/admin/Home'));
-const HqPeople = React.lazy(() => import('./pages/admin/People'));
-const HqPerson = React.lazy(() => import('./pages/admin/PersonPage'));
-const HqOrganisations = React.lazy(() => import('./pages/admin/Organisations'));
-const HqOrganisation = React.lazy(() => import('./pages/admin/OrganisationPage'));
-const HqGigs = React.lazy(() => import('./pages/admin/Gigs'));
-const HqGig = React.lazy(() => import('./pages/admin/GigPage'));
-const HqApplications = React.lazy(() => import('./pages/admin/Applications'));
-const HqSubmissions = React.lazy(() => import('./pages/admin/Submissions'));
-const HqCertificates = React.lazy(() => import('./pages/admin/Certificates'));
-const HqInbox = React.lazy(() => import('./pages/admin/Inbox'));
-const HqCommunity = React.lazy(() => import('./pages/admin/Community'));
-const HqProduct = React.lazy(() => import('./pages/admin/Product'));
-const HqEmails = React.lazy(() => import('./pages/admin/Emails'));
-const EmailChoices = React.lazy(() => import('./pages/EmailChoices'));
-const HqIdeas = React.lazy(() => import('./pages/admin/Ideas'));
-const HqAdmins = React.lazy(() => import('./pages/admin/Admins'));
-const HqActivity = React.lazy(() => import('./pages/admin/Activity'));
+const AdminLayout = lazyPage(() => import('./layouts/AdminLayout'));
+const HqHome = lazyPage(() => import('./pages/admin/Home'));
+const HqPeople = lazyPage(() => import('./pages/admin/People'));
+const HqPerson = lazyPage(() => import('./pages/admin/PersonPage'));
+const HqOrganisations = lazyPage(() => import('./pages/admin/Organisations'));
+const HqOrganisation = lazyPage(() => import('./pages/admin/OrganisationPage'));
+const HqGigs = lazyPage(() => import('./pages/admin/Gigs'));
+const HqGig = lazyPage(() => import('./pages/admin/GigPage'));
+const HqApplications = lazyPage(() => import('./pages/admin/Applications'));
+const HqSubmissions = lazyPage(() => import('./pages/admin/Submissions'));
+const HqCertificates = lazyPage(() => import('./pages/admin/Certificates'));
+const HqInbox = lazyPage(() => import('./pages/admin/Inbox'));
+const HqCommunity = lazyPage(() => import('./pages/admin/Community'));
+const HqProduct = lazyPage(() => import('./pages/admin/Product'));
+const HqEmails = lazyPage(() => import('./pages/admin/Emails'));
+const EmailChoices = lazyPage(() => import('./pages/EmailChoices'));
+const HqIdeas = lazyPage(() => import('./pages/admin/Ideas'));
+const HqAdmins = lazyPage(() => import('./pages/admin/Admins'));
+const HqProblems = lazyPage(() => import('./pages/admin/Problems'));
+const HqActivity = lazyPage(() => import('./pages/admin/Activity'));
 
 import PermissionDenied from './pages/system/PermissionDenied';
 import Maintenance from './pages/system/Maintenance';
 
-const SupportChatWidget = React.lazy(() => import('./components/SupportChatWidget'));
+// Small and optional: if it can't load, the page carries on without it
+const SupportChatWidget = React.lazy(() => import('./components/SupportChatWidget').catch(() => ({ default: () => null })));
 
 /** Addresses in emails we already sent keep working */
 const OldLink: React.FC<{ to: (params: Record<string, string | undefined>) => string }> = ({ to }) => <Navigate to={to(useParams())} replace />;
@@ -104,7 +107,7 @@ const App: React.FC = () => {
       <BrowserRouter>
         <React.Suspense fallback={<LoadingScreen cover message="Opening Ralvo" />}>
         <Routes>
-          <Route path="/" element={<MainLayout />} errorElement={<ErrorPage />}>
+          <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
 
           <Route path="volunteers" element={<ForVolunteers />} />
@@ -141,7 +144,7 @@ const App: React.FC = () => {
         <Route path="/community" element={<CommunityLayoutWrapper />} />
 
         {/* Public Entity Profiles (Minimal Header) */}
-        <Route path="/" element={<MinimalProfileLayout />} errorElement={<ErrorPage />}>
+        <Route path="/" element={<MinimalProfileLayout />}>
           <Route path="volunteer/:slug" element={<PublicVolunteerProfile />} />
           <Route path="organization/:id" element={<PublicOrganizationProfile />} />
           <Route path="org/:id" element={<PublicOrganizationProfile />} />
@@ -228,6 +231,7 @@ const App: React.FC = () => {
           <Route path="ideas" element={<HqIdeas />} />
           <Route path="emails" element={<HqEmails />} />
           <Route path="admins" element={<HqAdmins />} />
+          <Route path="problems" element={<HqProblems />} />
           <Route path="activity" element={<HqActivity />} />
           {/* Addresses the old HQ used */}
           <Route path="org-verification" element={<Navigate to="/hq/organisations?show=pending" replace />} />
@@ -250,6 +254,7 @@ const App: React.FC = () => {
           style: { borderRadius: '12px', padding: '16px', color: 'var(--ink)' }
         }} 
       />
+        <NetBar />
         <React.Suspense fallback={null}><SupportChatWidget /></React.Suspense>
       </BrowserRouter>
     </ErrorBoundary>

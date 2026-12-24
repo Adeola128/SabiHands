@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from './supabase';
+import { plain } from './plain';
 
 /** Runs one of the admin functions in the database. Each one checks that the caller is an admin. */
 export const adminCall = async <T = void>(name: string, args: Record<string, unknown> = {}): Promise<T> => {
   const { data, error } = await supabase.rpc(name, args);
-  if (error) throw new Error(error.message);
+  // Messages written for people come through. The server's own don't.
+  if (error) throw new Error(plain(error, 'Ralvo’s server didn’t answer. Try again in a moment.'));
   return data as T;
 };
 

@@ -108,22 +108,19 @@ describe('Signup: sending', () => {
     expect(email).toHaveValue('ade@gmail.com');
   });
 
-  it('someone who never confirmed gets a new code', async () => {
-    signUp.mockResolvedValue({ data: {}, error: { message: 'User already registered' } });
+  it.each([
+    ['said out loud', { data: {}, error: { message: 'User already registered' } }],
+    ['hidden by the server', { data: { user: { identities: [] } }, error: null }],
+  ])('someone with an account is pointed to sign in, not promised a code (%s)', async (_how, answer) => {
+    signUp.mockResolvedValue(answer);
     open('?role=volunteer');
     fill();
     send();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/already have an account/i);
+    expect(resend).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /get a new one/i }));
     expect(await screen.findByText(/verify/)).toBeInTheDocument();
     expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'ade@example.com' });
-  });
-
-  it('someone with an account is pointed to sign in', async () => {
-    signUp.mockResolvedValue({ data: { user: { identities: [] } }, error: null });
-    resend.mockResolvedValue({ error: { message: 'no' } });
-    open('?role=volunteer');
-    fill();
-    send();
-    expect(await screen.findByRole('alert')).toHaveTextContent(/already registered/i);
   });
 
   it('Google keeps the chosen role', async () => {

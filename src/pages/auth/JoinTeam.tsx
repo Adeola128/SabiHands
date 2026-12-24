@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { toast } from 'react-hot-toast';
@@ -47,7 +48,7 @@ const JoinTeam: React.FC = () => {
           navigate('/dashboard/admin');
         }
       } catch (err: any) {
-        toast.error(err.message);
+        toast.error(plain(err));
         navigate('/');
       }
     };

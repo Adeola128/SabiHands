@@ -32,6 +32,7 @@ describe('OrganizationOnboarding', () => {
         <OrganizationOnboarding />
       </MemoryRouter>,
     );
+    await screen.findByText(/step 1/i);
     const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|go to my dashboard)$/i }));
 
     fireEvent.change(screen.getByLabelText(/organisation name/i), { target: { value: 'Clean Streets' } });

@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Mail, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Mail, Menu, MessagesSquare, Search, ShieldCheck, TriangleAlert, Users, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import PageGate from '../components/PageGate';
+import SignInFirst from '../components/SignInFirst';
+import Stuck from '../components/Stuck';
 import { adminCall } from '../lib/admin';
 import type { Overview } from '../lib/admin';
 import { Logo } from '../redesign/parts';
@@ -27,6 +30,7 @@ const GROUPS = [
       { to: '/hq/inbox', label: 'Inbox', icon: Inbox, count: 'inbox' },
       { to: '/hq/emails', label: 'Emails', icon: Mail },
       { to: '/hq/community', label: 'Community', icon: MessagesSquare, count: 'reports' },
+      { to: '/hq/problems', label: 'Problems', icon: TriangleAlert, count: 'problems' },
     ],
   },
   {
@@ -136,7 +140,10 @@ const SearchAll: React.FC = () => {
 };
 
 const AdminLayout: React.FC = () => {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, unreachable, checkAgain, signOut } = useAuth();
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const [problems, setProblems] = useState(0);
   const { pathname } = useLocation();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [menu, setMenu] = useState(false);
@@ -146,11 +153,13 @@ const AdminLayout: React.FC = () => {
   useEffect(() => {
     if (!userId) return;
     // The database decides who is an admin, never the copy of the role kept in the browser
-    adminCall<boolean>('is_admin').then(setAllowed).catch(() => setAllowed(false));
-  }, [userId]);
+    setFailed(false);
+    adminCall<boolean>('is_admin').then(setAllowed).catch(() => setFailed(true));
+  }, [userId, tries]);
 
   const count = useCallback(() => {
     adminCall<Overview>('admin_overview').then((now) => setTodo(now.todo)).catch(console.error);
+    adminCall<number>('admin_open_problems').then(setProblems).catch(console.error);
   }, []);
   useEffect(() => {
     if (!allowed) return;
@@ -174,7 +183,10 @@ const AdminLayout: React.FC = () => {
     };
   }, [menu]);
 
-  if (!loading && !user) return <Navigate to="/hq-login" replace />;
+  if (unreachable || (failed && allowed === null)) {
+    return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={unreachable ? checkAgain : () => setTries((n) => n + 1)} tries={tries} />;
+  }
+  if (!loading && !user) return <SignInFirst to="/hq-login" />;
   if (loading || allowed === null) return <div className="hq hq-full"><div className="hq-wait" role="status" aria-label="Opening HQ"><i /><i /><i /></div></div>;
   if (!allowed) {
     return (
@@ -203,7 +215,7 @@ const AdminLayout: React.FC = () => {
             <div key={group.name}>
               {group.name && <h2>{group.name}</h2>}
               {group.items.map((item) => {
-                const waiting = 'count' in item ? todo[item.count] : 0;
+                const waiting = 'count' in item ? (item.count === 'problems' ? problems : todo[item.count]) : 0;
                 return (
                   <NavLink key={item.to} to={item.to} end={item.to === '/hq'}>
                     <item.icon size={20} aria-hidden="true" />{item.label}
@@ -226,7 +238,7 @@ const AdminLayout: React.FC = () => {
           <button className="hq-menu" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}><Menu size={24} aria-hidden="true" /></button>
           <SearchAll />
         </div>
-        <main id="hq-main" tabIndex={-1}><Outlet /></main>
+        <main id="hq-main" tabIndex={-1}><PageGate><Outlet /></PageGate></main>
       </div>
     </div>
   );

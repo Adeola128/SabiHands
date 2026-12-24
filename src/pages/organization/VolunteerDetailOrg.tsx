@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { gigDate } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
@@ -92,7 +93,7 @@ const VolunteerDetailOrg: React.FC = () => {
       toast.success("Invitation sent successfully!");
       setShowInviteModal(false);
     } catch (err: any) {
-      toast.error(err.message || "Failed to send invitation");
+      toast.error(plain(err, "Failed to send invitation"));
     } finally {
       setIsInviting(false);
     }

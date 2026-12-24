@@ -6,7 +6,10 @@ import { generateSlug } from '../../utils/slug';
 import { AuthShell } from '../../redesign/AuthShell';
 import { Choices, Field, Problem, Send } from '../../redesign/fields';
 import { focusFirstProblem } from '../../redesign/helpers';
-import { checkOrgName, plainError } from '../../redesign/validation';
+import { checkOrgName } from '../../redesign/validation';
+import { plain } from '../../lib/plain';
+import LoadingScreen from '../../components/LoadingScreen';
+import Stuck from '../../components/Stuck';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
 // `value` is what is saved. Only change `label`.
@@ -47,6 +50,30 @@ const OrganizationOnboarding: React.FC = () => {
     setCac((was) => was || known.cac_number || '');
   }, [known]);
 
+  // Never start over for an organisation that already told us these things
+  const [saved, setSaved] = useState<{ slug?: string } | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let old = false;
+    setFailed(false);
+    void supabase.from('organizations').select('name, slug, location, focus_area, org_type, cac_number').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+      if (old) return;
+      if (error) return setFailed(true);
+      if (data?.location || data?.focus_area) {
+        navigate('/dashboard/org', { replace: true });
+        return;
+      }
+      if (data?.name) setName(data.name);
+      if (data?.org_type) setType(data.org_type);
+      if (data?.cac_number) setCac(data.cac_number);
+      setSaved(data);
+    });
+    return () => { old = true; };
+  }, [userId, tries, navigate]);
+
   const freeSlug = async (userId: string) => {
     const base = generateSlug(name || 'Organisation');
     for (let n = 0; ; n++) {
@@ -68,10 +95,10 @@ const OrganizationOnboarding: React.FC = () => {
         {
           user_id: user.id,
           name: name.trim() || 'Organisation',
-          slug: await freeSlug(user.id),
-          location: location.trim(),
-          focus_area: focus || null,
+          ...(!saved?.slug && { slug: await freeSlug(user.id) }),
           // Only sent when answered, so nothing already saved is wiped
+          ...(location.trim() && { location: location.trim() }),
+          ...(focus && { focus_area: focus }),
           ...(type && { org_type: type }),
           ...(cac.trim() && { cac_number: cac.trim() }),
         },
@@ -82,7 +109,7 @@ const OrganizationOnboarding: React.FC = () => {
       navigate('/dashboard/org', { replace: true });
     } catch (error) {
       console.error('Could not save the organisation', error);
-      setProblem(`We couldn’t save that. ${plainError(error)}`);
+      setProblem(`We couldn’t save that. ${plain(error)}`);
       setBusy(false);
     }
   };
@@ -97,6 +124,9 @@ const OrganizationOnboarding: React.FC = () => {
     if (step < STEPS) setStep(step + 1);
     else void finish();
   };
+
+  if (failed) return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
+  if (user && saved === undefined) return <LoadingScreen cover message="Opening Ralvo" />;
 
   return (
     <AuthShell say="You’re in." person="ngo" navy welcome>

@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { useDraft } from '../../lib/draft';
+import { plain } from '../../lib/plain';
+import Unsaved from '../../components/Unsaved';
 import { uploadImage } from '../../lib/uploadImage';
 import { NIGERIA_STATES } from '../../utils/constants';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -15,6 +18,7 @@ const OrgSettings: React.FC = () => {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [message, setMessage] = useState('');
+  const [wrong, setWrong] = useState(false);
 
   // Form State
   const [org, setOrg] = useState({
@@ -35,14 +39,15 @@ const OrgSettings: React.FC = () => {
     if (!user) return;
     
     const fetchOrg = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('organizations')
         .select('*')
         .eq('user_id', user.id)
-        .single();
-        
+        .maybeSingle();
+      if (error) return; // the page says it didn’t load: an empty form here could wipe the page
+
       if (data) {
-        setOrg({
+        const now = {
           name: data.name || '',
           bio: data.bio || '',
           org_type: data.org_type || '',
@@ -54,7 +59,9 @@ const OrgSettings: React.FC = () => {
           cover_url: data.cover_url || '',
           cac_number: data.cac_number || '',
           verification_status: data.verification_status || 'pending'
-        });
+        };
+        setOrg(now);
+        setSaved(now);
       } else {
         // Create if missing from metadata
         const metadata = user.user_metadata || {};
@@ -64,13 +71,22 @@ const OrgSettings: React.FC = () => {
           org_type: metadata.org_type || '',
         };
         await supabase.from('organizations').insert(newOrg);
-        setOrg(prev => ({ ...prev, ...newOrg }));
+        setOrg(prev => {
+          const now = { ...prev, ...newOrg };
+          setSaved(now);
+          return now;
+        });
       }
       setLoading(false);
     };
 
     fetchOrg();
   }, [user]);
+
+  // Changes stay on this device until they are saved or undone, even if the page closes
+  const [saved, setSaved] = useState<typeof org | null>(null);
+  const changed = !!saved && JSON.stringify(saved) !== JSON.stringify(org);
+  const forget = useDraft(saved && user ? `org:${user.id}` : null, changed ? org : null, (kept) => setOrg((now) => ({ ...now, ...kept })));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setOrg(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -81,6 +97,7 @@ const OrgSettings: React.FC = () => {
     if (!user) return;
     setSaving(true);
     setMessage('');
+    setWrong(false);
 
     const formattedData = {
       name: org.name,
@@ -101,9 +118,12 @@ const OrgSettings: React.FC = () => {
       .eq('user_id', user.id);
 
     if (error) {
-      setMessage(`Error: ${error.message}`);
+      setMessage(plain(error, 'We couldn’t save that. Your changes are still here, so try again.'));
+      setWrong(true);
     } else {
-      setMessage('Organisation profile updated successfully!');
+      setSaved(org);
+      forget();
+      setMessage('Saved');
     }
     setSaving(false);
   };
@@ -158,12 +178,12 @@ const OrgSettings: React.FC = () => {
 
           <div style={{ padding: '24px' }}>
             {message && (
-              <div style={{ padding: '12px', backgroundColor: message.includes('Error') ? 'var(--pink-50)' : 'var(--teal-50)', color: message.includes('Error') ? 'var(--pink-700)' : 'var(--teal-700)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 600 }}>
+              <div role={wrong ? 'alert' : 'status'} style={{ padding: '12px', backgroundColor: wrong ? 'var(--pink-50)' : 'var(--teal-50)', color: wrong ? 'var(--pink-700)' : 'var(--teal-700)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 600 }}>
                 {message}
               </div>
             )}
 
-            <form onSubmit={handleSubmit}>
+            <form id="org-form" onSubmit={handleSubmit}>
               {activeTab === 'profile' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '20px', borderBottom: '1px solid #D6E8DF' }}>
@@ -184,7 +204,8 @@ const OrgSettings: React.FC = () => {
                               const url = await uploadImage(e.target.files[0], 'org-logos');
                               setOrg(prev => ({ ...prev, logo_url: url }));
                             } catch (err: any) {
-                              setMessage(err.message);
+                              setMessage(plain(err));
+                              setWrong(true);
                             } finally {
                               setUploadingLogo(false);
                             }
@@ -212,7 +233,8 @@ const OrgSettings: React.FC = () => {
                               const url = await uploadImage(e.target.files[0], 'org-covers');
                               setOrg(prev => ({ ...prev, cover_url: url }));
                             } catch (err: any) {
-                              setMessage(err.message);
+                              setMessage(plain(err));
+                              setWrong(true);
                             } finally {
                               setUploadingCover(false);
                             }
@@ -277,6 +299,8 @@ const OrgSettings: React.FC = () => {
                     <label className="premium-label">Physical Location (State)</label>
                     <select name="location" className="premium-input" value={org.location} onChange={handleChange} required>
                       <option value="">Select a state...</option>
+                      {/* Joining asks for a town, so keep whatever they typed there */}
+                      {(saved?.location || org.location) && !NIGERIA_STATES.includes(saved?.location || org.location) && <option value={saved?.location || org.location}>{saved?.location || org.location}</option>}
                       {NIGERIA_STATES.map(state => (
                         <option key={state} value={state}>{state}</option>
                       ))}
@@ -329,6 +353,7 @@ const OrgSettings: React.FC = () => {
               )}
 
             </form>
+            {changed && <Unsaved form="org-form" saving={saving} undo={() => saved && setOrg(saved)} />}
           </div>
         </div>
       </div>

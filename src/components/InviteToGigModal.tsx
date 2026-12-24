@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { plain } from '../lib/plain';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -103,7 +104,7 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
       }
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || 'Failed to send invitation');
+      toast.error(plain(err, 'Failed to send invitation'));
     } finally {
       setSubmitting(false);
     }

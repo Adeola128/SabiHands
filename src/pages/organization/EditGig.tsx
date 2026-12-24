@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -173,8 +174,8 @@ const EditGig: React.FC = () => {
       toast.success("Gig updated successfully!");
       navigate(`/dashboard/org/gigs/${id}`);
     } catch (err: any) {
-      toast.error(err.message || "Failed to update gig");
-      setError(err.message || "Failed to update gig");
+      toast.error(plain(err, "Failed to update gig"));
+      setError(plain(err, "Failed to update gig"));
       setIsPublishing(false);
     }
   };
@@ -316,7 +317,7 @@ const EditGig: React.FC = () => {
                             const url = await uploadImage(e.target.files[0], 'gig-covers');
                             update('coverImage', url);
                           } catch (err: any) {
-                            toast.error(err.message);
+                            toast.error(plain(err));
                           } finally {
                             setUploadingCover(false);
                           }

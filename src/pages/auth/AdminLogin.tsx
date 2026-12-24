@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { peekNext, takeNext } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
 import { AuthShell } from '../../redesign/AuthShell';
 import { GoogleButton } from '../../redesign/GoogleButton';
@@ -17,9 +18,10 @@ const AdminLogin: React.FC = () => {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [next] = useState(() => peekNext()?.path ?? '/hq');
   const problems = { email: checkEmail(email), password: checkPassword(password) };
 
-  if (!loading && user && !busy) return <Navigate to="/hq" replace />;
+  if (!loading && user && !busy) return <Navigate to={next.startsWith('/hq') ? next : '/hq'} replace />;
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,7 +33,7 @@ const AdminLogin: React.FC = () => {
     if (error) {
       setProblem(plainError(error));
       setBusy(false);
-    } else navigate('/hq');
+    } else navigate(takeNext('admin') ?? '/hq');
   };
 
   return (

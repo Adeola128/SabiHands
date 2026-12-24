@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -185,8 +186,8 @@ const PostGig: React.FC = () => {
       toast.success(verified === false ? 'Draft saved. Publish it once we’ve verified you.' : 'Draft saved. Finish it any time.');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
-      toast.error(err.message || 'We couldn’t save your draft.');
-      setError(err.message || 'We couldn’t save your draft.');
+      toast.error(plain(err, 'We couldn’t save your draft.'));
+      setError(plain(err, 'We couldn’t save your draft.'));
       setSavingDraft(false);
     }
   };
@@ -199,8 +200,8 @@ const PostGig: React.FC = () => {
       toast.success('Your gig is live!');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
-      toast.error(err.message || 'We couldn’t publish your gig.');
-      setError(err.message || 'We couldn’t publish your gig.');
+      toast.error(plain(err, 'We couldn’t publish your gig.'));
+      setError(plain(err, 'We couldn’t publish your gig.'));
       setIsPublishing(false);
     }
   };
@@ -350,7 +351,7 @@ const PostGig: React.FC = () => {
                             const url = await uploadImage(e.target.files[0], 'gig-covers');
                             update('coverImage', url);
                           } catch (err: any) {
-                            toast.error(err.message);
+                            toast.error(plain(err));
                           } finally {
                             setUploadingCover(false);
                           }

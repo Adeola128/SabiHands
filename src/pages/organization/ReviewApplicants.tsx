@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { plain } from '../../lib/plain';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -74,7 +75,7 @@ const ReviewApplicants: React.FC = () => {
       if (newStatus === 'accepted' && one?.volunteer_id) setJustAccepted({ id: one.volunteer_id, name });
       if (newStatus === 'declined') toast.success(`${name} was declined. We’ve told them.`);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to update status');
+      toast.error(plain(err, 'Failed to update status'));
     }
   };
 

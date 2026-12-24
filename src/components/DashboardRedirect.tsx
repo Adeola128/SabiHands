@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { takeNext } from '../lib/returnTo';
+import LoadingScreen from './LoadingScreen';
+import SignInFirst from './SignInFirst';
+import Stuck from './Stuck';
 
 const DashboardRedirect: React.FC = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, unreachable, checkAgain } = useAuth();
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
 
@@ -16,6 +22,7 @@ const DashboardRedirect: React.FC = () => {
 
     const checkUserRole = async () => {
       try {
+        setFailed(false);
         let metadataRole = user.user_metadata?.role;
         let onboardingComplete = user.user_metadata?.onboarding_complete;
         
@@ -29,22 +36,24 @@ const DashboardRedirect: React.FC = () => {
         // 1. If onboarding is not marked complete, check DB to see if they already have a profile
         // Sign-up already makes an empty profile, so look for the answers, not just the row
         if (!onboardingComplete && metadataRole !== 'admin') {
-          const { data: orgData } = await supabase
+          const { data: orgData, error: orgError } = await supabase
             .from('organizations')
             .select('id, org_type')
             .eq('user_id', user.id)
             .maybeSingle();
-            
+          if (orgError) throw orgError; // not the same as having no organisation
+
           if (orgData?.org_type) {
             await supabase.auth.updateUser({ data: { role: 'organization', onboarding_complete: true } });
             metadataRole = 'organization';
             onboardingComplete = true;
           } else if (!orgData) {
-            const { data: volData } = await supabase
+            const { data: volData, error: volError } = await supabase
               .from('volunteer_profiles')
               .select('interests, location, bio')
               .eq('user_id', user.id)
               .maybeSingle();
+            if (volError) throw volError;
 
             if (volData?.interests?.length || volData?.location || volData?.bio) {
               await supabase.auth.updateUser({ data: { role: 'volunteer', onboarding_complete: true } });
@@ -67,7 +76,12 @@ const DashboardRedirect: React.FC = () => {
           return;
         }
 
-        // 3. Route to proper dashboard based on role
+        // 3. Back to the page they were on, or to the right Home
+        const next = takeNext(metadataRole || 'volunteer');
+        if (next) {
+          navigate(next, { replace: true });
+          return;
+        }
         if (metadataRole === 'organization') {
           navigate('/dashboard/org', { replace: true });
         } else if (metadataRole === 'admin') {
@@ -89,25 +103,25 @@ const DashboardRedirect: React.FC = () => {
         
       } catch (err) {
         console.error('Error checking role in redirect:', err);
-        navigate('/onboarding/volunteer', { replace: true });
+        setFailed(true);
       } finally {
         setChecking(false);
       }
     };
 
     checkUserRole();
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, tries]);
+
+  if (unreachable || failed) {
+    return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={unreachable ? checkAgain : () => setTries((n) => n + 1)} tries={tries} />;
+  }
 
   if (loading || checking) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'var(--display)' }}>
-        Loading your dashboard...
-      </div>
-    );
+    return <LoadingScreen cover message="Opening Ralvo" />;
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <SignInFirst />;
   }
 
   return null;

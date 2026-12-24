@@ -1,0 +1,30 @@
+.stuck { box-sizing: border-box; width: 100%; min-height: 60vh; padding: 48px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Archivo, Arial, sans-serif; color: #4b5273; }
+.stuck.whole { min-height: 100vh; min-height: 100dvh; background: #f3fbf7; }
+.stuck-door { position: relative; width: 74px; height: 108px; margin-bottom: 28px; border-radius: 37px 37px 0 0; background: #0b1238; }
+.stuck-door::after { content: ''; position: absolute; left: -16px; right: -16px; bottom: -5px; height: 5px; border-radius: 3px; background: #0b1238; }
+.stuck-door i { position: absolute; right: 11px; top: 56%; width: 7px; height: 12px; border-radius: 4px; background: #2bffa0; animation: stuck-knob 2.4s ease-in-out infinite; }
+.stuck h1 { margin: 0 0 10px !important; max-width: 14em; font-size: clamp(25px, 7vw, 34px) !important; font-weight: 900 !important; font-stretch: 122%; letter-spacing: -0.04em !important; line-height: 1.1 !important; color: #0b1238 !important; font-family: inherit !important; }
+.stuck p { margin: 0 0 26px; max-width: 25em; font-size: 16px; line-height: 1.55; }
+.stuck button { min-height: 52px; padding: 0 32px; border: 0; border-radius: 14px; background: #0b1238; color: #fff; font: 700 16px Archivo, Arial, sans-serif; cursor: pointer; }
+.stuck button:hover { background: #1e2f86; }
+.stuck button:disabled { opacity: 0.7; cursor: default; }
+.stuck a { margin-top: 18px; padding: 8px; font-weight: 700; font-size: 15px; color: #0b1238; text-decoration: underline; text-underline-offset: 3px; }
+.stuck :is(button, a):focus-visible, .netbar button:focus-visible, .unsaved button:focus-visible { outline: 3px solid #3e63ff; outline-offset: 2px; }
+
+.netbar { position: fixed; z-index: 1200; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100vw - 116px); display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 16px; background: #0b1238; color: #fff; box-shadow: 0 12px 34px rgba(11, 18, 56, 0.28); font: 600 15px/1.4 Archivo, Arial, sans-serif; animation: stuck-up 0.3s ease-out; }
+.netbar::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ffc24b; }
+.netbar.back { background: #2bffa0; color: #0b1238; }
+.netbar.back::before { background: #0b1238; }
+.netbar button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #2bffa0; color: #0b1238; font: inherit; font-weight: 800; cursor: pointer; }
+
+.unsaved { position: fixed; z-index: 1100; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(520px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 20px; border-radius: 18px; background: #0b1238; color: #fff; box-shadow: 0 12px 34px rgba(11, 18, 56, 0.28); font: 600 15px/1.4 Archivo, Arial, sans-serif; animation: stuck-up 0.3s ease-out; }
+.unsaved span { flex: 1; min-width: 0; }
+.unsaved button { min-height: 44px; padding: 0 18px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.35) !important; background: transparent !important; color: #fff !important; font: inherit; font-weight: 700; cursor: pointer; }
+.unsaved button.go { border-color: #2bffa0 !important; background: #2bffa0 !important; color: #0b1238 !important; }
+/* Clear of the help button */
+@media (max-width: 720px) { .unsaved { left: 12px; transform: none; width: calc(100vw - 104px); padding: 10px 10px 10px 16px; flex-wrap: wrap; } .unsaved span { flex: 1 1 100%; } .unsaved button { flex: 1; } }
+
+@keyframes stuck-knob { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-24deg); } 86% { transform: rotate(18deg); } }
+@keyframes stuck-up { from { opacity: 0; margin-bottom: -14px; } }
+@media (prefers-reduced-motion: reduce) { .stuck-door i, .netbar, .unsaved { animation: none; } }
+@media (max-width: 720px) { .netbar { left: 12px; transform: none; max-width: calc(100vw - 104px); } }

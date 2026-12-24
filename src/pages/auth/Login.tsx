@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { peekNext, takeNext } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
 import { AuthShell } from '../../redesign/AuthShell';
 import { GoogleButton } from '../../redesign/GoogleButton';
@@ -18,6 +19,7 @@ const Login: React.FC = () => {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [next] = useState(peekNext);
 
   useEffect(() => {
     if (gig) localStorage.setItem('pendingGigApply', gig);
@@ -44,6 +46,11 @@ const Login: React.FC = () => {
       }
 
       const role = data.user?.user_metadata?.role;
+      const back = gig ? null : takeNext(role || 'volunteer');
+      if (back) {
+        navigate(back, { replace: true });
+        return;
+      }
       if (role === 'organization') {
         navigate('/dashboard/org');
       } else if (role === 'admin') {
@@ -87,7 +94,13 @@ const Login: React.FC = () => {
     >
       <form onSubmit={submit} noValidate>
         <h1>Sign in</h1>
-        <p className="r-sub">Volunteers and organisations both sign in here.</p>
+        <p className="r-sub">
+          {next?.expired
+            ? 'You were signed out. Sign in and we’ll take you back to where you were.'
+            : next
+              ? 'Sign in and we’ll take you to the page you wanted.'
+              : 'Volunteers and organisations both sign in here.'}
+        </p>
         <Problem>{problem}</Problem>
         <GoogleButton busy={busy} onBusy={setBusy} onProblem={(error) => setProblem(plainError(error))} />
         <Field

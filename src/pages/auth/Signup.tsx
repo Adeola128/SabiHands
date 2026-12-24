@@ -94,16 +94,18 @@ const SignupForm: React.FC<{ role: Role; params: URLSearchParams; loginLink: str
     agree: agreed ? '' : 'Tick this box to continue.',
   };
 
-  const alreadyRegistered = async (address: string) => {
-    // They may have signed up before and never typed the code. If so, send a new one.
+  // Someone who signed up but never typed the code gets a new one in the usual way. This is for finished accounts,
+  // where no code would ever arrive.
+  const newCode = async (address: string) => {
     const { error } = await supabase.auth.resend({ type: 'signup', email: address });
-    if (!error) {
-      navigate('/verify-contact', { state: { email: address, role } });
-      return;
-    }
+    if (error) setProblem(plainError(error));
+    else navigate('/verify-contact', { state: { email: address, role } });
+  };
+  const alreadyRegistered = (address: string) => {
     setProblem(
       <>
-        This email is already registered. <Link to={loginLink}>Sign in</Link> or <Link to="/forgot-password">reset your password</Link>.
+        You already have an account with this email. <Link to={loginLink}>Sign in</Link> or <Link to="/forgot-password">reset your password</Link>. Never typed your code?{' '}
+        <button type="button" className="r-lk" onClick={() => void newCode(address)}>Get a new one</button>.
       </>,
     );
   };
@@ -124,11 +126,11 @@ const SignupForm: React.FC<{ role: Role; params: URLSearchParams; loginLink: str
       });
       if (error) throw error;
       // Supabase can hide that an email is taken: it answers with a user that has no identities
-      if (data?.user?.identities?.length === 0) await alreadyRegistered(address);
+      if (data?.user?.identities?.length === 0) alreadyRegistered(address);
       else navigate('/verify-contact', { state: { email: address, role } });
     } catch (error) {
       console.error('Sign-up failed', error);
-      if ((error as Error).message === 'User already registered') await alreadyRegistered(address);
+      if ((error as Error).message === 'User already registered') alreadyRegistered(address);
       else setProblem(plainError(error));
     } finally {
       setBusy(false);
