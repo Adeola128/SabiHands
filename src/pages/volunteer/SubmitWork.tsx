@@ -21,6 +21,7 @@ const SubmitWork: React.FC = () => {
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [rating, setRating] = useState(0);
+  const [changes, setChanges] = useState('');
 
   useEffect(() => {
     const fetchApp = async () => {
@@ -47,12 +48,13 @@ const SubmitWork: React.FC = () => {
         .from('submissions')
         .select('*')
         .eq('application_id', applicationId)
-        .single();
+        .maybeSingle();
 
       if (existingSub) {
         setContent(existingSub.content || '');
         setDriveLink(existingSub.drive_link || '');
         setFileUrls(existingSub.file_urls || []);
+        if (existingSub.status === 'rejected') setChanges(existingSub.feedback || 'The organisation asked for changes.');
       }
 
       setLoading(false);
@@ -89,10 +91,10 @@ const SubmitWork: React.FC = () => {
         .from('submissions')
         .select('id, status')
         .eq('application_id', applicationId)
-        .single();
+        .maybeSingle();
         
-      if (existingSub && existingSub.status !== 'pending') {
-         toast.error("This submission has already been reviewed.");
+      if (existingSub?.status === 'approved') {
+         toast.error("This work is already approved, so it can’t be changed.");
          setSubmitting(false);
          return;
       }
@@ -178,6 +180,13 @@ const SubmitWork: React.FC = () => {
                     Please provide your completed work based on the organization's requirements below.
                   </p>
                 </>
+              )}
+
+              {changes && !isCompleted && (
+                <div style={{ backgroundColor: '#FFF4D6', border: '1px solid #FFD97A', borderRadius: '12px', padding: '16px', marginBottom: '24px', color: '#5C3A00' }}>
+                  <strong>They asked for changes:</strong>
+                  <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{changes}</p>
+                </div>
               )}
 
               {application.gigs?.submission_notes && !isCompleted && (

@@ -5,6 +5,7 @@ import { act, adminCall, ago, day, dayTime, downloadPerson, many, useAdmin } fro
 import type { Person } from '../../lib/admin';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { workState } from './Submissions';
 import { Ask, Card, Empty, Face, Facts, Head, History, Notes, Numbers, Tag, Wait } from './ui';
 
 const site = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? <a href={url} target="_blank" rel="noreferrer nofollow">{url.replace(/^https?:\/\/(www\.)?/i, '')}</a> : url);
@@ -57,7 +58,8 @@ const PersonPage: React.FC = () => {
       <Numbers of={[
         { label: 'Applied for', value: one.applied, under: many(one.applied, 'gig').replace(/^\S+ /, '') },
         { label: 'Accepted', value: one.accepted },
-        { label: 'Showed up', value: one.showed_up },
+        { label: 'Showed up', value: one.showed_up, under: 'In person' },
+        { label: 'Handed in work', value: one.handed_in, under: `${one.work_approved} approved` },
         { label: 'Certificates', value: one.certificates },
       ]} />
 
@@ -71,7 +73,7 @@ const PersonPage: React.FC = () => {
           <Card title="Applications">
             {one.applications.length ? (
               <ul className="hq-rows">{one.applications.map((a) => (
-                <li key={a.id}><Link to={`/hq/gigs/${a.gig_id}`}><b>{a.gig}</b><small>{a.org_name}, applied {day(a.applied_at)}</small></Link><Tag of={a.status} /></li>
+                <li key={a.id}><Link to={`/hq/gigs/${a.gig_id}`}><b>{a.gig}</b><small>{a.org_name}, applied {day(a.applied_at)}</small></Link><span className="hq-tags"><Tag of={a.status} />{a.came && <Tag of="came" />}{a.work && <Tag of={workState(a)} />}</span></li>
               ))}</ul>
             ) : <Empty title="No applications yet" />}
           </Card>

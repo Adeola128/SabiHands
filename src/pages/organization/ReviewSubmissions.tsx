@@ -53,59 +53,24 @@ const ReviewSubmissions: React.FC = () => {
     fetchSubmissions();
   }, [id, user, navigate]);
 
-  const handleApprove = async (submissionId: string, applicationId: string) => {
-    try {
-      // 1. Update submission status
-      const { error: subErr } = await supabase
-        .from('submissions')
-        .update({ status: 'approved', reviewed_at: new Date().toISOString() })
-        .eq('id', submissionId);
-      if (subErr) throw subErr;
+  const [changing, setChanging] = useState<string | null>(null);
+  const [comments, setComments] = useState('');
+  const [busy, setBusy] = useState(false);
 
-      // 2. Create attendance record to trigger certificate issuance
-      // According to schema, inserting attendance with attended=true issues a cert.
-      const { error: attErr } = await supabase
-        .from('attendance')
-        .insert({
-          application_id: applicationId,
-          confirmed_by: user?.id,
-          attended: true,
-          hours: gig.hours_required || 0
-        });
-        
-      // If it fails with unique constraint (already exists), we update it instead.
-      if (attErr) {
-        if (attErr.code === '23505') { // Unique constraint
-           await supabase
-            .from('attendance')
-            .update({ attended: true, confirmed_by: user?.id })
-            .eq('application_id', applicationId);
-        } else {
-          throw attErr;
-        }
-      }
-
-      toast.success("Submission approved and attendance marked!");
-      setSubmissions(submissions.map(s => s.id === submissionId ? { ...s, status: 'approved' } : s));
-    } catch (err: any) {
-      console.error(err);
-      toast.error("Failed to approve submission.");
+  // The database approves the work and records the hours in one step
+  const review = async (submission: string, approve: boolean) => {
+    setBusy(true);
+    const feedback = approve ? null : comments.trim();
+    const { error } = await supabase.rpc('review_work', { submission, approve, comments: feedback });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message || 'That didn’t work. Try again.');
+      return;
     }
-  };
-
-  const handleReject = async (submissionId: string) => {
-    const feedback = prompt("Optional: Provide feedback for why it needs changes.");
-    try {
-      const { error } = await supabase
-        .from('submissions')
-        .update({ status: 'rejected', feedback, reviewed_at: new Date().toISOString() })
-        .eq('id', submissionId);
-      if (error) throw error;
-      toast.success("Submission marked for changes.");
-      setSubmissions(submissions.map(s => s.id === submissionId ? { ...s, status: 'rejected', feedback } : s));
-    } catch (err: any) {
-      toast.error("Failed to update submission.");
-    }
+    toast.success(approve ? 'Work approved. You can issue the certificate now.' : 'Sent back. They can send it again.');
+    setChanging(null);
+    setComments('');
+    setSubmissions((all) => all.map((one) => (one.id === submission ? { ...one, status: approve ? 'approved' : 'rejected', feedback: feedback ?? one.feedback, reviewed_at: new Date().toISOString() } : one)));
   };
 
   if (loading) return <LoadingScreen message="Loading submissions..." />;
@@ -203,13 +168,20 @@ const ReviewSubmissions: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', gap: '12px' }}>
-                    <button onClick={() => handleApprove(sub.id, sub.application_id)} style={{ padding: '10px 20px', backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}>
-                      Approve Submission
+                    <button disabled={busy} onClick={() => review(sub.id, true)} style={{ padding: '10px 20px', backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}>
+                      Approve work
                     </button>
-                    <button onClick={() => handleReject(sub.id)} style={{ padding: '10px 20px', backgroundColor: 'var(--white)', color: 'var(--ink)', border: '1px solid var(--border)', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}>
-                      Request Changes
+                    <button onClick={() => { setChanging(sub.id); setComments(''); }} style={{ padding: '10px 20px', backgroundColor: 'var(--white)', color: 'var(--ink)', border: '1px solid var(--border)', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}>
+                      Ask for changes
                     </button>
                   </div>
+                  {changing === sub.id && (
+                    <form onSubmit={(e) => { e.preventDefault(); void review(sub.id, false); }} style={{ marginTop: '16px' }}>
+                      <label htmlFor={`changes-${sub.id}`} style={{ display: 'block', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>What needs to change? They’ll read this in an email.</label>
+                      <textarea id={`changes-${sub.id}`} autoFocus rows={3} maxLength={1000} value={comments} onChange={(e) => setComments(e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #D6E8DF', fontSize: '16px', fontFamily: 'inherit' }} />
+                      <button disabled={!comments.trim() || busy} style={{ marginTop: '12px', padding: '10px 20px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', opacity: comments.trim() ? 1 : 0.5 }}>Send back</button>
+                    </form>
+                  )}
                 </div>
               ))
             )}
@@ -232,7 +204,7 @@ const ReviewSubmissions: React.FC = () => {
                       <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>Reviewed on {new Date(sub.reviewed_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</p>
                     </div>
                     <span className="tag status" style={{ backgroundColor: sub.status === 'approved' ? '#C9FAE3' : '#F8D7DA', color: sub.status === 'approved' ? '#0B5A38' : '#721C24', textTransform: 'capitalize' }}>
-                      {sub.status}
+                      {sub.status === 'approved' ? 'Approved' : 'Waiting for changes'}
                     </span>
                   </div>
                   {sub.feedback && (

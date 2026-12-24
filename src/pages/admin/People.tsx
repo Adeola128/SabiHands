@@ -22,12 +22,14 @@ const COLUMNS: Column<PersonRow>[] = [
   { label: 'Place', value: (one) => one.location, show: (one) => one.location || <span className="hq-none">Not given</span> },
   { label: 'Applied', value: (one) => one.applied, show: (one) => one.applied, number: true },
   { label: 'Showed up', value: (one) => one.showed_up, show: (one) => one.showed_up, number: true },
+  { label: 'Work handed in', value: (one) => one.handed_in, show: (one) => one.handed_in, number: true },
   { label: 'Joined', phone: 'skip', value: (one) => one.joined, show: (one) => day(one.joined) },
   { label: 'Last here', value: (one) => one.last_seen, show: (one) => ago(one.last_seen) },
 ];
 const EXTRA = [
   { label: 'Email', value: (one: PersonRow) => one.email },
   { label: 'Phone', value: (one: PersonRow) => one.phone },
+  { label: 'Work approved', value: (one: PersonRow) => one.work_approved },
   { label: 'Certificates', value: (one: PersonRow) => one.certificates },
   { label: 'Profile finished', value: (one: PersonRow) => (one.profile_done ? 'Yes' : 'No') },
 ];

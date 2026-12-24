@@ -13,12 +13,15 @@ const JOBS: { key: keyof Overview['todo']; to: string; title: (n: number) => str
   { key: 'inbox', to: '/hq/inbox', title: (n) => `${many(n, 'new message')} from the contact page`, text: 'Reply, then mark it done.' },
   { key: 'empty_soon', to: '/hq/gigs?show=soon', title: (n) => `${many(n, 'gig starts', 'gigs start')} within 3 days with nobody accepted`, text: 'Nudge the organisation, or share the gig.' },
   { key: 'waiting', to: '/hq/applications?show=late', title: (n) => `${many(n, 'volunteer has', 'volunteers have')} waited over 3 days for an answer`, text: 'Ask the organisation to decide.' },
-  { key: 'unmarked', to: '/hq/gigs?show=unmarked', title: (n) => `${many(n, 'gig')} ended with no attendance marked`, text: 'Volunteers can’t get certificates until it’s done.' },
+  { key: 'unmarked', to: '/hq/gigs?show=unmarked', title: (n) => `${many(n, 'gig')} ended with no attendance marked`, text: 'It was in person, so the organisation has to say who came.' },
+  { key: 'work_late', to: '/hq/submissions?show=late', title: (n) => `${many(n, 'piece')} of work waiting over 3 days for a review`, text: 'Ask the organisation to look, or review it yourself.' },
+  { key: 'work_missing', to: '/hq/submissions?show=missing', title: (n) => `${many(n, 'volunteer hasn’t', 'volunteers haven’t')} handed in work for a gig that ended`, text: 'Ask if they need more time, or if they stopped.' },
 ];
 
 const said = (one: Overview['latest'][number]) =>
   one.what === 'joined' ? <><b>{one.who}</b> joined as {one.thing === 'volunteer' ? 'a volunteer' : 'an organisation'}</>
   : one.what === 'applied' ? <><b>{one.who}</b> applied for {one.thing}</>
+  : one.what === 'handed_in' ? <><b>{one.who}</b> handed in work for {one.thing}</>
   : one.what === 'posted' ? <><b>{one.who}</b> added the gig {one.thing}</>
   : <><b>{one.who}</b> got a certificate for {one.thing}</>;
 
@@ -43,8 +46,8 @@ const Home: React.FC = () => {
         { label: 'Used Ralvo this week', value: data.active_week.toLocaleString('en-NG'), under: `${data.active_month} in the last 30 days`, to: '/hq/people?show=active' },
         { label: 'Verified organisations', value: data.verified, under: `Out of ${data.organisations}`, to: '/hq/organisations?show=verified' },
         { label: 'Open gigs', value: data.open_gigs, under: `${data.gigs} posted so far`, to: '/hq/gigs?show=open' },
-        { label: 'Showed up to a gig', value: data.showed_up, under: `From ${many(data.applications, 'application')}`, to: '/hq/applications?show=came' },
-        { label: 'Hours given', value: Number(data.hours).toLocaleString('en-NG'), under: many(data.certificates, 'certificate'), to: '/hq/certificates' },
+        { label: 'Showed up to a gig', value: data.showed_up, under: `In person, ${many(Number(data.hours), 'hour')} given in all`, to: '/hq/applications?show=came' },
+        { label: 'Handed in work', value: data.handed_in, under: `${data.work_approved} approved`, to: '/hq/submissions' },
       ]} />
       <div className="hq-two">
         <Card title="New accounts" text="Each day, last 30 days"><Signups days={data.signups} /></Card>

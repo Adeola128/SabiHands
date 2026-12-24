@@ -79,6 +79,7 @@ const HqOrganisation = React.lazy(() => import('./pages/admin/OrganisationPage')
 const HqGigs = React.lazy(() => import('./pages/admin/Gigs'));
 const HqGig = React.lazy(() => import('./pages/admin/GigPage'));
 const HqApplications = React.lazy(() => import('./pages/admin/Applications'));
+const HqSubmissions = React.lazy(() => import('./pages/admin/Submissions'));
 const HqCertificates = React.lazy(() => import('./pages/admin/Certificates'));
 const HqInbox = React.lazy(() => import('./pages/admin/Inbox'));
 const HqCommunity = React.lazy(() => import('./pages/admin/Community'));
@@ -211,6 +212,7 @@ const App: React.FC = () => {
           <Route path="gigs" element={<HqGigs />} />
           <Route path="gigs/:id" element={<HqGig />} />
           <Route path="applications" element={<HqApplications />} />
+          <Route path="submissions" element={<HqSubmissions />} />
           <Route path="certificates" element={<HqCertificates />} />
           <Route path="inbox" element={<HqInbox />} />
           <Route path="community" element={<HqCommunity />} />

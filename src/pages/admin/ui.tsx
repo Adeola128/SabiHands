@@ -45,6 +45,7 @@ const TAGS: Record<string, [string, string]> = {
   open: ['Open', 'good'], ended: ['Ended', 'calm'], closed: ['Closed', 'calm'], completed: ['Completed', 'calm'], draft: ['Draft', 'calm'], taken_down: ['Taken down', 'bad'],
   accepted: ['Accepted', 'good'], declined: ['Declined', 'bad'], withdrawn: ['Withdrawn', 'calm'],
   admin: ['Admin', 'navy'], volunteer: ['Volunteer', 'calm'], organisation: ['Organisation', 'blue'], suspended: ['Suspended', 'bad'],
+  came: ['Showed up', 'good'], to_review: ['To review', 'wait'], work_approved: ['Work approved', 'good'], changes: ['Changes asked', 'blue'], not_in: ['Not handed in', 'bad'], working: ['Working on it', 'calm'],
   cancelled: ['Cancelled', 'bad'], valid: ['Valid', 'good'], new: ['New', 'wait'], waiting: ['Waiting', 'blue'], done: ['Done', 'calm'], active: ['Joined', 'good'],
 };
 export const Tag: React.FC<{ of: string; children?: React.ReactNode }> = ({ of, children }) => {
@@ -292,6 +293,7 @@ const DID: Record<string, string> = {
   organisation_verified: 'Verified the organisation', organisation_rejected: 'Sent the organisation back', organisation_pending: 'Moved the organisation back to waiting',
   gig_published: 'Put the gig back up', gig_closed: 'Closed the gig', gig_rejected: 'Took the gig down', gig_edited: 'Edited the gig', gig_deleted: 'Deleted the gig',
   application_accepted: 'Accepted an application', application_declined: 'Declined an application', application_pending: 'Moved an application back to waiting',
+  work_approved: 'Approved a volunteer’s work', work_returned: 'Asked for changes to work',
   certificate_cancelled: 'Cancelled a certificate', certificate_restored: 'Restored a certificate', post_deleted: 'Deleted a post', comment_deleted: 'Deleted a comment', report_closed: 'Closed a report',
   admin_added: 'Made someone an admin', admin_removed: 'Removed admin access', person_suspended: 'Suspended the account', person_restored: 'Lifted the suspension', person_deleted: 'Deleted the account', list_downloaded: 'Downloaded a list',
 };

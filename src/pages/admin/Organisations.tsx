@@ -10,6 +10,7 @@ const FILTERS: Filter<OrgRow>[] = [
   { key: 'verified', label: 'Verified', test: (one) => one.status === 'verified' },
   { key: 'rejected', label: 'Sent back', test: (one) => one.status === 'rejected' },
   { key: 'idle', label: 'Verified, no gig yet', test: (one) => one.status === 'verified' && one.gigs === 0 },
+  { key: 'reviewing', label: 'Has work to review', test: (one) => one.to_review > 0 },
   { key: 'suspended', label: 'Suspended', test: (one) => !!one.suspended_at },
 ];
 const COLUMNS: Column<OrgRow>[] = [

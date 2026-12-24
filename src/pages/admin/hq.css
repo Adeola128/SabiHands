@@ -259,8 +259,12 @@
 .hq-star { display: flex; justify-content: space-between; align-items: center; gap: 24px; background: var(--mint); border-radius: 26px; padding: 28px 30px; }
 .hq-star h2 { font-size: 26px; font-weight: 900; font-stretch: 118%; }
 .hq-star div p { max-width: 52ch; margin-top: 6px; }
-.hq-star > p { text-align: right; flex: none; }
-.hq-star > p b { display: block; font-size: 76px; font-weight: 900; font-stretch: 120%; line-height: 0.95; letter-spacing: -0.04em; font-variant-numeric: normal; }
+.hq-star > .hq-big { text-align: right; flex: none; }
+.hq-star .hq-split { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; }
+
+.hq .hq-work { max-width: none; background: var(--ground); border-radius: 14px; padding: 16px; max-height: 40vh; overflow: auto; }
+.hq-end { justify-content: flex-end; }
+.hq-big b { display: block; font-size: 76px; font-weight: 900; font-stretch: 120%; line-height: 0.95; letter-spacing: -0.04em; font-variant-numeric: normal; }
 .hq-star small { color: var(--ink); font-size: 15px; font-weight: 600; }
 .hq-hbars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 14px; }
 .hq-hbars li:first-child { margin-top: 0; }
@@ -352,7 +356,7 @@
   .hq-mail { grid-template-columns: 1fr; margin: 0 -18px -18px; }
   .hq-mail ul { border-right: 0; border-bottom: 1px solid var(--line); max-height: 240px; }
   .hq-star { flex-direction: column; align-items: flex-start; padding: 22px 20px; gap: 14px; }
-  .hq-star > p { text-align: left; }
+  .hq-star > .hq-big { text-align: left; }
   .hq-rows li:has(.hq-mini) { flex-direction: column; align-items: stretch; }
   .hq-mini .hq-btn { flex: 1; }
   .hq-new { grid-template-columns: 1fr 1fr; }
@@ -376,7 +380,7 @@
   .hq-pages span { flex-basis: 100%; }
   .hq-pages .hq-btn { flex: 1; }
   .hq-cohorts { min-width: 480px; }
-  .hq-star > p b { font-size: 60px; }
+  .hq-big b { font-size: 60px; }
   .hq-star h2 { font-size: 22px; }
   /* Questions slide up from the bottom, near the thumb */
   .hq-ask, .hq-ask.big { width: 100%; max-width: none; margin: auto 0 0; border-radius: 26px 26px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); max-height: 92dvh; }

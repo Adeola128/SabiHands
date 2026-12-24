@@ -9,7 +9,10 @@ const FILTERS: Filter<GigRow>[] = [
   { key: 'all', label: 'All', test: () => true },
   { key: 'open', label: 'Open', test: (one) => one.state === 'open' },
   { key: 'soon', label: 'Starting soon, nobody accepted', test: (one) => one.state === 'open' && soon(one.date_start) && one.accepted === 0 },
-  { key: 'unmarked', label: 'Attendance not marked', test: (one) => one.state === 'ended' && one.accepted > 0 && one.showed_up === 0 },
+  { key: 'unmarked', label: 'Attendance not marked', test: (one) => one.state === 'ended' && !one.needs_work && one.accepted > 0 && one.showed_up === 0 },
+  { key: 'work', label: 'Work to review', test: (one) => one.to_review > 0 },
+  { key: 'skilled', label: 'Needs work handed in', test: (one) => one.needs_work },
+  { key: 'in_person', label: 'In person', test: (one) => !one.needs_work },
   { key: 'ended', label: 'Ended or closed', test: (one) => ['ended', 'closed', 'completed'].includes(one.state) },
   { key: 'taken_down', label: 'Taken down', test: (one) => one.state === 'taken_down' },
   { key: 'draft', label: 'Drafts', test: (one) => one.state === 'draft' },
@@ -21,7 +24,8 @@ const COLUMNS: Column<GigRow>[] = [
   { label: 'Place', value: (one) => one.location, show: (one) => one.location || <span className="hq-none">Not given</span> },
   { label: 'Applied', value: (one) => one.applied, show: (one) => one.applied, number: true },
   { label: 'Accepted', value: (one) => one.accepted, show: (one) => (one.volunteers_needed ? `${one.accepted} of ${one.volunteers_needed}` : one.accepted), number: true },
-  { label: 'Showed up', value: (one) => one.showed_up, show: (one) => one.showed_up, number: true },
+  { label: 'Showed up', value: (one) => one.showed_up, show: (one) => (one.needs_work && !one.showed_up ? <span className="hq-none">Not needed</span> : one.showed_up), number: true },
+  { label: 'Work handed in', value: (one) => one.handed_in, show: (one) => (one.needs_work ? one.handed_in : <span className="hq-none">Not needed</span>), number: true },
 ];
 const EXTRA = [
   { label: 'Organisation', value: (one: GigRow) => one.org_name },

@@ -93,10 +93,15 @@ export interface LogRow { id: string; actor_email: string | null; action: string
 export interface PersonRow {
   id: string; email: string; name: string; avatar: string | null; kind: 'admin' | 'organisation' | 'volunteer'; location: string | null; phone: string | null;
   joined: string; last_seen: string | null; confirmed: boolean; suspended_at: string | null; suspended_reason: string | null; signs_in_with: string;
-  profile_done: boolean; org_id: string | null; org_name: string | null; org_status: string | null; applied: number; accepted: number; showed_up: number; certificates: number;
+  profile_done: boolean; org_id: string | null; org_name: string | null; org_status: string | null; applied: number; accepted: number; showed_up: number; handed_in: number; work_approved: number; certificates: number;
 }
 export interface ApplicationRow {
-  id: string; status: string; applied_at: string; decided_at: string | null; pitch: string | null; checked_in_at: string | null; attended: boolean;
+  id: string; status: string; applied_at: string; decided_at: string | null; pitch: string | null;
+  /** Turned up in person. Approved work doesn't count here. */
+  came: boolean;
+  /** Skilled gigs end with work handed in. Hands-on gigs end with turning up. */
+  needs_work: boolean; work: 'pending' | 'approved' | 'rejected' | null; work_id: string | null; submitted_at: string | null; reviewed_at: string | null;
+  work_text: string | null; work_link: string | null; work_files: string[] | null; work_feedback: string | null;
   volunteer_id: string; volunteer: string; email: string; gig_id: string; gig: string; gig_state: string; org_id: string; org_name: string;
 }
 export interface CertificateRow {
@@ -109,21 +114,21 @@ export interface Person extends PersonRow {
 export interface OrgRow {
   id: string; user_id: string; name: string; slug: string | null; org_type: string | null; cac_number: string | null; location: string | null; website: string | null; logo_url: string | null;
   focus_area: string | null; email: string; phone: string | null; status: string; verified_at: string | null; rejection_reason: string | null; joined: string; last_seen: string | null;
-  suspended_at: string | null; missing: string[]; documents: number; gigs: number; open_gigs: number; followers: number; applied: number; waiting: number; accepted: number; showed_up: number; reply_hours: number | null;
+  suspended_at: string | null; missing: string[]; documents: number; gigs: number; open_gigs: number; followers: number; applied: number; waiting: number; accepted: number; showed_up: number; handed_in: number; to_review: number; work_approved: number; reply_hours: number | null;
 }
 export interface Org extends OrgRow {
   bio: string | null; gig_list: GigRow[]; team: { email: string; role: string; status: string; user_id: string | null }[]; notes: Note[]; history: LogRow[];
 }
 export interface GigRow {
-  id: string; title: string; slug: string | null; status: string; state: string; rejection_reason: string | null; org_id: string; org_name: string; org_status: string; type: string;
+  id: string; title: string; slug: string | null; status: string; state: string; rejection_reason: string | null; org_id: string; org_name: string; org_status: string; type: string; needs_work: boolean;
   category: string | null; location: string | null; date_start: string | null; date_end: string | null; hours_required: number | null; volunteers_needed: number | null; created_at: string;
-  applied: number; waiting: number; accepted: number; showed_up: number; certificates: number;
+  applied: number; waiting: number; accepted: number; showed_up: number; handed_in: number; to_review: number; work_approved: number; certificates: number;
 }
 export interface Gig extends GigRow {
   description: string; image_url: string | null; skills_required: string[] | null; applicants: ApplicationRow[]; notes: Note[]; history: LogRow[];
 }
 export interface Overview {
   people: number; new_week: number; new_before: number; active_week: number; active_month: number; organisations: number; verified: number; open_gigs: number; gigs: number;
-  applications: number; showed_up: number; certificates: number; hours: number; todo: Record<'verify' | 'inbox' | 'reports' | 'waiting' | 'empty_soon' | 'unmarked', number>;
+  applications: number; showed_up: number; handed_in: number; work_approved: number; certificates: number; hours: number; todo: Record<'verify' | 'inbox' | 'reports' | 'waiting' | 'empty_soon' | 'unmarked' | 'work_late' | 'work_missing', number>;
   signups: { day: string; volunteers: number; organisations: number }[]; latest: { what: string; id: string; page: string; who: string; thing: string; at: string }[];
 }

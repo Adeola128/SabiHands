@@ -48,7 +48,8 @@ const OrganisationPage: React.FC = () => {
       <Numbers of={[
         { label: 'Gigs', value: org.gigs, under: `${org.open_gigs} open now` },
         { label: 'Applicants', value: org.applied, under: `${org.waiting} waiting for an answer` },
-        { label: 'Showed up', value: org.showed_up, under: `Of ${org.accepted} accepted` },
+        { label: 'Showed up', value: org.showed_up, under: 'In person' },
+        { label: 'Work handed in', value: org.handed_in, under: `${org.to_review} to review` },
         { label: 'Usual reply time', value: org.reply_hours === null ? 'None' : wait(org.reply_hours), under: org.reply_hours === null ? 'No answers given yet' : undefined },
         { label: 'Followers', value: org.followers },
       ]} />

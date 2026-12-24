@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, History, House, Inbox, Lightbulb, LogOut, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
+import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { adminCall } from '../lib/admin';
 import type { Overview } from '../lib/admin';
@@ -17,6 +17,7 @@ const GROUPS = [
       { to: '/hq/organisations', label: 'Organisations', icon: Building2, count: 'verify' },
       { to: '/hq/gigs', label: 'Gigs', icon: Briefcase },
       { to: '/hq/applications', label: 'Applications', icon: ClipboardList },
+      { to: '/hq/submissions', label: 'Submissions', icon: FileCheck2, count: 'work_late' },
       { to: '/hq/certificates', label: 'Certificates', icon: Award },
     ],
   },

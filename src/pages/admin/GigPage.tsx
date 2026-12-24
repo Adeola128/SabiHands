@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { act, adminCall, day, dayTime, many, useAdmin } from '../../lib/admin';
-import type { Gig } from '../../lib/admin';
+import type { ApplicationRow, Gig } from '../../lib/admin';
+import { workState } from './Submissions';
+import { WorkBox } from './Work';
 import { Ask, Card, Empty, Facts, Head, History, Notes, Numbers, Tag, Wait } from './ui';
 
 // Nigeria is always one hour ahead of UTC
@@ -57,6 +59,7 @@ const GigPage: React.FC = () => {
   const { data: gig, error, reload } = useAdmin<Gig | null>('admin_gig', { gig: id });
   const [asking, setAsking] = useState<'edit' | 'closed' | 'rejected' | 'published' | 'delete' | null>(null);
   const [answer, setAnswer] = useState<{ id: string; name: string; status: 'accepted' | 'declined' } | null>(null);
+  const [work, setWork] = useState<ApplicationRow | null>(null);
   const back = { to: '/hq/gigs', label: 'Gigs' };
   if (!gig) return <><Head title="Gig" back={back} /><Wait error={error} retry={reload} /></>;
 
@@ -80,7 +83,7 @@ const GigPage: React.FC = () => {
       <Numbers of={[
         { label: 'Applied', value: gig.applied, under: `${gig.waiting} waiting` },
         { label: 'Accepted', value: gig.accepted, under: gig.volunteers_needed ? `Of ${gig.volunteers_needed} needed` : 'No limit set' },
-        { label: 'Showed up', value: gig.showed_up },
+        gig.needs_work ? { label: 'Handed in work', value: gig.handed_in, under: `${gig.work_approved} approved, ${gig.to_review} to review` } : { label: 'Showed up', value: gig.showed_up, under: 'In person' },
         { label: 'Certificates', value: gig.certificates },
       ]} />
       <div className="hq-two wide">
@@ -89,13 +92,18 @@ const GigPage: React.FC = () => {
             {gig.applicants.length ? (
               <ul className="hq-rows">{gig.applicants.map((a) => (
                 <li key={a.id}>
-                  <Link to={`/hq/people/${a.volunteer_id}`}><b>{a.volunteer}</b><small>Applied {day(a.applied_at)}{a.attended || a.checked_in_at ? ', showed up' : ''}</small>{a.pitch && <q>{a.pitch}</q>}</Link>
+                  <Link to={`/hq/people/${a.volunteer_id}`}><b>{a.volunteer}</b><small>Applied {day(a.applied_at)}</small>{a.pitch && <q>{a.pitch}</q>}</Link>
                   {a.status === 'pending' ? (
                     <span className="hq-mini">
                       <button className="hq-btn quiet" onClick={() => setAnswer({ id: a.id, name: a.volunteer, status: 'declined' })}>Decline</button>
                       <button className="hq-btn go" onClick={() => setAnswer({ id: a.id, name: a.volunteer, status: 'accepted' })}>Accept</button>
                     </span>
-                  ) : <Tag of={a.status} />}
+                  ) : (
+                    <span className="hq-tags hq-end">
+                      {a.came ? <Tag of="came" /> : a.work || (gig.needs_work && a.status === 'accepted') ? <Tag of={workState(a)} /> : <Tag of={a.status} />}
+                      {a.work && <button className="hq-btn quiet" onClick={() => setWork(a)}>See the work</button>}
+                    </span>
+                  )}
                 </li>
               ))}</ul>
             ) : <Empty title="Nobody has applied yet" />}
@@ -108,7 +116,7 @@ const GigPage: React.FC = () => {
           <Card title="Details" className="lead">
             {gig.image_url && <img className="hq-photo" src={gig.image_url} alt="" />}
             <Facts rows={[
-              ['Starts', dayTime(gig.date_start)], ['Ends', dayTime(gig.date_end)], ['Hours', gig.hours_required || null], ['Place', gig.location], ['Kind', gig.type === 'skilled' ? 'Skilled' : 'General'],
+              ['Starts', dayTime(gig.date_start)], ['Ends', dayTime(gig.date_end)], ['Hours', gig.hours_required || null], ['Place', gig.location], ['Finishes with', gig.needs_work ? 'Work handed in' : 'Showing up in person'],
               ['Category', gig.category], ['Skills', gig.skills_required?.join(', ')], ['Posted', day(gig.created_at)],
             ]} />
           </Card>
@@ -120,6 +128,7 @@ const GigPage: React.FC = () => {
           </Card>
         </div>
       </div>
+      <WorkBox work={work} onClose={() => setWork(null)} onDone={reload} />
       <Edit gig={gig} open={asking === 'edit'} onClose={close} onSaved={() => { close(); void reload(); }} />
       <Ask open={asking === 'closed'} title="Close this gig?" yes="Close it" onClose={close} onYes={set('closed', 'Gig closed')}><p>Nobody new can apply. People already accepted keep their place.</p></Ask>
       <Ask open={asking === 'published'} title="Put this gig back up?" yes="Put it up" onClose={close} onYes={set('published', 'Gig is back up')}>

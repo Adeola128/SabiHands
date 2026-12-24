@@ -19,6 +19,18 @@ const statusStyles: Record<string, { bg: string; color: string; label: string }>
   past:      { bg: '#F3FBF7', color: '#3B4468', label: 'Waiting for the organiser' },
 };
 
+const stepLook: React.CSSProperties = { textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' };
+
+/** Skilled gigs finish with work handed in. This is the next thing to do about it, before or after the gig's date. */
+const WorkStep: React.FC<{ gig: any }> = ({ gig }) => {
+  if (!(gig.remote || gig.type === 'skilled') || gig.certCode) return null;
+  const to = `/dashboard/volunteer/gigs/${gig.app_id}/submit`;
+  if (!gig.submission) return <Link to={to} className="gig-action" style={{ ...stepLook, background: 'var(--purple-600)', color: 'white', border: 'none' }}><UploadCloud size={16} /> Submit work</Link>;
+  if (gig.submission.status === 'rejected') return <Link to={to} className="gig-action" style={{ ...stepLook, background: '#F8D7DA', color: '#721C24', border: '1.5px solid #F5C6CB' }}><AlertCircle size={16} /> Make changes and send again</Link>;
+  const approved = gig.submission.status === 'approved';
+  return <span className="gig-action" style={{ ...stepLook, background: approved ? '#D2F9E4' : '#F3FBF7', color: approved ? '#06502F' : '#5B6485', border: '1.5px solid #D6E8DF', cursor: 'default' }}><Clock size={16} /> {approved ? 'Work approved, certificate on its way' : 'Work sent, waiting for a review'}</span>;
+};
+
 const MyGigs: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('upcoming');
   const [upcomingGigs, setUpcomingGigs] = useState<any[]>([]);
@@ -53,7 +65,7 @@ const MyGigs: React.FC = () => {
           attendance(
             certificates(id, verification_code)
           ),
-          submissions(id, status)
+          submissions(id, status, feedback)
         `)
         .eq('volunteer_id', user.id);
 
@@ -137,7 +149,7 @@ const MyGigs: React.FC = () => {
             remote: isRemoteGig(app.gigs),
             description: app.gigs.description,
             type: app.gigs.type,
-            submission: app.submissions && app.submissions.length > 0 ? app.submissions[0] : null,
+            submission: (Array.isArray(app.submissions) ? app.submissions[0] : app.submissions) ?? null,
             certId: certId,
             certCode: certCode
           };
@@ -279,21 +291,7 @@ const MyGigs: React.FC = () => {
                           <MapPin size={16} /> Check in
                         </Link>
                       )}
-                      {(gig.remote || gig.type === 'skilled') && !gig.submission && (
-                        <Link to={`/dashboard/volunteer/gigs/${gig.app_id}/submit`} className="gig-action" style={{ background: 'var(--purple-600)', color: 'white', border: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.25)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <UploadCloud size={16} /> Submit Work
-                        </Link>
-                      )}
-                      {gig.submission?.status === 'pending' && (
-                        <span className="gig-action" style={{ background: '#F3FBF7', color: '#5B6485', border: '1.5px solid #D6E8DF', cursor: 'default', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Clock size={16} /> Review Pending
-                        </span>
-                      )}
-                      {gig.submission?.status === 'rejected' && (
-                        <Link to={`/dashboard/volunteer/gigs/${gig.app_id}/submit`} className="gig-action" style={{ background: '#F8D7DA', color: '#721C24', border: '1.5px solid #F5C6CB', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <AlertCircle size={16} /> Fix & Resubmit
-                        </Link>
-                      )}
+                      <WorkStep gig={gig} />
                       <Link to={`/dashboard/volunteer/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--purple-600)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>View Details</Link>
                     </div>
                   </div>
@@ -356,6 +354,7 @@ const MyGigs: React.FC = () => {
                     </div>
                     <p style={{ color: 'var(--body)', fontSize: '14px', margin: '0 0 16px 0', lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'pre-wrap' }}>{gig.description}</p>
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                      <WorkStep gig={gig} />
                       {gig.certCode && (
                         <Link to={`/dashboard/volunteer/certificates/${gig.certCode}`} className="gig-action" style={{ background: 'var(--purple-600)', color: 'white', border: 'none', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.25)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <Award size={16} /> View Certificate
