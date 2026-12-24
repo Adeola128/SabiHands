@@ -22,7 +22,7 @@ const fill = ({ name = 'Ade Okonkwo', email = 'ade@example.com', password = 'sec
   fireEvent.change(screen.getByRole('textbox', { name: /name/i }), { target: { value: name } });
   fireEvent.change(screen.getByRole('textbox', { name: /email/i }), { target: { value: email } });
   fireEvent.change(document.getElementById('password')!, { target: { value: password } });
-  if (agree) fireEvent.click(screen.getByRole('checkbox'));
+  if (agree) fireEvent.click(screen.getByRole('checkbox', { name: /I agree/ }));
 };
 const send = () => fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
@@ -75,7 +75,7 @@ describe('Signup: sending', () => {
       expect(signUp).toHaveBeenCalledWith({
         email: 'ade@example.com',
         password: 'securepass123',
-        options: { data: { role: saved, full_name: 'Ade Okonkwo' } },
+        options: { data: { role: saved, full_name: 'Ade Okonkwo', news: false } },
       }),
     );
     expect(await screen.findByText(new RegExp(`"email":"ade@example.com","role":"${param}"`))).toBeInTheDocument();

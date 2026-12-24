@@ -31,6 +31,7 @@ export interface Email {
 
 type Pic =
   | 'confirm' | 'reset' | 'signin' | 'welcome' | 'profile' | 'newgig' | 'weekly' | 'invited' | 'accepted'
+  | 'firstgig' | 'proof' | 'comeback' | 'verify' | 'postgig' | 'hands' | 'news'
   | 'reminder' | 'approved' | 'certificate' | 'applicant' | 'submission' | 'ended' | 'orgverified' | 'team';
 
 export function esc(value: unknown): string {
@@ -374,7 +375,7 @@ export interface GigInfo {
 const kind = (type?: string | null) => (type ? (type === 'skilled' ? 'Uses a skill' : 'Hands-on') : '');
 const hoursOf = (hours?: number | null) => (hours ? `About ${hours} ${hours === 1 ? 'hour' : 'hours'}` : '');
 
-export const newGig = (gig: GigInfo) => layout({
+export const newGig = (gig: GigInfo, token?: string | null) => layout({
   subject: `New gig: ${gig.title}`,
   preview: [gig.orgName, gig.location, niceDate(gig.dateStart)].filter(Boolean).join(', '),
   headline: 'New gig, just in.',
@@ -385,10 +386,22 @@ export const newGig = (gig: GigInfo) => layout({
     + (gig.description ? p(esc(shorten(gig.description, 260)), 24) : '')
     + button('See the gig', gigPage(gig.id))
     + small("Not for you? Send it to the friend it's for."),
-  why: GIG_WHY,
+  why: choices(token, 'gigs', 'You got this because you volunteer on Ralvo.'),
 });
 
-export const weeklyGigs = (name: string, gigs: GigInfo[]) => layout({
+const gigCards = (gigs: GigInfo[]) => gigs.map((gig) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr><td bgcolor="${PALE}" style="background-color:${PALE};border:1px solid ${LINE};border-radius:22px;padding:22px 26px 24px;">
+  <p style="margin:0;${HEAD}font-size:21px;line-height:25px;letter-spacing:-0.5px;color:${NAVY};">${esc(gig.title)}</p>
+  <p style="margin:8px 0 0;${TEXT}font-size:15px;line-height:23px;color:${SOFT};">${[gig.orgName, gig.location, niceDate(gig.dateStart)].filter(Boolean).map(esc).join('<br>')}</p>
+  <p style="margin:12px 0 0;${TEXT}font-size:16px;line-height:22px;font-weight:800;"><a href="${gigPage(gig.id)}" style="color:${NAVY};text-decoration:underline;">See this gig</a></p>
+</td></tr></table>`).join('');
+
+/** The line at the bottom of emails people can stop, with a link that works without signing in. */
+const choices = (token: string | null | undefined, what: 'tips' | 'gigs' | 'news', because: string) => (token
+  ? `${because} <a href="${SITE}/emails?t=${encodeURIComponent(token)}&stop=${what}" style="color:#FFFFFF;text-decoration:underline;">Stop these emails</a> or <a href="${SITE}/emails?t=${encodeURIComponent(token)}" style="color:#FFFFFF;text-decoration:underline;">choose what we send you</a>.`
+  : GIG_WHY);
+
+export const weeklyGigs = (name: string, gigs: GigInfo[], token?: string | null) => layout({
   subject: gigs.length === 1 ? 'A gig you can join' : `${gigs.length} gigs you can join`,
   preview: gigs.map((gig) => gig.title).slice(0, 3).join(', '),
   headline: 'Got a free<br>Saturday?',
@@ -396,14 +409,9 @@ export const weeklyGigs = (name: string, gigs: GigInfo[]) => layout({
   pic: 'weekly',
   alt: 'Two farmers laughing at what they see on a phone',
   body: p(`${name ? `Hi ${esc(name)}, these` : 'These'} are open right now. Pick one and go.`)
-    + gigs.map((gig) => `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr><td bgcolor="${PALE}" style="background-color:${PALE};border:1px solid ${LINE};border-radius:22px;padding:22px 26px 24px;">
-  <p style="margin:0;${HEAD}font-size:21px;line-height:25px;letter-spacing:-0.5px;color:${NAVY};">${esc(gig.title)}</p>
-  <p style="margin:8px 0 0;${TEXT}font-size:15px;line-height:23px;color:${SOFT};">${[gig.orgName, gig.location, niceDate(gig.dateStart)].filter(Boolean).map(esc).join('<br>')}</p>
-  <p style="margin:12px 0 0;${TEXT}font-size:16px;line-height:22px;font-weight:800;"><a href="${gigPage(gig.id)}" style="color:${NAVY};text-decoration:underline;">See this gig</a></p>
-</td></tr></table>`).join('')
+    + gigCards(gigs)
     + button('See all gigs', `${SITE}/dashboard/volunteer/gigs`),
-  why: GIG_WHY,
+  why: choices(token, 'gigs', 'You got this because you volunteer on Ralvo.'),
 });
 
 export const invitedToGig = (name: string, orgName: string, gigTitle: string) => layout({
@@ -638,4 +646,248 @@ export const adminInvite = (link: string) => layout({
     + button('Accept the invite', link)
     + note('Before you accept', "Don't forward this email or share the link. Whoever opens it could get admin access."),
   why: 'You got this because a Ralvo admin invited you.',
+});
+
+/* ----------------------------------------------------------------- staying in touch */
+
+const card = (inner: string, bg = PALE) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${LINE};border-radius:24px;padding:24px 26px;">${inner}</td></tr></table>`;
+
+/** What is done and what is left, with a bar on top */
+const progress = (title: string, items: Array<[string, boolean]>) => {
+  const done = items.filter(([, ok]) => ok).length;
+  const part = Math.round((done / items.length) * 100);
+  return card(`
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="${TEXT}font-size:17px;line-height:22px;font-weight:800;color:${NAVY};">${title}</td>
+    <td align="right" style="${TEXT}font-size:15px;line-height:22px;font-weight:700;color:${NAVY};">${done} of ${items.length} done</td>
+  </tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr>
+    ${part ? `<td width="${part}%" height="12" bgcolor="${MINT}" style="background-color:${MINT};border-radius:${part === 100 ? '8px' : '8px 0 0 8px'};font-size:0;line-height:12px;">&nbsp;</td>` : ''}
+    ${part < 100 ? `<td height="12" bgcolor="#C9DFD5" style="background-color:#C9DFD5;border-radius:${part ? '0 8px 8px 0' : '8px'};font-size:0;line-height:12px;">&nbsp;</td>` : ''}
+  </tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+  ${items.map(([label, ok]) => `<tr>
+    <td width="38" valign="middle" style="padding:7px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="24" height="24" align="center" bgcolor="${ok ? '#0B7A49' : '#FFFFFF'}" style="background-color:${ok ? '#0B7A49' : '#FFFFFF'};border:${ok ? `2px solid #0B7A49` : '2px solid #9DBFB0'};border-radius:14px;${TEXT}font-size:15px;line-height:24px;font-weight:800;color:#FFFFFF;">${ok ? '&#10003;' : '&nbsp;'}</td></tr></table></td>
+    <td valign="middle" style="padding:7px 0;${TEXT}font-size:16px;line-height:22px;font-weight:${ok ? 500 : 800};color:${ok ? SOFT : NAVY};">${label}</td>
+  </tr>`).join('')}</table>`);
+};
+
+/** Answers you can tap. Each one is a link, so they work in every inbox. */
+const taps = (items: Array<[string, string]>) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
+${items.map(([label, href]) => `<tr><td style="padding-bottom:10px;"><a href="${href}" style="display:block;padding:17px 22px;border:2px solid ${NAVY};border-radius:18px;${TEXT}font-size:17px;line-height:22px;font-weight:700;color:${NAVY};text-decoration:none;">${label}</a></td></tr>`).join('')}
+</table>`;
+
+const people = (list: Array<{ name: string; days: number }>, more: number) => card(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+${list.map((one, i) => `<tr>
+  <td width="58" valign="middle" style="padding:${i ? '12px' : '0'} 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="44" height="44" align="center" bgcolor="${NAVY}" style="background-color:${NAVY};border-radius:22px;${TEXT}font-size:15px;line-height:44px;font-weight:800;color:#FFFFFF;">${esc(line(one.name).split(' ').slice(0, 2).map((word) => word[0] ?? '').join('').toUpperCase())}</td></tr></table></td>
+  <td valign="middle" style="padding:${i ? '12px' : '0'} 0 0;${TEXT}font-size:17px;line-height:22px;font-weight:800;color:${NAVY};">${esc(one.name)}<br><span style="font-size:15px;font-weight:500;color:${SOFT};">Applied ${one.days <= 1 ? 'yesterday' : `${one.days} days ago`}</span></td>
+</tr>`).join('')}</table>${more > 0 ? `<p style="margin:14px 0 0;${TEXT}font-size:15px;line-height:22px;font-weight:700;color:${NAVY};">and ${more} more</p>` : ''}`);
+
+/** Three gig ideas an organisation could post today, picked by what it does */
+const IDEAS: Array<[RegExp, Array<[string, string]>]> = [
+  [/health|medic|well/i, [['Register people at a health outreach', '4 people, one morning'], ['Design a poster for a free check-up day', '1 person, from home'], ['Call people to remind them of the date', '2 people, from home']]],
+  [/educat|child|youth|teach|school|mentor/i, [['Read with children on a Saturday', '4 people, one morning'], ['Design a flyer for your reading club', '1 person, from home'], ['Mark practice tests', '2 people, from home']]],
+  [/environ|climate|clean|agric/i, [['Clean up a street or a drainage', '10 people, one morning'], ['Take photos at a tree planting', '1 person, one morning'], ['Write captions for your posts', '1 person, from home']]],
+];
+const ANY: Array<[string, string]> = [['Welcome people at your next event', '4 people, one morning'], ['Design a flyer', '1 person, from home'], ['Write captions for your posts', '1 person, from home']];
+
+export interface Nudge {
+  kind: string; step?: number; name?: string | null; token?: string | null;
+  interests?: boolean; bio?: boolean; photo?: boolean; gigs?: GigInfo[]; focus?: string | null;
+  certificateId?: string; code?: string; gigTitle?: string; orgName?: string; gigId?: string;
+  count?: number; people?: Array<{ name: string; days: number }>;
+}
+
+/** The emails that check up on people. Null when there is nothing useful to say, so nothing is sent. */
+export const nudge = (o: Nudge): Email | null => {
+  const first = firstName(o.name);
+  const again = (o.step ?? 1) > 1;
+  const link = (path: string) => `${SITE}${path}`;
+  const vol = choices(o.token, 'tips', 'You got this because you joined Ralvo to volunteer.');
+  const org = choices(o.token, 'tips', 'You got this because you manage an organisation on Ralvo.');
+  const team = `<b>${esc(o.name || 'Your organisation')}</b>`;
+
+  switch (o.kind) {
+    case 'confirm': return layout({
+      subject: again ? 'Still want your Ralvo account?' : 'One code and your account is open',
+      preview: again ? "We won't ask again after this." : 'You signed up but never typed the code we sent.',
+      headline: again ? 'Shall we keep your place?' : 'Your door is<br>still closed.',
+      pic: again ? undefined : 'confirm', alt: 'A young man outdoors with earphones, smiling at his phone',
+      body: p(`${first ? `Hi ${esc(first)}, you` : 'You'} signed up for Ralvo, but the last step isn't done. We sent a 6-digit code to this address and it was never used.`)
+        + p("Old codes stop working, so tap the button and choose <b>Send a new code</b>. It takes a minute.", 16)
+        + button('Get a new code', link('/verify-contact'))
+        + small(again ? "This is the last time we'll remind you. If you changed your mind, you don't need to do anything." : "Didn't sign up? You can ignore this email."),
+      why: o.token ? choices(o.token, 'tips', 'You got this because someone signed up to Ralvo with this address.') : IGNORE,
+    });
+
+    case 'profile': {
+      const list: Array<[string, boolean]> = [['Your name', true], ['What you care about', !!o.interests], ['Two lines about you', !!o.bio], ['A photo', !!o.photo]];
+      const left = [!o.interests && 'what you care about', !o.bio && 'two lines about you'].filter(Boolean).join(' and ');
+      return again ? layout({
+        subject: `${first ? `${first}, this` : 'This'} is what organisations would see`,
+        preview: 'Two empty spaces are standing between you and a yes.',
+        headline: 'It looks a bit<br>empty in here.',
+        tone: 'navy',
+        body: p('If you applied for a gig today, this is what the organisation would see:')
+          + card(`<p style="margin:0;${HEAD}font-size:24px;line-height:28px;letter-spacing:-0.5px;color:${NAVY};">${esc(line(o.name) || 'Your name')}</p>
+            <p style="margin:14px 0 0;${TEXT}font-size:15px;line-height:22px;font-weight:700;color:${SOFT};">About</p>
+            <p style="margin:2px 0 0;${TEXT}font-size:16px;line-height:24px;color:${o.bio ? NAVY : '#A33A2A'};">${o.bio ? 'Written' : 'Nothing here yet'}</p>
+            <p style="margin:12px 0 0;${TEXT}font-size:15px;line-height:22px;font-weight:700;color:${SOFT};">Cares about</p>
+            <p style="margin:2px 0 0;${TEXT}font-size:16px;line-height:24px;color:${o.interests ? NAVY : '#A33A2A'};">${o.interests ? 'Chosen' : 'Nothing here yet'}</p>`)
+          + p("You don't need experience to fill it in. Try this: <b>“I'm studying Accounting at Unilorin. I'm good with people and I want to learn how events are run.”</b>", 24)
+          + button('Fill it in', VOL_SETTINGS),
+        why: vol,
+      }) : layout({
+        subject: `${first ? `${first}, your` : 'Your'} profile is nearly there`,
+        preview: `Left to do: ${left}. Two minutes.`,
+        headline: 'Let them see you.',
+        tone: 'navy', pic: 'profile', alt: 'A smiling student in a black hijab, typing on a laptop',
+        body: p('When you apply for a gig, the organisation opens your profile first. Here is where yours is:')
+          + progress('Your profile', list)
+          + button('Finish my profile', VOL_SETTINGS)
+          + small("The photo is up to you. The other two are what they read before they say yes."),
+        why: vol,
+      });
+    }
+
+    case 'first_gig': {
+      const gigs = o.gigs ?? [];
+      if (!gigs.length) return null;
+      return layout({
+        subject: again ? `Still looking? ${gigs[0].title}` : `${first ? `${first}, you're` : "You're"} ready for your first gig`,
+        preview: gigs.map((gig) => gig.title).join(', '),
+        headline: again ? 'One small yes.' : "You're ready.<br>Pick one.",
+        pic: again ? undefined : 'firstgig', alt: 'A smiling man pointing at gigs near him on his phone',
+        body: p(again ? 'Your first gig is the hardest one to say yes to. After that, you know how it goes. These are open now:' : `Your profile is done, so you can apply in two minutes. ${gigs.length === 1 ? 'This one is' : 'These are'} open now:`)
+          + gigCards(gigs)
+          + button('See all gigs', link('/dashboard/volunteer/gigs'))
+          + small("You don't need experience. They'll show you what to do when you arrive."),
+        why: vol,
+      });
+    }
+
+    case 'check_in': {
+      if (!o.token) return null;
+      const say = (answer: string) => link(`/emails?t=${encodeURIComponent(o.token ?? '')}&a=${answer}`);
+      return layout({
+        subject: `${first ? `${first}, how` : 'How'} is it going?`,
+        preview: 'One question. Tap your answer.',
+        headline: first ? `Hi ${esc(first)}.` : 'Hi there.',
+        body: p("I'm Adeola, and I started Ralvo. You joined a little while ago and I noticed you haven't been on a gig yet.")
+          + p("That's fine. I just want to know if something got in the way, so we can fix it. Which one is closest?", 16)
+          + taps([["I'm ready, show me gigs", say('ready')], ["There's nothing near me", say('near')], ["I don't know how to start", say('unsure')], ["I'm busy, ask me later", say('later')]])
+          + p('Thank you for being here early.<br><b>Adeola</b>, Ralvo', 16),
+        why: vol,
+      });
+    }
+
+    case 'share_proof': return o.certificateId ? layout({
+      subject: 'Did you show anyone yet?',
+      preview: 'Your certificate has a link anyone can check. Use it.',
+      headline: 'You earned it.<br>Now use it.',
+      tone: 'navy', pic: 'proof', alt: 'A young man in a red cap holding up a card that says verified volunteer',
+      body: p(`${first ? `${esc(first)}, you` : 'You'} have proof that you did <b>${esc(o.gigTitle)}</b> with ${esc(o.orgName)}. Three places it helps:`)
+        + steps([['On LinkedIn', 'It goes under Licenses and certifications, with the link.'], ['On your CV', 'Write the role, the hours and the link under it.'], ['In your next application', "Anyone who doubts it can check it in seconds."]])
+        + button('Share my certificate', link(`/dashboard/volunteer/certificates/${encodeURIComponent(o.certificateId)}`))
+        + small(`Ready for another? <a href="${link('/dashboard/volunteer/gigs')}" style="color:${NAVY};font-weight:700;">See open gigs</a>`),
+      why: vol,
+    }) : null;
+
+    case 'come_back': {
+      const gigs = o.gigs ?? [];
+      if (!gigs.length) return null;
+      return layout({
+        subject: gigs.length === 1 ? `New since you left: ${gigs[0].title}` : `${gigs.length} new gigs since you left`,
+        preview: gigs.map((gig) => gig.title).join(', '),
+        headline: "It's been a while.",
+        pic: 'comeback', alt: 'Two friends back to back with their phones, laughing',
+        body: p(`${first ? `${esc(first)}, here's` : "Here's"} what opened since you were last here:`) + gigCards(gigs) + button('See all gigs', link('/dashboard/volunteer/gigs')),
+        why: vol,
+      });
+    }
+
+    case 'verify': return layout({
+      subject: again ? 'Is something stopping you?' : `One number and ${line(o.name) || 'you'} can post`,
+      preview: 'We need your CAC number before you can post a gig.',
+      headline: again ? 'Stuck on the<br>CAC number?' : 'One number left.',
+      tone: 'navy', pic: again ? undefined : 'verify', alt: 'A woman in a patterned wrap with her arms folded, looking at the camera',
+      body: (again
+        ? p(`${team} is one step from posting. If the CAC number is what's holding you up, here's what helps:`)
+          + steps([['Look on your certificate', 'It starts with IT, RC or BN, then numbers.'], ["Can't find the paper?", 'Search your name on the CAC public search. It shows the number.'], ['Not registered yet?', "Tell us. We'll explain what you can do for now."]])
+        : p(`Volunteers go to strangers' places because we check every organisation first. ${team} is nearly through. The one thing we still need from you is your CAC number.`)
+          + progress('Getting verified', [['Your account', true], ['Your organisation', true], ['Your CAC number', false], ['We check it', false]]))
+        + button('Add my CAC number', ORG_SETTINGS)
+        + small(again ? `Need a person? <a href="${SITE}/contact" style="color:${NAVY};font-weight:700;">Write to us</a>.` : "You can write your first gig now and save it as a draft. It's ready to post the moment you're verified."),
+      why: org,
+    });
+
+    case 'post_gig': {
+      const ideas = IDEAS.find(([about]) => about.test(o.focus ?? ''))?.[1] ?? ANY;
+      return layout({
+        subject: again ? 'Start with something small' : "You're verified. What do you need done?",
+        preview: ideas.map(([title]) => title).join(', '),
+        headline: again ? 'Start with one<br>small thing.' : 'What do you<br>need done?',
+        pic: again ? undefined : 'postgig', alt: 'Three women in bright clothes, smiling with their thumbs up',
+        body: p(again ? `${team} can post any time. A small gig with a clear end is the easiest first one. Like these:` : `${team} is verified, so volunteers can see what you post. Not sure where to start? Any of these takes five minutes to post:`)
+          + ideas.map(([title, size]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr><td bgcolor="${PALE}" style="background-color:${PALE};border:1px solid ${LINE};border-radius:18px;padding:16px 20px;"><p style="margin:0;${TEXT}font-size:17px;line-height:23px;font-weight:800;color:${NAVY};">${title}</p><p style="margin:2px 0 0;${TEXT}font-size:15px;line-height:22px;color:${SOFT};">${size}</p></td></tr></table>`).join('')
+          + button('Post a gig', link('/dashboard/org/gigs/new'))
+          + small('You read every application, and you choose who you accept.'),
+        why: org,
+      });
+    }
+
+    case 'draft': return o.gigId ? layout({
+      subject: `Still a draft: ${line(o.gigTitle)}`,
+      preview: "Nobody can see it yet. It's saved where you stopped.",
+      headline: again ? 'Post it or<br>let it go?' : 'So close.',
+      tone: 'navy',
+      body: p(`You started <b>${esc(o.gigTitle)}</b> and stopped before posting. Everything you wrote is saved, but volunteers can't see it.`)
+        + button('Finish and post it', link(`/dashboard/org/gigs/new?draft=${encodeURIComponent(o.gigId)}`))
+        + small(again ? "Don't need it any more? Delete it from Manage gigs and we'll stop asking." : 'Not sure about the date or the number of people? Put your best guess. You can change it after.'),
+      why: org,
+    }) : null;
+
+    case 'applicants': {
+      const list = o.people ?? [];
+      const count = o.count ?? list.length;
+      if (!count || !o.gigId) return null;
+      const who = count === 1 ? firstName(list[0]?.name) || 'Someone' : `${count} people`;
+      return layout({
+        subject: `${who} ${count === 1 ? 'is' : 'are'} waiting for your answer`,
+        preview: "They applied and haven't heard back.",
+        headline: `${esc(who)} ${count === 1 ? 'is' : 'are'} waiting.`,
+        body: p(`${count === 1 ? 'They' : 'They all'} offered their time${count === 1 ? ` for <b>${esc(o.gigTitle)}</b>` : ''} and don't know if they should keep the day free.`)
+          + people(list.slice(0, 4), count - Math.min(4, list.length))
+          + button(count === 1 ? 'Answer them' : 'Answer them now', orgGig(o.gigId, 'applicants'))
+          + small('A no is fine too. It lets them take another gig.'),
+        why: org,
+      });
+    }
+
+    case 'need_hands': return layout({
+      subject: `Need people again${line(o.name) ? `, ${line(o.name)}` : ''}?`,
+      preview: 'Your last gig is over. The next one takes five minutes.',
+      headline: 'Same again?',
+      tone: 'navy', pic: 'hands', alt: 'Five friends laughing around a phone',
+      body: p(`Your last gig${o.gigTitle ? `, <b>${esc(o.gigTitle)}</b>,` : ''} is over and nothing is open now. If you have something coming up, post it two weeks before. That gives people time to plan.`)
+        + button('Post the next one', link('/dashboard/org/gigs/new'))
+        + small('Worked with someone good last time? You can invite them from their profile.'),
+      why: org,
+    });
+    default: return null;
+  }
+};
+
+/** News that someone at Ralvo writes in HQ. Blank lines start a new paragraph. */
+export const news = (o: { subject: string; headline: string; words: string; buttonLabel?: string | null; buttonUrl?: string | null; token?: string | null; test?: boolean }) => layout({
+  subject: `${o.test ? 'Test: ' : ''}${line(o.subject)}`,
+  preview: shorten(o.words, 90),
+  headline: esc(line(o.headline)),
+  pic: 'news',
+  alt: 'Five friends sitting on a wall, laughing and taking a picture',
+  body: String(o.words ?? '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean).map((part, i) => p(esc(part).replace(/\n/g, '<br>'), i ? 16 : undefined)).join('')
+    + (o.buttonLabel && /^https:\/\//i.test(o.buttonUrl ?? '') ? button(esc(line(o.buttonLabel)), String(o.buttonUrl)) : ''),
+  why: choices(o.token, 'news', 'You got this because you asked for Ralvo news.'),
 });

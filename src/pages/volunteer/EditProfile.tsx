@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/uploadImage';
@@ -471,6 +472,8 @@ const EditProfile: React.FC = () => {
               >
                 {resetSent ? 'Sent. Check your email' : 'Change my password'}
               </button>
+              <h3 style={{ fontSize: '18px', color: 'var(--ink)', margin: '36px 0 8px' }}>Emails</h3>
+              <Link to="/emails" style={{ color: 'var(--ink)', fontWeight: 700 }}>Choose what we email you</Link>
             </div>
           )}
 

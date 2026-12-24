@@ -34,11 +34,11 @@ export const handle = async (req: Request): Promise<Response> => {
 
     const orgName = orgData?.name || "An organization";
 
-    // Every volunteer. Supabase hands over at most 1,000 rows at a time, so ask page by page.
+    // Volunteers who still want gig emails, each with their own link to stop them.
+    // Supabase hands over at most 1,000 rows at a time, so ask page by page.
     const volunteers: any[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: page, error } = await supabase
-        .from('users').select('email, id').eq('role', 'volunteer').order('id').range(from, from + 999);
+      const { data: page, error } = await supabase.rpc('gig_email_people').range(from, from + 999);
       if (error) throw error;
       volunteers.push(...page);
       if (page.length < 1000) break;
@@ -48,7 +48,7 @@ export const handle = async (req: Request): Promise<Response> => {
       return new Response(JSON.stringify({ message: "No volunteers to notify" }), { status: 200 });
     }
 
-    const { subject, html } = newGig({
+    const gig = {
       id: record.id,
       title: record.title,
       orgName,
@@ -57,13 +57,14 @@ export const handle = async (req: Request): Promise<Response> => {
       dateStart: record.date_start,
       hours: record.hours_required,
       description: record.description,
-    });
+    };
 
     // Ten at a time, so a long list still finishes in time
     const results: any[] = [];
     const send = async (vol: any) => {
       try {
-        await sendBrevoEmail(vol.email, "Volunteer", subject, html);
+        const { subject, html } = newGig(gig, vol.token);
+        await sendBrevoEmail(vol.email, vol.full_name || "Volunteer", subject, html, { token: vol.token, what: 'gigs' });
         results.push({ email: vol.email, status: 'success' });
       } catch (e: any) {
         console.error(`Failed to send to ${vol.email}:`, e);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { uploadImage } from '../../lib/uploadImage';
@@ -264,6 +265,7 @@ const OrgSettings: React.FC = () => {
                       <label className="premium-label">Contact Phone</label>
                       <input type="tel" name="contact_phone" className="premium-input" value={org.contact_phone} onChange={handleChange} placeholder="+234..." />
                     </div>
+                  <Link to="/emails" style={{ color: 'var(--ink)', fontWeight: 700 }}>Choose what we email you</Link>
                   </div>
 
                   <div className="premium-form-group">

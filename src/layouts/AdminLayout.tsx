@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
+import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Mail, Menu, MessagesSquare, Search, ShieldCheck, Users, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { adminCall } from '../lib/admin';
 import type { Overview } from '../lib/admin';
@@ -25,6 +25,7 @@ const GROUPS = [
     name: 'Look after',
     items: [
       { to: '/hq/inbox', label: 'Inbox', icon: Inbox, count: 'inbox' },
+      { to: '/hq/emails', label: 'Emails', icon: Mail },
       { to: '/hq/community', label: 'Community', icon: MessagesSquare, count: 'reports' },
     ],
   },

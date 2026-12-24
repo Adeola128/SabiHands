@@ -82,6 +82,7 @@ const SignupForm: React.FC<{ role: Role; params: URLSearchParams; loginLink: str
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [news, setNews] = useState(false);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<React.ReactNode>(null);
@@ -119,7 +120,7 @@ const SignupForm: React.FC<{ role: Role; params: URLSearchParams; loginLink: str
       const { data, error } = await supabase.auth.signUp({
         email: address,
         password,
-        options: { data: { role: isOrg ? 'organization' : 'volunteer', full_name: fullName.trim() } },
+        options: { data: { role: isOrg ? 'organization' : 'volunteer', full_name: fullName.trim(), news } },
       });
       if (error) throw error;
       // Supabase can hide that an email is taken: it answers with a user that has no identities
@@ -212,6 +213,10 @@ const SignupForm: React.FC<{ role: Role; params: URLSearchParams; loginLink: str
               {problems.agree}
             </p>
           )}
+        </label>
+        <label className="r-ag">
+          <input type="checkbox" checked={news} onChange={(event) => setNews(event.target.checked)} />
+          <span>Email me Ralvo news, about once a month. I can stop it any time.</span>
         </label>
         <Send busy={busy} busyLabel="Creating your account">
           Create account

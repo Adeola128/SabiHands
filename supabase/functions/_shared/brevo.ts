@@ -4,7 +4,9 @@ export const sendBrevoEmail = async (
   toEmail: string,
   toName: string,
   subject: string,
-  htmlContent: string
+  htmlContent: string,
+  /** Shows an unsubscribe button beside our name in Gmail and Yahoo */
+  stop?: { token?: string | null; what: "tips" | "gigs" | "news" }
 ) => {
   const apiKey = Deno.env.get("BREVO_API_KEY");
 
@@ -33,6 +35,12 @@ export const sendBrevoEmail = async (
       subject: subject,
       htmlContent: htmlContent,
       textContent: toText(htmlContent),
+      ...(stop?.token && {
+        headers: {
+          "List-Unsubscribe": `<${Deno.env.get("SUPABASE_URL")}/functions/v1/emails/stop?t=${encodeURIComponent(stop.token)}&what=${stop.what}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
     }),
   });
 

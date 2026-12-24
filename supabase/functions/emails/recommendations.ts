@@ -25,19 +25,13 @@ export const handle = async (req: Request): Promise<Response> => {
       return new Response(JSON.stringify({ message: "No open gigs to recommend" }), { status: 200 });
     }
 
-    // Fetch all volunteers
-    const { data: volunteers, error: volError } = await supabase
-      .from('users')
-      .select('id, email')
-      .eq('role', 'volunteer');
+    // Volunteers who still want gig emails
+    const { data: volunteers, error: volError } = await supabase.rpc('gig_email_people');
 
     if (volError) throw volError;
     if (!volunteers || volunteers.length === 0) {
       return new Response(JSON.stringify({ message: "No volunteers to email" }), { status: 200 });
     }
-
-    const { data: profiles } = await supabase.from('volunteer_profiles').select('user_id, full_name');
-    const nameOf = new Map((profiles || []).map((v: any) => [v.user_id, v.full_name]));
 
     const gigs = recentGigs.map((gig: any) => ({
       id: gig.id,
@@ -52,12 +46,12 @@ export const handle = async (req: Request): Promise<Response> => {
     for (const vol of volunteers) {
       if (!vol.email) continue;
       
-      const name = (nameOf.get(vol.id) as string) || "Volunteer";
+      const name = vol.full_name || "Volunteer";
 
-      const { subject, html } = weeklyGigs(firstName(name), gigs);
+      const { subject, html } = weeklyGigs(firstName(name), gigs, vol.token);
 
       try {
-        await sendBrevoEmail(vol.email, name, subject, html);
+        await sendBrevoEmail(vol.email, name, subject, html, { token: vol.token, what: 'gigs' });
         results.push({ email: vol.email, status: 'success' });
       } catch (e: any) {
         console.error(`Failed to send to ${vol.email}:`, e);

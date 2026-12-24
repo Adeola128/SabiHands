@@ -399,3 +399,32 @@
 @media (prefers-reduced-motion: reduce) {
   .hq *, .hq-ask[open] { animation: none !important; transition: none !important; }
 }
+
+/* Emails */
+.hq-emails li { align-items: flex-start; padding: 18px 0; }
+.hq-emails li:first-child { margin-top: 12px; }
+.hq-emails li > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.hq-emails p { max-width: 68ch; }
+.hq-emails-end { display: flex; align-items: center; gap: 12px; flex: none; }
+.hq-switch { width: 58px; height: 34px; padding: 4px; border: 0; border-radius: 99px; background: #9db4a9; cursor: pointer; transition: background 0.15s; flex: none; position: relative; }
+.hq-switch::after { content: ''; position: absolute; inset: -6px; }
+.hq-switch i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.hq-switch[aria-checked='true'] { background: var(--b); }
+.hq-switch[aria-checked='true'] i { transform: translateX(24px); }
+.hq-paper { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 18px; background: #e6f0ec; }
+.hq-write { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; margin-top: 18px; }
+.hq-form { display: grid; gap: 16px; align-content: start; }
+.hq-form label { display: grid; gap: 7px; font-weight: 700; }
+.hq-form :is(input, textarea, select) { width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; border: 1px solid #b4d2c5; border-radius: 13px; background: #fff; font: 500 16px/1.45 Archivo, Arial, sans-serif; color: var(--ink); }
+.hq-write-end { display: flex; flex-wrap: wrap; gap: 10px; }
+.hq-pickone { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hq-pickone legend { font-weight: 800; padding: 0 0 6px; }
+.hq .hq-pickone label, .hq-ask .hq-pickone label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
+.hq-pickone input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; }
+@media (max-width: 1000px) { .hq-write { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .hq-emails li { flex-direction: column; align-items: stretch; gap: 12px; }
+  .hq-emails-end { justify-content: space-between; }
+  .hq-paper { height: 480px; }
+  .hq-write-end .hq-btn { flex: 1 1 100%; min-height: 50px; }
+}

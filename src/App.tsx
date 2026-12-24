@@ -84,6 +84,8 @@ const HqCertificates = React.lazy(() => import('./pages/admin/Certificates'));
 const HqInbox = React.lazy(() => import('./pages/admin/Inbox'));
 const HqCommunity = React.lazy(() => import('./pages/admin/Community'));
 const HqProduct = React.lazy(() => import('./pages/admin/Product'));
+const HqEmails = React.lazy(() => import('./pages/admin/Emails'));
+const EmailChoices = React.lazy(() => import('./pages/EmailChoices'));
 const HqIdeas = React.lazy(() => import('./pages/admin/Ideas'));
 const HqAdmins = React.lazy(() => import('./pages/admin/Admins'));
 const HqActivity = React.lazy(() => import('./pages/admin/Activity'));
@@ -113,6 +115,7 @@ const App: React.FC = () => {
           <Route path="verify/:code" element={<CertificateVerification />} />
           <Route path="faq" element={<FAQ />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="emails" element={<EmailChoices />} />
           <Route path="terms" element={<Legal type="terms" />} />
           <Route path="privacy" element={<Legal type="privacy" />} />
           
@@ -223,6 +226,7 @@ const App: React.FC = () => {
           <Route path="community" element={<HqCommunity />} />
           <Route path="product" element={<HqProduct />} />
           <Route path="ideas" element={<HqIdeas />} />
+          <Route path="emails" element={<HqEmails />} />
           <Route path="admins" element={<HqAdmins />} />
           <Route path="activity" element={<HqActivity />} />
           {/* Addresses the old HQ used */}

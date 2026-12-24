@@ -107,3 +107,25 @@ describe('details that broke before', () => {
     expect(emails.niceDate('2027-01-23T07:00:00Z', true)).toBe('Saturday 23 January, 8am');
   });
 });
+
+describe('check-ins', () => {
+  const gig = { id: 'g1', title: 'Read <b>with</b> children', orgName: 'Reading Club', location: 'Bodija', dateStart: '2027-01-30T08:00:00Z' };
+  const facts = { token: 't1', gigs: [gig], certificateId: 'c1', gigId: 'g1', gigTitle: 'Reading', orgName: 'Club', count: 1, people: [{ name: 'Seyi Bello', days: 3 }] };
+  it.each(['confirm', 'profile', 'first_gig', 'check_in', 'share_proof', 'come_back', 'verify', 'post_gig', 'draft', 'applicants', 'need_hands'])('%s reads well both times and can be stopped', (kind) => {
+    for (const step of [1, 2]) {
+      const mail = emails.nudge({ ...facts, kind, step, name: 'Ada' })!;
+      expect(mail.subject + mail.html).not.toMatch(/undefined|null|NaN|\[object/);
+      expect(mail.html).toContain('/emails?t=t1&stop=tips');
+      expect(mail.html).not.toContain('<b>with</b>');
+    }
+  });
+  it('sends nothing when there is nothing to show', () => {
+    for (const kind of ['first_gig', 'come_back', 'share_proof', 'draft', 'applicants', 'check_in', 'something']) expect(emails.nudge({ kind, name: 'Ada' })).toBeNull();
+  });
+  it('keeps news safe and only links to https', () => {
+    const { html } = emails.news({ subject: 'S', headline: 'A <script>', words: 'One\n\nTwo & three', buttonLabel: 'Go', buttonUrl: 'javascript:alert(1)', token: 't1' });
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('javascript:');
+    expect(html).toContain('Two &amp; three');
+  });
+});
