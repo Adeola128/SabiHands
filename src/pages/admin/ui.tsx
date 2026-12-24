@@ -73,7 +73,7 @@ export interface Column<T> {
   /** Used to sort and for the downloaded file */
   value: (row: T) => string | number | null | undefined;
   number?: boolean;
-  /** On a phone each row is a small card. 'corner' sits top right, 'skip' only shows once you open it. */
+  /** On a phone each row is a small card. 'corner' sits top right, 'skip' hides on phones and small laptops. */
   phone?: 'corner' | 'skip';
 }
 export interface Filter<T> { key: string; label: string; test: (row: T) => boolean }
@@ -148,7 +148,7 @@ export function List<T extends { id: string }>({ rows, columns, filters, find, l
           <table>
             <thead>
               <tr>{columns.map((one, i) => (
-                <th key={i} className={one.number ? 'num' : ''} aria-sort={sort?.at === i ? (sort.up ? 'ascending' : 'descending') : undefined}>
+                <th key={i} className={`${one.number ? 'num' : ''} ${one.phone ?? ''}`} aria-sort={sort?.at === i ? (sort.up ? 'ascending' : 'descending') : undefined}>
                   {one.label ? (
                     <button onClick={() => setSort(sort?.at === i ? { at: i, up: !sort.up } : { at: i, up: !one.number })}>
                       {one.label}{sort?.at === i && (sort.up ? <ArrowUp size={14} aria-hidden="true" /> : <ArrowDown size={14} aria-hidden="true" />)}

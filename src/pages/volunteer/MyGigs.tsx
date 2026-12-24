@@ -17,6 +17,7 @@ const statusStyles: Record<string, { bg: string; color: string; label: string }>
   here:      { bg: '#C9FAE3', color: '#0B5A38', label: 'Checked in' },
   completed: { bg: '#C9FAE3', color: '#0B5A38', label: 'Certificate ready' },
   past:      { bg: '#F3FBF7', color: '#3B4468', label: 'Waiting for the organiser' },
+  owed:      { bg: '#FFF4D6', color: '#5C3A00', label: 'Waiting for your work' },
 };
 
 const stepLook: React.CSSProperties = { textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' };
@@ -134,6 +135,9 @@ const MyGigs: React.FC = () => {
             currentStatus = 'completed';
           }
 
+          const sentWork = Array.isArray(app.submissions) ? app.submissions[0] : app.submissions;
+          const owesWork = currentStatus === 'past' && app.gigs.type === 'skilled' && (!sentWork || sentWork.status === 'rejected');
+
           const mappedGig = {
             id: app.gigs.id,
             app_id: app.id,
@@ -143,13 +147,13 @@ const MyGigs: React.FC = () => {
             location: app.gigs.location,
             date: gigDate(app.gigs.date_start),
             time: gigClock(app.gigs.date_start),
-            status: currentStatus,
+            status: owesWork ? 'owed' : currentStatus,
             coverImg: coverFor(app.gigs.image_url, app.gigs.id),
             orgImg: app.gigs.organizations?.logo_url || letterMark(app.gigs.organizations?.name),
             remote: isRemoteGig(app.gigs),
             description: app.gigs.description,
             type: app.gigs.type,
-            submission: (Array.isArray(app.submissions) ? app.submissions[0] : app.submissions) ?? null,
+            submission: sentWork ?? null,
             certId: certId,
             certCode: certCode
           };

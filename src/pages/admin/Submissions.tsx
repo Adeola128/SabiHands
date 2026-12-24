@@ -26,8 +26,7 @@ const Submissions: React.FC = () => {
   const rows = useMemo(() => data?.filter((one) => one.work || (one.needs_work && one.status === 'accepted' && !one.came)) ?? [], [data]);
   const columns = useMemo<Column<ApplicationRow>[]>(() => [
     { label: 'Volunteer', value: (one) => one.volunteer, show: (one) => <Link to={`/hq/people/${one.volunteer_id}`} className="hq-who"><span><b>{one.volunteer}</b><small>{one.email}</small></span></Link> },
-    { label: 'Gig', value: (one) => one.gig, show: (one) => <Link to={`/hq/gigs/${one.gig_id}`}>{one.gig}</Link> },
-    { label: 'Organisation', value: (one) => one.org_name, show: (one) => one.org_name },
+    { label: 'Gig', value: (one) => one.gig, show: (one) => <span className="hq-who"><span><Link to={`/hq/gigs/${one.gig_id}`}>{one.gig}</Link><small>{one.org_name}</small></span></span> },
     { label: 'Status', phone: 'corner', value: workState, show: (one) => <Tag of={workState(one)} /> },
     { label: 'Handed in', value: (one) => one.submitted_at, show: (one) => (one.submitted_at ? <span title={day(one.submitted_at)}>{ago(one.submitted_at)}</span> : <span className="hq-none">Not yet</span>) },
     { label: '', value: () => '', show: (one) => (one.work ? <button className="hq-btn quiet" onClick={() => setOpen(one)}>See the work</button> : null) },
@@ -35,7 +34,7 @@ const Submissions: React.FC = () => {
   return (
     <>
       <Head title="Submissions" text="Work volunteers hand in for skilled gigs. Turning up in person is counted separately, under Applications." />
-      {data ? <List rows={rows} columns={columns} filters={FILTERS} find={(one) => `${one.volunteer} ${one.email} ${one.gig} ${one.org_name}`} file="submissions" extra={[{ label: 'Reviewed', value: (one) => one.reviewed_at }, { label: 'Email', value: (one) => one.email }, { label: 'Link', value: (one) => one.work_link }, { label: 'Feedback', value: (one) => one.work_feedback }]} empty="No volunteer has been accepted onto a skilled gig yet" /> : <Wait error={error} retry={reload} />}
+      {data ? <List rows={rows} columns={columns} filters={FILTERS} find={(one) => `${one.volunteer} ${one.email} ${one.gig} ${one.org_name}`} file="submissions" extra={[{ label: 'Organisation', value: (one) => one.org_name }, { label: 'Reviewed', value: (one) => one.reviewed_at }, { label: 'Email', value: (one) => one.email }, { label: 'Link', value: (one) => one.work_link }, { label: 'Feedback', value: (one) => one.work_feedback }]} empty="No volunteer has been accepted onto a skilled gig yet" /> : <Wait error={error} retry={reload} />}
       <WorkBox work={open} onClose={() => setOpen(null)} onDone={reload} />
     </>
   );
