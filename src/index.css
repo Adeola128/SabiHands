@@ -622,5 +622,5 @@ tr:hover .row-actions {
   width: 100%;
   max-width: 1128px;
   margin: 0 auto;
-  padding: 24px 16px 56px;
+  padding: 104px 16px 56px; /* the header lies over the first 80px of every public page */
 }
