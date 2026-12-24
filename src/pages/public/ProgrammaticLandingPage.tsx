@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Link } from 'react-router-dom';
+import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { Closing, Crumbs } from '../../redesign/PageParts';
 import { GigTile } from '../../redesign/GigTile';
@@ -83,7 +84,7 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
 
         // Apply filters based on landing type
         if (type === 'remote') {
-          query = query.eq('location_type', 'remote');
+          query = query.ilike('location', 'remote');
         } else if (type === 'ngo') {
           // This requires organizations to have org_type 'NGO' or similar.
           // Since we can't easily filter by nested table in supabase, we'll fetch all and filter in JS if needed.
@@ -101,7 +102,8 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
         const { data, error } = await query;
         if (error) throw error;
         
-        let filteredGigs = data || [];
+        // Only gigs from organisations we checked, and only ones that have not ended
+        let filteredGigs = (data || []).filter(g => g.organizations?.verification_status === 'verified' && !isOver(g));
         
         if (type === 'ngo') {
           filteredGigs = filteredGigs.filter(g => g.organizations?.org_type?.toLowerCase().includes('ngo'));
@@ -112,10 +114,6 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
           });
         }
         
-        // Filter out gigs that are past their date_end if applicable
-        const now = new Date().toISOString();
-        filteredGigs = filteredGigs.filter(g => !g.date_end || g.date_end > now);
-
         setGigs(filteredGigs);
       } catch (err) {
         console.error("Error fetching programmatic gigs:", err);

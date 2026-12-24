@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, Navigate } from 'react-router-dom';
+import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -83,12 +84,13 @@ const PublicGigDetail: React.FC = () => {
   const gigImageUrl = gig.image_url || 'https://www.ralvo.com.ng/og-image.png';
   const org = gig.organizations;
   const remote = isRemote(gig);
+  const over = isOver(gig);
   const verified = org?.verification_status === 'verified';
   const needs = [
     ['CV', gig.resume_requirement],
     ['LinkedIn profile', gig.linkedin_requirement],
     ['Portfolio', gig.portfolio_requirement],
-  ].filter(([, rule]) => rule && rule !== 'not_required');
+  ].filter(([, rule]) => rule && !['off', 'not_required'].includes(rule));
   const skills: string[] = Array.isArray(gig.skills_required) ? gig.skills_required : [];
   const urlSlug = gig.slug || gig.id;
   const canonicalUrl = `${window.location.origin}/gig/${urlSlug}`;
@@ -203,10 +205,19 @@ const PublicGigDetail: React.FC = () => {
                   </div>
                 )}
               </dl>
+              {over ? (
+                <>
+                  <p className="r-have" style={{ marginBottom: 14 }}>This gig has ended.</p>
+                  <Link className="r-bt r-mt" to="/volunteer-opportunities/nigeria">
+                    See open gigs
+                  </Link>
+                </>
+              ) : (
               <Link className="r-bt r-mt" to={user ? `/dashboard/volunteer/gigs/${gig.id}/apply` : `/signup?role=volunteer&gig=${gig.id}`}>
                 Apply
               </Link>
-              {!user && (
+              )}
+              {!user && !over && (
                 <p className="r-have">
                   Have an account?{' '}
                   <Link className="r-ul" to={`/login?gig=${gig.id}`}>

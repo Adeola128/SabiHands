@@ -1,3 +1,4 @@
+import { isOver } from './gigs';
 import { supabase } from './supabase';
 
 export interface PublicGig {
@@ -6,6 +7,7 @@ export interface PublicGig {
   title: string;
   location: string | null;
   date_start: string | null;
+  date_end?: string | null;
   hours_required: number | null;
   image_url: string | null;
   volunteers_needed?: number | null;
@@ -20,10 +22,10 @@ export const getLatestGigs = async (limit = 3): Promise<PublicGig[]> => {
     .eq('status', 'published')
     .eq('organizations.verification_status', 'verified')
     .order('created_at', { ascending: false })
-    .limit(limit);
+    .limit(100);
 
   if (error) throw error;
-  return (data ?? []) as unknown as PublicGig[];
+  return ((data ?? []) as unknown as PublicGig[]).filter((gig) => !isOver(gig)).slice(0, limit);
 };
 
 export const isRemote = (gig: PublicGig) => gig.location?.trim().toLowerCase() === 'remote';

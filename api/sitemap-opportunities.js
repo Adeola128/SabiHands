@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   try {
     const { data: gigs, error } = await supabase
       .from('gigs')
-      .select('id, slug, updated_at, created_at')
+      .select('id, slug, created_at, date_start, date_end')
       .eq('status', 'published');
 
     if (error) {
@@ -18,8 +18,8 @@ export default async function handler(req, res) {
 
     const baseUrl = 'https://www.ralvo.com.ng';
     
-    const dynamicUrls = (gigs || []).map(gig => {
-      const date = gig.updated_at || gig.created_at || new Date().toISOString();
+    const dynamicUrls = (gigs || []).filter(gig => !(gig.date_end || gig.date_start) || new Date(gig.date_end || gig.date_start).getTime() + (gig.date_end ? 0 : 86400000) > Date.now()).map(gig => {
+      const date = gig.created_at || new Date().toISOString();
       return `
   <url>
     <loc>${baseUrl}/gig/${gig.slug || gig.id}</loc>

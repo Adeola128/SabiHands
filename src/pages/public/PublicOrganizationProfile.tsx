@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useParams, Link, Navigate } from 'react-router-dom';
+import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
 import { GigTile } from '../../redesign/GigTile';
@@ -63,7 +64,7 @@ const PublicOrganizationProfile: React.FC = () => {
           .eq('status', 'published')
           .order('created_at', { ascending: false });
           
-        setGigs(gigsData || []);
+        setGigs((gigsData || []).filter((gig) => !isOver(gig)));
         
         if (data.user_id) {
           const { data: reviewsData } = await supabase
