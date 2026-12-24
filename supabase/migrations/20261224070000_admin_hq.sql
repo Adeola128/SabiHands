@@ -673,7 +673,7 @@ END $$;
 CREATE OR REPLACE FUNCTION public.webhook_email_new_gig() RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
-  IF NEW.status = 'published' AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('published', 'rejected')) THEN
+  IF NEW.status = 'published' AND (TG_OP = 'INSERT' OR coalesce(OLD.status, 'draft') = 'draft') THEN
     PERFORM public.send_email('new-gig', jsonb_build_object('type', TG_OP, 'record', to_jsonb(NEW), 'old_record', CASE WHEN TG_OP = 'UPDATE' THEN to_jsonb(OLD) END));
   END IF;
   RETURN NEW;
