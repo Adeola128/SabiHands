@@ -11,6 +11,9 @@ import LoadingScreen from '../../components/LoadingScreen';
 import { toast } from 'react-hot-toast';
 import './VolunteerPages.css';
 
+/** "Ade Bola!" becomes ade-bola */
+const tidyAddress = (typed: string) => typed.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
 const EditProfile: React.FC = () => {
   const { user } = useAuth();
   const [resetSent, setResetSent] = useState(false);
@@ -142,7 +145,7 @@ const EditProfile: React.FC = () => {
       pref_gig_type: profile.pref_gig_type,
       pref_work_mode: profile.pref_work_mode,
       pref_availability: profile.pref_availability,
-      slug: profile.slug.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-') || null,
+      slug: tidyAddress(profile.slug) || saved?.slug || null,
     };
 
     const { error } = await supabase
@@ -151,9 +154,11 @@ const EditProfile: React.FC = () => {
       .eq('user_id', user.id);
 
     if (error) {
-      toast.error(plain(error, 'We couldn’t save that. Your changes are still here, so try again.'));
+      toast.error(error.code === '23505' ? 'Someone else has that page address. Try another one.' : plain(error, 'We couldn’t save that. Your changes are still here, so try again.'));
     } else {
-      setSaved({ ...profile, skills: finalSkills });
+      const now = { ...profile, skills: finalSkills, slug: tidyAddress(profile.slug) || saved?.slug || '' };
+      setProfile(now);
+      setSaved(now);
       forget();
       toast.success('Saved');
     }
@@ -192,7 +197,7 @@ const EditProfile: React.FC = () => {
               }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Public Profile
+              My profile
             </button>
             <button 
               onClick={() => setActiveTab('preferences')}
@@ -298,14 +303,12 @@ const EditProfile: React.FC = () => {
                 </div>
                 
                 <div className="premium-form-group" style={{ marginBottom: '24px' }}>
-                  <label className="premium-label">Public Profile URL</label>
+                  <label className="premium-label" htmlFor="slug">Your page’s address</label>
                   <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <span style={{ padding: '12px', backgroundColor: '#F3FBF7', border: '1px solid #B4D2C5', borderRight: 'none', borderRadius: '8px 0 0 8px', color: '#4A5377', fontSize: '14px' }}>
-                      {window.location.origin}/volunteer/
-                    </span>
-                    <input type="text" name="slug" className="premium-input" style={{ borderRadius: '0 8px 8px 0' }} value={profile.slug} onChange={handleChange} placeholder="your-custom-url" />
+                    <span style={{ padding: '12px', backgroundColor: '#F3FBF7', border: '1px solid #B4D2C5', borderRight: 'none', borderRadius: '8px 0 0 8px', color: '#4A5377', fontSize: '14px', whiteSpace: 'nowrap' }}>/volunteer/</span>
+                    <input id="slug" type="text" name="slug" className="premium-input" style={{ borderRadius: '0 8px 8px 0', minWidth: 0 }} value={profile.slug} onChange={handleChange} placeholder="your-name" />
                   </div>
-                  <p style={{ fontSize: '12px', color: '#4A5377', marginTop: '4px' }}>Customize your public profile URL for better SEO and easier sharing.</p>
+                  <p style={{ fontSize: '14px', color: '#4A5377', marginTop: '6px' }}>If you change it, your old link still works. <Link to="/dashboard/volunteer/visibility" style={{ color: '#0B1238', fontWeight: 700 }}>Who can see my page</Link></p>
                 </div>
 
                 <div className="grid-2col" style={{ gap: '24px', marginBottom: '24px' }}>

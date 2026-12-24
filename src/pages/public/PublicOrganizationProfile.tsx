@@ -33,7 +33,7 @@ const PublicOrganizationProfile: React.FC = () => {
     const fetchOrg = async () => {
       try {
         const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-        let query = supabase.from('organizations').select('*');
+        let query = supabase.from('organizations').select('id, user_id, name, org_type, verification_status, verified_at, bio, website, location, logo_url, cover_url, slug, focus_area');
         if (isUUID) {
           query = query.or(`id.eq.${id},user_id.eq.${id},slug.eq.${id}`);
         } else {
@@ -263,10 +263,6 @@ const PublicOrganizationProfile: React.FC = () => {
                 {org?.website ? (
                   <a href={org.website.startsWith('http') ? org.website : `https://${org.website}`} target="_blank" rel="noopener noreferrer" className="btn-li-secondary">
                     Visit website <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginLeft: '4px' }}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                  </a>
-                ) : org?.contact_email ? (
-                  <a href={`mailto:${org.contact_email}`} className="btn-li-secondary">
-                    Email them
                   </a>
                 ) : null}
               </div>

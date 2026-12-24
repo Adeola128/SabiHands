@@ -123,7 +123,7 @@ const Seen: React.FC<{ row: Row | null; step: number; onStep: (n: number) => voi
     if (row && !box.current?.open) box.current?.showModal();
     if (!row && box.current?.open) box.current.close();
   }, [row]);
-  const twice = !!row && !['share_proof', 'check_in', 'applicants', 'come_back', 'need_hands'].includes(row.kind);
+  const twice = !!row && !['share_proof', 'find_me', 'check_in', 'applicants', 'come_back', 'need_hands'].includes(row.kind);
   return (
     <dialog ref={box} className="hq-ask big" aria-labelledby="hq-seen" onClose={onClose}>
       {row && email && (

@@ -111,7 +111,7 @@ describe('details that broke before', () => {
 describe('check-ins', () => {
   const gig = { id: 'g1', title: 'Read <b>with</b> children', orgName: 'Reading Club', location: 'Bodija', dateStart: '2027-01-30T08:00:00Z' };
   const facts = { token: 't1', gigs: [gig], certificateId: 'c1', gigId: 'g1', gigTitle: 'Reading', orgName: 'Club', count: 1, people: [{ name: 'Seyi Bello', days: 3 }] };
-  it.each(['confirm', 'profile', 'first_gig', 'check_in', 'share_proof', 'come_back', 'verify', 'post_gig', 'draft', 'applicants', 'need_hands'])('%s reads well both times and can be stopped', (kind) => {
+  it.each(['confirm', 'profile', 'first_gig', 'check_in', 'find_me', 'share_proof', 'come_back', 'verify', 'post_gig', 'draft', 'applicants', 'need_hands'])('%s reads well both times and can be stopped', (kind) => {
     for (const step of [1, 2]) {
       const mail = emails.nudge({ ...facts, kind, step, name: 'Ada' })!;
       expect(mail.subject + mail.html).not.toMatch(/undefined|null|NaN|\[object/);

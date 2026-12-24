@@ -16,6 +16,9 @@ export default async function handler(req, res) {
   <sitemap>
     <loc>${baseUrl}/sitemaps/guides.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/people.xml</loc>
+  </sitemap>
 </sitemapindex>`;
 
     res.setHeader('Content-Type', 'text/xml');

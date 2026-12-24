@@ -6,7 +6,7 @@ interface LegalProps {
   type: 'terms' | 'privacy';
 }
 
-const UPDATED = 'August 1, 2026';
+const UPDATED = { terms: 'August 1, 2026', privacy: 'December 25, 2026' };
 
 const TERMS_PARTS = [
   ['s1', 'Acceptance of Terms'],
@@ -17,6 +17,7 @@ const PRIVACY_PARTS = [
   ['s1', 'Information We Collect'],
   ['s2', 'How We Use Your Information'],
   ['s3', 'Public Certificates'],
+  ['s4', 'Your Public Page'],
 ];
 
 const Terms = () => (
@@ -54,6 +55,10 @@ const Privacy = () => (
     <p>We use the information to facilitate matches between volunteers and organisations, generate verifiable certificates, and communicate important updates.</p>
     <h2 id="s3">3. Public Certificates</h2>
     <p>Please note that any certificate you earn is meant to be public proof of your work. As such, the specific details on the certificate (your name, the organisation, and the date) can be verified by anyone with the unique link.</p>
+    <h2 id="s4">4. Your Public Page</h2>
+    <p>A volunteer’s page is private until they choose to open it. We ask once, and nobody’s page opens unless they say yes. You must be 18 or older to open yours.</p>
+    <p>When your page is open, anyone can see your name, state and headline, and the parts you choose to show: your photo, confirmed work, what organisations said, what you wrote about yourself, your skills, causes, education and free days. Search engines such as Google may list it. We never show your phone number, email address or CV on it.</p>
+    <p>You can close your page or hide any part at any time, under “Who can see me”. It closes at once on Ralvo. Search engines can take a few weeks to remove what they saved.</p>
   </>
 );
 
@@ -70,7 +75,7 @@ const Legal: React.FC<LegalProps> = ({ type }) => {
       <section className="r-top2">
         <div className="r-in">
           <h1>{title}</h1>
-          <p className="r-lead">Last updated: {UPDATED}</p>
+          <p className="r-lead">Last updated: {UPDATED[type]}</p>
         </div>
       </section>
       <section className="r-sec">

@@ -542,11 +542,9 @@ const VolunteerProfile: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           
           <div className="linkedin-card">
-            <h2 className="linkedin-card-title" style={{ fontSize: '16px' }}>Profile language</h2>
-            <p style={{ fontSize: '14px', color: '#4A5377', margin: '4px 0 0 0' }}>English</p>
-            <div style={{ height: '1px', backgroundColor: '#D6E8DF', margin: '16px 0' }}></div>
-            <h2 className="linkedin-card-title" style={{ fontSize: '16px' }}>Public profile & URL</h2>
-            <p style={{ fontSize: '14px', color: '#4A5377', margin: '4px 0 0 0', wordBreak: 'break-all' }}>{window.location.origin}/volunteer/{profile?.slug || user?.id}</p>
+            <h2 className="linkedin-card-title" style={{ fontSize: '16px' }}>{profile?.open_at ? 'Your page is open' : 'Your page is private'}</h2>
+            <p style={{ fontSize: '14px', color: '#4A5377', margin: '4px 0 12px', overflowWrap: 'anywhere' }}>{profile?.open_at ? `ralvo.com.ng/volunteer/${profile.slug}` : 'Only organisations you apply to can see it.'}</p>
+            <Link to="/dashboard/volunteer/visibility" style={{ fontSize: '14px', fontWeight: 700, color: '#0B1238', textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-block', padding: '8px 0' }}>Who can see me</Link>
           </div>
 
           <div className="linkedin-card">

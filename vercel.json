@@ -60,6 +60,30 @@
       "destination": "/api/sitemap-guides"
     },
     {
+      "source": "/volunteer/:id",
+      "destination": "/api/page?kind=volunteer&id=:id"
+    },
+    {
+      "source": "/gig/:id",
+      "destination": "/api/page?kind=gig&id=:id"
+    },
+    {
+      "source": "/organization/:id",
+      "destination": "/api/page?kind=organization&id=:id"
+    },
+    {
+      "source": "/org/:id",
+      "destination": "/api/page?kind=organization&id=:id"
+    },
+    {
+      "source": "/people",
+      "destination": "/api/page?kind=people"
+    },
+    {
+      "source": "/sitemaps/people.xml",
+      "destination": "/api/sitemap-people"
+    },
+    {
       "source": "/((?!assets/|email/|fonts/|images/).*)",
       "destination": "/app.html"
     }

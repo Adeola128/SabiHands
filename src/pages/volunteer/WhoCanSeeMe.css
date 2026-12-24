@@ -1,0 +1,50 @@
+.wcs { max-width: 1128px; margin: 0 auto; padding: 24px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; color: #0b1238; font-size: 16px; line-height: 1.5; }
+.wcs * { box-sizing: border-box; }
+.wcs-main { display: grid; gap: 12px; }
+.wcs :is(h1, h2, p, ul) { margin: 0; }
+.wcs-card { background: #fff; border: 1px solid #d6e8df; border-radius: 16px; padding: 26px 28px; }
+.wcs :is(h1, h2, strong) { font-family: Archivo, Arial, sans-serif; font-weight: 900; font-stretch: 125%; letter-spacing: -0.03em; line-height: 1.15; color: #0b1238; }
+.wcs h1 { font-size: 26px; }
+.wcs h2 { font-size: 21px; }
+.wcs-card > p, .wcs-top p { margin-top: 6px; color: #4a5377; }
+.wcs-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.wcs-switch { flex: none; width: 76px; height: 44px; border: 0; border-radius: 22px; padding: 5px; background: #8494ab; cursor: pointer; transition: background-color 0.2s; }
+.wcs-switch i { display: block; width: 34px; height: 34px; border-radius: 50%; background: #fff; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s; }
+.wcs-switch[aria-checked='true'] { background: #2bffa0; }
+.wcs-switch[aria-checked='true'] i { transform: translateX(32px); background: #0b1238; }
+.wcs :is(button, a, input):focus-visible { outline: 3px solid #3e63ff; outline-offset: 3px; }
+.wcs-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 13px; background: #0b1238; color: #fff !important; font: 700 16px Archivo, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.wcs-btn.wcs-line { background: #fff; color: #0b1238 !important; box-shadow: inset 0 0 0 1.5px #0b1238; }
+.wcs-btn:disabled { opacity: 0.6; }
+.wcs-link, .wcs-ask { margin-top: 18px; background: #f3fbf7; border-radius: 13px; padding: 14px 16px; }
+.wcs-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.wcs-link > span { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.wcs-link > div, .wcs-ask > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.wcs-ask > div { margin-top: 12px; }
+.wcs-parts { margin-top: 10px; }
+.wcs-parts label { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; border-top: 1px solid #dcefe6; font-weight: 600; cursor: pointer; }
+.wcs-parts input { width: 24px; height: 24px; margin: 0; accent-color: #0b1238; flex: none; }
+.wcs-card > p.wcs-never { margin: 0; padding-top: 16px; border-top: 1px solid #dcefe6; color: #0b1238; }
+.wcs-google ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; font-weight: 600; }
+.wcs-google li { display: flex; gap: 10px; align-items: flex-start; }
+.wcs-google li i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8494ab; display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 900; }
+.wcs-google li.on i { background: #2bffa0; border-color: #2bffa0; }
+.wcs-google .wcs-btn { margin-top: 18px; }
+.wcs-done { background: #e2fcf0; border-color: #e2fcf0; }
+.wcs-side > h2 { font-size: 17px; margin-bottom: 10px; }
+.wcs-peek.rv { background: #fff; border: 1px solid #d6e8df; border-radius: 24px; overflow: hidden; font-size: 16px; }
+.wcs-cover { height: 84px; background: #2bffa0; }
+.wcs-cover img { width: 100%; height: 100%; object-fit: cover; }
+.wcs-body { padding: 0 20px 22px; overflow-wrap: anywhere; }
+.wcs-peek .r-face { width: 92px; height: 92px; border: 4px solid #fff; margin: -48px 0 10px; position: relative; font-size: 28px; }
+.wcs-peek strong { display: block; font-size: 23px; }
+.wcs-peek p { margin-top: 5px; }
+.wcs-soft { color: #4a5377; }
+.wcs-row { border-top: 1px solid #dcefe6; margin-top: 14px; padding-top: 12px; }
+.wcs-row p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.wcs-shut { padding: 40px 24px; text-align: center; }
+.wcs-shut svg { margin: 0 auto 18px; }
+.wcs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 960px) { .wcs { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; } .wcs-side { position: sticky; top: 24px; } }
+@media (max-width: 600px) { .wcs { padding: 12px 12px 60px; } .wcs-card { padding: 20px 18px; } .wcs h1 { font-size: 23px; } .wcs-link .wcs-btn, .wcs-ask .wcs-btn { flex: 1 1 auto; } }
+@media (prefers-reduced-motion: reduce) { .wcs-switch, .wcs-switch i { transition: none; } }

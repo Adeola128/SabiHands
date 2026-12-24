@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { isOver } from '../lib/gigs';
 import { plain } from '../lib/plain';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -41,15 +43,16 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
         // Fetch active gigs for this org
         const { data: gigsData, error: gigsError } = await supabase
           .from('gigs')
-          .select('id, title')
+          .select('id, title, date_start, date_end')
           .eq('organization_id', orgData.id)
-          .eq('status', 'open')
+          .eq('status', 'published')
           .order('created_at', { ascending: false });
 
         if (!gigsError && gigsData) {
-          setGigs(gigsData);
-          if (gigsData.length > 0) {
-            setSelectedGigId(gigsData[0].id);
+          const open = gigsData.filter((gig) => !isOver(gig));
+          setGigs(open);
+          if (open.length > 0) {
+            setSelectedGigId(open[0].id);
           }
         }
       } catch (err) {
@@ -98,7 +101,7 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
           throw error;
         }
       } else {
-        toast.success(`Successfully invited ${volunteerName}!`);
+        toast.success(`${volunteerName} has your invitation`);
         onClose();
         setMessage('');
       }
@@ -126,13 +129,14 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
           <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--muted)' }}>Loading your gigs...</div>
         ) : gigs.length === 0 ? (
           <div style={{ padding: '24px 0', textAlign: 'center' }}>
-            <p style={{ color: 'var(--ink)', fontWeight: 500, marginBottom: '8px' }}>No active gigs found.</p>
-            <p style={{ color: 'var(--muted)', fontSize: '14px', margin: 0 }}>You need to create and open a gig before you can invite volunteers.</p>
+            <p style={{ color: 'var(--ink)', fontWeight: 500, marginBottom: '8px' }}>You have no open gig yet</p>
+            <p style={{ color: 'var(--muted)', fontSize: '14px', margin: '0 0 16px' }}>Post one, then come back and invite {volunteerName}.</p>
+            <Link to="/dashboard/org/gigs/new" style={{ display: 'inline-block', padding: '12px 22px', borderRadius: '100px', background: '#0B1238', color: '#fff', fontWeight: 600, textDecoration: 'none' }}>Post a gig</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Select Gig</label>
+              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Which gig?</label>
               <select 
                 value={selectedGigId} 
                 onChange={(e) => setSelectedGigId(e.target.value)}
@@ -146,7 +150,7 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
             </div>
             
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Personal Message (Optional)</label>
+              <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>Add a message (you don’t have to)</label>
               <textarea 
                 value={message} 
                 onChange={(e) => setMessage(e.target.value)}
@@ -166,9 +170,9 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
               <button 
                 type="submit" 
                 disabled={submitting}
-                style={{ padding: '10px 24px', borderRadius: '100px', border: 'none', background: 'var(--blue-600)', color: 'white', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}
+                style={{ padding: '10px 24px', borderRadius: '100px', border: 'none', background: '#0B1238', color: 'white', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}
               >
-                {submitting ? 'Sending...' : 'Send Invite'}
+                {submitting ? 'Sending' : 'Send invitation'}
               </button>
             </div>
           </form>

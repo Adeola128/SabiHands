@@ -783,6 +783,18 @@ export const nudge = (o: Nudge): Email | null => {
       });
     }
 
+    case 'find_me': return layout({
+      subject: `${first ? `${first}, can` : 'Can'} people find you?`,
+      preview: 'One question. You decide, and you can change it any time.',
+      headline: 'Let people<br>find you?',
+      pic: 'firstgig', alt: 'A smiling man pointing at gigs near him on his phone',
+      body: p('Ralvo pages can now come up when someone searches your name, or when an organisation looks for what you do. Yours is private. It stays that way unless you say yes.')
+        + steps([['If you say yes', 'People see your name, photo, state, skills and the gigs organisations confirmed. You can hide parts of it.'], ['Never shown', 'Your phone number, email and CV.'], ['If you say no', 'Nothing changes. Only organisations you apply to can see you.']])
+        + button('Decide now', link('/find-me'))
+        + small("You need to be 18 or older to open your page."),
+      why: vol,
+    });
+
     case 'share_proof': return o.certificateId ? layout({
       subject: 'Did you show anyone yet?',
       preview: 'Your certificate has a link anyone can check. Use it.',

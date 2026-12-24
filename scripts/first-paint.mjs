@@ -35,6 +35,7 @@ const starts = [
   ['^/dashboard/', needs(frame)],
   ['^/login', needs('src/pages/auth/Login.tsx')],
   ['^/signup', needs('src/pages/auth/Signup.tsx')],
+  ['^/volunteer/', needs('src/layouts/MinimalProfileLayout.tsx', 'src/pages/public/PublicVolunteerProfile.tsx')],
   ['^/gig/', needs('src/layouts/MinimalProfileLayout.tsx', 'src/pages/public/PublicGigDetail.tsx')],
 ];
 const head = `<script>(function(s,p){for(var i=0;i<s.length;i++)if(new RegExp(s[i][0]).test(p)){s[i][1].forEach(function(f){var l=document.createElement('link');l.crossOrigin='';l.rel=/css$/.test(f)?'stylesheet':'modulepreload';l.href=f;document.head.appendChild(l)});return}})(${JSON.stringify(starts)},location.pathname)</script>`;

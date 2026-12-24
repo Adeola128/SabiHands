@@ -9,6 +9,7 @@ export default async function handler(req, res) {
       { path: '/faq', priority: '0.8', changefreq: 'weekly' },
       { path: '/organizations', priority: '0.8', changefreq: 'weekly' },
       { path: '/volunteers', priority: '0.8', changefreq: 'weekly' },
+      { path: '/people', priority: '0.7', changefreq: 'daily' },
       { path: '/membership', priority: '0.6', changefreq: 'monthly' },
       { path: '/verify', priority: '0.5', changefreq: 'monthly' },
       { path: '/contact', priority: '0.5', changefreq: 'monthly' }

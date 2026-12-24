@@ -25,6 +25,7 @@ const Footer: React.FC = () => (
         <div>
           <b>Organisations</b>
           <Link to="/organizations">For organisations</Link>
+          <Link to="/people">Find volunteers</Link>
           <Link to="/membership">Prices</Link>
           <Link to="/verify">Check a certificate</Link>
           <Link to="/guides/verify-ngo">How to check an NGO</Link>

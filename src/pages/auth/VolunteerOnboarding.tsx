@@ -112,7 +112,7 @@ const VolunteerOnboarding: React.FC = () => {
         localStorage.removeItem('pendingGigApply');
         navigate(`/dashboard/volunteer/gigs/${pendingGig}/apply`, { replace: true });
       } else {
-        navigate('/dashboard/volunteer', { replace: true });
+        navigate('/find-me', { replace: true });
       }
     } catch (error) {
       console.error('Could not save the profile', error);

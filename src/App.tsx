@@ -40,6 +40,9 @@ const ApplyGig = lazyPage(() => import('./pages/volunteer/ApplyGig'));
 const GigDetail = lazyPage(() => import('./pages/volunteer/GigDetail'));
 const MyGigs = lazyPage(() => import('./pages/volunteer/MyGigs'));
 const GigCheckIn = lazyPage(() => import('./pages/volunteer/GigCheckIn'));
+const WhoCanSeeMe = lazyPage(() => import('./pages/volunteer/WhoCanSeeMe'));
+const FindMe = lazyPage(() => import('./pages/volunteer/FindMe'));
+const FindPeople = lazyPage(() => import('./pages/public/FindPeople'));
 const MyCertificates = lazyPage(() => import('./pages/volunteer/MyCertificates'));
 const CertificateDetail = lazyPage(() => import('./pages/volunteer/CertificateDetail'));
 const VolunteerProfile = lazyPage(() => import('./pages/volunteer/VolunteerProfile'));
@@ -137,8 +140,8 @@ const App: React.FC = () => {
           <Route path="volunteer-opportunities/ngo/nigeria" element={<ProgrammaticLandingPage type="ngo" />} />
           <Route path="volunteer-opportunities/remote" element={<ProgrammaticLandingPage type="remote" />} />
           <Route path="nysc-volunteer-opportunities" element={<ProgrammaticLandingPage type="graduate" />} />
-          <Route path="nysc-volunteer-opportunities" element={<ProgrammaticLandingPage type="graduate" />} />
           <Route path="locations/:location/volunteer-opportunities" element={<ProgrammaticLandingPage type="location" />} />
+          <Route path="people" element={<FindPeople />} />
           <Route path="skills/:skill" element={<ProgrammaticLandingPage type="skill" />} />
 
           {/* Practical Guides */}
@@ -174,6 +177,7 @@ const App: React.FC = () => {
         <Route path="/onboarding/volunteer" element={<VolunteerOnboarding />} />
         <Route path="/onboarding/organization" element={<OrganizationOnboarding />} />
         <Route path="/onboarding/pending" element={<OrgVerificationPending />} />
+        <Route path="/find-me" element={<FindMe />} />
         <Route path="/join-team" element={<JoinTeam />} />
 
         {/* Dashboard Routes - Volunteer */}
@@ -192,6 +196,7 @@ const App: React.FC = () => {
           <Route path="certificates" element={<MyCertificates />} />
           <Route path="certificates/:id" element={<CertificateDetail />} />
           <Route path="profile" element={<VolunteerProfile />} />
+          <Route path="visibility" element={<WhoCanSeeMe />} />
           <Route path="settings" element={<EditProfile />} />
           <Route path="rewards" element={<Navigate to="/dashboard/volunteer" replace />} />
         </Route>
