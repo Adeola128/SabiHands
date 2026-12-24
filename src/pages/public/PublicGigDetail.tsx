@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { isOver } from '../../lib/gigs';
+import { idOrSlug } from '../../lib/ids';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -36,7 +37,7 @@ const PublicGigDetail: React.FC = () => {
               slug
             )
           `)
-          .or(`id.eq.${id},slug.eq.${id}`)
+          .eq(idOrSlug(id), id)
           .eq('status', 'published')
           .single();
           

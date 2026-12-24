@@ -81,7 +81,7 @@ const PublicVolunteerProfile: React.FC = () => {
           .select(`
             id, 
             status, 
-            created_at,
+            created_at:applied_at,
             gigs(
               id,
               title, 
@@ -91,7 +91,7 @@ const PublicVolunteerProfile: React.FC = () => {
           `)
           .eq('volunteer_id', actualId)
           .in('status', ['accepted', 'completed', 'certified'])
-          .order('created_at', { ascending: false });
+          .order('applied_at', { ascending: false });
 
         let completed = 0;
         if (applications) {

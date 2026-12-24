@@ -122,7 +122,7 @@ const Community: React.FC = () => {
         const { data: orgData } = await supabase.from('organizations').select('id, name, logo_url, cover_url').eq('user_id', user.id).single();
         if (orgData) setUserProfile({ ...orgData, full_name: orgData.name, avatar_url: orgData.logo_url, role: 'organization' });
       } else {
-        const { data: volData } = await supabase.from('volunteer_profiles').select('id, full_name, avatar_url, cover_url').eq('user_id', user.id).single();
+        const { data: volData } = await supabase.from('volunteer_profiles').select('user_id, full_name, avatar_url, cover_url').eq('user_id', user.id).single();
         if (volData) setUserProfile({ ...volData, role: 'volunteer' });
       }
 

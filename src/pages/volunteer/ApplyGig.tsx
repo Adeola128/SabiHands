@@ -1,6 +1,7 @@
 import { Logo } from '../../redesign/parts';
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { idOrSlug } from '../../lib/ids';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
@@ -34,14 +35,14 @@ const ApplyGig: React.FC = () => {
         const { data: gigResult, error: gigError } = await supabase
           .from('gigs')
           .select('*, organizations(user_id, name, logo_url)')
-          .or(`id.eq.${id},slug.eq.${id}`)
+          .eq(idOrSlug(id), id)
           .single();
 
         if (gigError) throw gigError;
         setGig(gigResult);
 
         const [profileResult, questionsResult] = await Promise.all([
-          supabase.from('volunteer_profiles').select('full_name, phone_number').eq('user_id', user.id).single(),
+          supabase.from('volunteer_profiles').select('full_name').eq('user_id', user.id).single(),
           supabase.from('gig_questions').select('*').eq('gig_id', gigResult.id)
         ]);
 

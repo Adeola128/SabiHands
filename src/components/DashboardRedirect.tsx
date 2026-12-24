@@ -27,25 +27,26 @@ const DashboardRedirect: React.FC = () => {
         }
 
         // 1. If onboarding is not marked complete, check DB to see if they already have a profile
-        if (!onboardingComplete) {
+        // Sign-up already makes an empty profile, so look for the answers, not just the row
+        if (!onboardingComplete && metadataRole !== 'admin') {
           const { data: orgData } = await supabase
             .from('organizations')
-            .select('id')
+            .select('id, org_type')
             .eq('user_id', user.id)
-            .single();
+            .maybeSingle();
             
-          if (orgData) {
+          if (orgData?.org_type) {
             await supabase.auth.updateUser({ data: { role: 'organization', onboarding_complete: true } });
             metadataRole = 'organization';
             onboardingComplete = true;
-          } else {
+          } else if (!orgData) {
             const { data: volData } = await supabase
               .from('volunteer_profiles')
-              .select('id')
+              .select('interests, location, bio')
               .eq('user_id', user.id)
-              .single();
+              .maybeSingle();
 
-            if (volData) {
+            if (volData?.interests?.length || volData?.location || volData?.bio) {
               await supabase.auth.updateUser({ data: { role: 'volunteer', onboarding_complete: true } });
               metadataRole = 'volunteer';
               onboardingComplete = true;
@@ -54,7 +55,7 @@ const DashboardRedirect: React.FC = () => {
         }
 
         // 2. If STILL not complete, route to onboarding
-        if (!onboardingComplete) {
+        if (!onboardingComplete && metadataRole !== 'admin') {
           if (metadataRole === 'organization') {
             navigate('/onboarding/organization', { replace: true });
           } else {

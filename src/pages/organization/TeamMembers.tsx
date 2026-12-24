@@ -54,7 +54,7 @@ const TeamMembers: React.FC = () => {
         // 2. Fetch Members
         const { data: membersData, error } = await supabase
           .from('organization_members')
-          .select('*, profiles:user_id(full_name, email)')
+          .select('*')
           .eq('organization_id', currentOrgId)
           .order('created_at', { ascending: false });
 
@@ -68,16 +68,15 @@ const TeamMembers: React.FC = () => {
         if (orgData) {
           const ownerExists = finalMembers.find(m => m.user_id === orgData.user_id);
           if (!ownerExists) {
-             const { data: ownerProfile } = await supabase.from('profiles').select('*').eq('id', orgData.user_id).single();
              finalMembers.push({
                 id: 'owner-id',
                 organization_id: currentOrgId,
                 user_id: orgData.user_id,
                 role: 'owner',
                 status: 'active',
-                invited_email: ownerProfile?.email || 'owner@example.com',
+                invited_email: user.email,
                 created_at: new Date().toISOString(),
-                profiles: ownerProfile
+                name: user.user_metadata?.full_name || orgData.name
              });
           }
         }
@@ -130,7 +129,7 @@ const TeamMembers: React.FC = () => {
       // Refresh members
       const { data: membersData } = await supabase
         .from('organization_members')
-        .select('*, profiles:user_id(full_name, email)')
+        .select('*')
         .eq('organization_id', orgId)
         .order('created_at', { ascending: false });
         
@@ -243,8 +242,8 @@ const TeamMembers: React.FC = () => {
           
           <div style={{ padding: '0 24px' }}>
             {members.map((m, i) => {
-              const name = m.status === 'active' ? (m.profiles?.full_name || 'Member') : m.invited_email;
-              const email = m.status === 'active' ? (m.profiles?.email || m.invited_email) : 'Pending Invite';
+              const name = m.status === 'active' ? (m.name || m.invited_email) : m.invited_email;
+              const email = m.status === 'active' ? m.invited_email : 'Pending Invite';
               const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
               
               return (

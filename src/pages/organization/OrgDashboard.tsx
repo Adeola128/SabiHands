@@ -67,7 +67,7 @@ const OrgDashboard: React.FC = () => {
         .select('*, applications(volunteer_profiles(full_name)), gigs!inner(title, organization_id)', { count: 'exact' })
         .eq('gigs.organization_id', orgData.id)
         .eq('status', 'pending')
-        .order('created_at', { ascending: false })
+        .order('submitted_at', { ascending: false })
         .limit(5);
 
       setPendingSubmissions(pendingSubsData || []);
@@ -240,7 +240,7 @@ const OrgDashboard: React.FC = () => {
                           <p className="gig-media-org" style={{ fontSize: '13px' }}>Submitted work for <strong>{s.gigs?.title}</strong></p>
                         </div>
                         <span style={{ fontSize: '12px', color: 'var(--muted)', flexShrink: 0 }}>
-                          {new Date(s.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}
+                          {new Date(s.submitted_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}
                         </span>
                       </div>
                     </div>

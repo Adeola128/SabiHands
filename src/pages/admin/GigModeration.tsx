@@ -62,8 +62,10 @@ const GigModeration: React.FC = () => {
     try {
       const { error } = await supabase
         .from('gigs')
-        .update({ status: 'rejected', rejection_reason: rejectionReason }) // assuming we want to store it, but even if it doesn't exist on schema we can just pass status
-        .eq('id', rejectGig.id);
+        .update({ status: 'rejected', rejection_reason: rejectionReason })
+        .eq('id', rejectGig.id)
+        .select('id')
+        .single();
       
       if (error) throw error;
       
@@ -82,8 +84,10 @@ const GigModeration: React.FC = () => {
     try {
       const { error } = await supabase
         .from('gigs')
-        .update({ status: 'published' })
-        .eq('id', gigId);
+        .update({ status: 'published', rejection_reason: null })
+        .eq('id', gigId)
+        .select('id')
+        .single();
       
       if (error) throw error;
       

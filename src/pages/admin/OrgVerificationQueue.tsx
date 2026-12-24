@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
+import { getVerificationDocs } from '../../lib/verificationDocs';
 import { supabase } from '../../lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -61,13 +62,10 @@ const OrgVerificationQueue: React.FC = () => {
     setShowRejectForm(false);
     setRejectionReason('');
     try {
-      const { data, error } = await supabase.storage
-        .from('verification_documents')
-        .list(org.id);
-      
-      if (error) throw error;
-      setOrgDocs(data || []);
+      setOrgDocs([]);
+      setOrgDocs(await getVerificationDocs(org.id));
     } catch (err: any) {
+      toast.error('We couldn’t load the documents.');
       console.error("Error fetching docs:", err);
     } finally {
       setLoadingDocs(false);
@@ -205,7 +203,7 @@ const OrgVerificationQueue: React.FC = () => {
               ) : orgDocs.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {orgDocs.map(doc => {
-                    const fileUrl = supabase.storage.from('verification_documents').getPublicUrl(`${reviewOrg.id}/${doc.name}`).data.publicUrl;
+                    const fileUrl = doc.url;
                     const isVideo = doc.name.endsWith('.mp4') || doc.name.endsWith('.webm') || doc.name.endsWith('.mov');
                     return (
                       <div key={doc.name} style={{ border: '1px solid #E2E8F0', padding: '16px', borderRadius: '12px', backgroundColor: '#F8FAFC' }}>

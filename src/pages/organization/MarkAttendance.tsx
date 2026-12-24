@@ -93,7 +93,7 @@ const MarkAttendance: React.FC = () => {
     // Upsert attendance
     const { error } = await supabase
       .from('attendance')
-      .upsert(attendanceRecords);
+      .upsert(attendanceRecords, { defaultToNull: false });
 
     setSaving(false);
     if (!error) {
