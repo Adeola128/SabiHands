@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { Closing, Crumbs } from '../../redesign/PageParts';
@@ -21,6 +21,7 @@ const LISTS = [
 ];
 
 const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type }) => {
+  const { pathname } = useLocation();
   const { location, skill } = useParams<{ location?: string; skill?: string }>();
   const [gigs, setGigs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,10 +132,11 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
   return (
     <div className="rv r-pg">
       <Helmet>
-        <title>{pageTitle} &mdash; Ralvo</title>
+        <title>{`${pageTitle} | Ralvo`}</title>
+        <link rel="canonical" href={`https://www.ralvo.com.ng${pathname.replace(/\/+$/, '')}`} />
         <meta name="description" content={pageDescription} />
-        {/* Inject noindex if zero active inventory */}
-        {noInventory && <meta name="robots" content="noindex" />}
+        {/* The four main lists stay in search even on a quiet day; a town or skill with nothing open does not */}
+        {noInventory && !failed && (type === 'location' || type === 'skill') && <meta name="robots" content="noindex" />}
         {gigs.length > 0 && (
           <script type="application/ld+json">
             {`

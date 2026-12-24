@@ -43,6 +43,8 @@ const database = process.env.VITE_SUPABASE_URL ? `\n    <link rel="preconnect" h
 await writeFile(path.join(out, 'app.html'), shell
   // First in line, before the styles, which would hold it up
   .replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />${database}\n    ${head}`)
+  // These belong to the front page. Left here, every page would tell Google it is the front page
+  .replace(/ *<(?:link rel="canonical"|meta name="description"|meta property="og:url")[^>]*>\n/g, '')
   // The door has no words, so the font can wait its turn behind the code
   .replace(/ *<link rel="preload"[^>]*as="font"[^>]*>\n/, ''));
 

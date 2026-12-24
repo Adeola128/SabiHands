@@ -128,9 +128,11 @@ const PublicOrganizationProfile: React.FC = () => {
     <div className="rv r-pro">
       <div className="public-profile-container">
       <Helmet>
-        <title>{org?.name || 'Organisation'} &mdash; Ralvo</title>
+        <title>{`${org?.name || 'Organisation'} | Ralvo`}</title>
         <meta name="description" content={`Check out volunteer opportunities with ${org?.name || 'this organisation'} on Ralvo.`} />
-        <meta property="og:title" content={`${org?.name || 'Organisation'} &mdash; Ralvo`} />
+        <link rel="canonical" href={`https://www.ralvo.com.ng/organization/${org?.slug || org?.id}`} />
+        {org?.verification_status !== 'verified' && <meta name="robots" content="noindex" />}
+        <meta property="og:title" content={`${org?.name || 'Organisation'} | Ralvo`} />
         <meta property="og:description" content={`Check out volunteer opportunities with ${org?.name || 'this organisation'} on Ralvo.`} />
         <meta property="og:image" content={org?.cover_url || org?.logo_url || "https://www.ralvo.com.ng/og-image.png"} />
         <script type="application/ld+json">

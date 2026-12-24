@@ -28,7 +28,7 @@ const GuideLayout: React.FC<GuideLayoutProps> = ({
   return (
     <div className="rv r-pg">
       <Helmet>
-        <title>{title} &mdash; Ralvo Guides</title>
+        <title>{`${title} | Ralvo`}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={url} />
         

@@ -8,7 +8,8 @@ export default async function handler(req, res) {
   try {
     const { data: orgs, error } = await supabase
       .from('organizations')
-      .select('id, user_id');
+      .select('id, slug')
+      .eq('verification_status', 'verified');
 
     if (error) {
       console.error('Error fetching orgs from Supabase:', error);
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
     const dynamicUrls = (orgs || []).map(org => {
       return `
   <url>
-    <loc>${baseUrl}/organizations/${org.id}</loc>
+    <loc>${baseUrl}/organization/${org.slug || org.id}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`;

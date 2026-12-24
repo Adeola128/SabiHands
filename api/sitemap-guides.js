@@ -4,10 +4,9 @@ export default async function handler(req, res) {
     
     // Core guides - We can update these as new guides are published
     const guidePages = [
+      { path: '/guides', priority: '0.7', changefreq: 'monthly' },
       { path: '/guides/volunteer-in-nigeria-with-no-experience', priority: '0.7', changefreq: 'monthly' },
-      { path: '/guides/verify-ngo', priority: '0.7', changefreq: 'monthly' },
-      { path: '/guides/safe-volunteering', priority: '0.7', changefreq: 'monthly' },
-      { path: '/guides/volunteer-certificates', priority: '0.7', changefreq: 'monthly' }
+      { path: '/guides/verify-ngo', priority: '0.7', changefreq: 'monthly' }
     ];
 
     const guideUrls = guidePages.map(page => `

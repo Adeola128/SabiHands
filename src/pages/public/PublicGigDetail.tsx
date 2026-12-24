@@ -57,6 +57,10 @@ const PublicGigDetail: React.FC = () => {
   if (!gig) {
     return (
       <div className="rv r-pg">
+        <Helmet>
+          <title>This gig is closed | Ralvo</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
         <section className="r-lost">
           <div className="r-in">
             <div className="r-shut" aria-hidden="true">
@@ -94,20 +98,20 @@ const PublicGigDetail: React.FC = () => {
   ].filter(([, rule]) => rule && !['off', 'not_required'].includes(rule));
   const skills: string[] = Array.isArray(gig.skills_required) ? gig.skills_required : [];
   const urlSlug = gig.slug || gig.id;
-  const canonicalUrl = `${window.location.origin}/gig/${urlSlug}`;
+  const canonicalUrl = `https://www.ralvo.com.ng/gig/${urlSlug}`;
 
   return (
     <div className="rv r-pg r-job">
       <Helmet>
-        <title>{gig.title} | {gig.organizations?.name} &mdash; Ralvo</title>
+        <title>{`${gig.title} | ${gig.organizations?.name || 'NGO'} | Ralvo`}</title>
         <meta name="description" content={`Apply for ${gig.title} with ${gig.organizations?.name || 'an NGO'} on Ralvo. Join to volunteer and make an impact.`} />
         <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={`${gig.title} | ${gig.organizations?.name} &mdash; Ralvo`} />
+        <meta property="og:title" content={`${gig.title} | ${gig.organizations?.name} | Ralvo`} />
         <meta property="og:description" content={`Apply for ${gig.title} with ${gig.organizations?.name || 'an NGO'} on Ralvo.`} />
         <meta property="og:image" content={gigImageUrl} />
         <meta property="og:url" content={canonicalUrl} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${gig.title} &mdash; Ralvo`} />
+        <meta name="twitter:title" content={`${gig.title} | Ralvo`} />
         <meta name="twitter:description" content={`Apply for ${gig.title} with ${gig.organizations?.name || 'an NGO'} on Ralvo.`} />
         <meta name="twitter:image" content={gigImageUrl} />
         <script type="application/ld+json">

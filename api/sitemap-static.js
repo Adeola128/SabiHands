@@ -4,13 +4,14 @@ export default async function handler(req, res) {
     
     // Core static pages
     const staticPages = [
-      { path: '', priority: '1.0', changefreq: 'daily' },
+      { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/about', priority: '0.8', changefreq: 'weekly' },
       { path: '/faq', priority: '0.8', changefreq: 'weekly' },
-      { path: '/for-organizations', priority: '0.8', changefreq: 'weekly' },
-      { path: '/for-volunteers', priority: '0.8', changefreq: 'weekly' },
-      { path: '/login', priority: '0.5', changefreq: 'monthly' },
-      { path: '/signup', priority: '0.5', changefreq: 'monthly' }
+      { path: '/organizations', priority: '0.8', changefreq: 'weekly' },
+      { path: '/volunteers', priority: '0.8', changefreq: 'weekly' },
+      { path: '/membership', priority: '0.6', changefreq: 'monthly' },
+      { path: '/verify', priority: '0.5', changefreq: 'monthly' },
+      { path: '/contact', priority: '0.5', changefreq: 'monthly' }
     ];
 
     const staticUrls = staticPages.map(page => `

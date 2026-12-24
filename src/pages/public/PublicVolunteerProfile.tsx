@@ -138,6 +138,7 @@ const PublicVolunteerProfile: React.FC = () => {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EFFB' }}>
         <div style={{ padding: '40px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 4px 24px rgba(0,0,0,0.05)' }}>
+          <Helmet><title>Profile not found | Ralvo</title><meta name="robots" content="noindex" /></Helmet>
           <h2 style={{ color: 'var(--ink)' }}>{error || 'Profile not found'}</h2>
           <Link to="/" style={{ color: '#0B1238', fontWeight: 600, textDecoration: 'none', marginTop: '16px', display: 'inline-block' }}>Return Home</Link>
         </div>
@@ -237,7 +238,7 @@ const PublicVolunteerProfile: React.FC = () => {
   return (
     <div className="rv r-pro" style={{ minHeight: '100vh', paddingBottom: '96px', paddingTop: '32px' }}>
       <Helmet>
-        <title>{profile?.full_name || 'Volunteer'} &mdash; Ralvo</title>
+        <title>{`${profile?.full_name || 'Volunteer'} | Ralvo`}</title>
         <meta name="description" content={`View the volunteer profile and impact of ${profile?.full_name || 'this volunteer'} on Ralvo.`} />
       </Helmet>
       
