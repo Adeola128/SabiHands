@@ -1,18 +1,27 @@
-import { img } from '../../redesign/helpers';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
-import { extraGigFields, isMissingColumn } from '../../lib/gigs';
+import { extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { generateSlug } from '../../utils/slug';
+import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
+import { clearKeptGig, fromGigRow, hasContent, keepGig, readKeptGig, type GigForm, type GigQuestion } from '../../lib/gigDrafts';
+import LoadingScreen from '../../components/LoadingScreen';
+import VerifyNotice from '../../components/VerifyNotice';
 import './PostGig.css';
 
 type Step = 1 | 2 | 3 | 4;
 
-const COVERS = ['health', 'laptop', 'kids', 'friends'].map(img);
+const BLANK: GigForm = {
+  title: '', type: 'skilled', category: '', description: '',
+  location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
+  coverImage: coverForCategory(''), coverPicked: false,
+  requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
+  submissionFormats: ['text'], submissionNotes: '',
+};
 
 const PostGig: React.FC = () => {
   const navigate = useNavigate();
@@ -23,113 +32,174 @@ const PostGig: React.FC = () => {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [suggestingHours, setSuggestingHours] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    title: '', type: 'skilled', category: '', description: '',
-    location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
-    coverImage: COVERS[0],
-    requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
-    submissionFormats: ['text'], submissionNotes: ''
-  });
-  
-  const [verified, setVerified] = useState<boolean | null>(null);
+  const [form, setForm] = useState<GigForm>(BLANK);
+  const [params] = useSearchParams();
+  const [draftId, setDraftId] = useState<string | null>(params.get('draft'));
+  const [ready, setReady] = useState(false);
+  const [kept, setKept] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [org, setOrg] = useState<{ id: string; name: string; verification_status: string; cac_number: string | null } | null>(null);
+  const [customQuestions, setCustomQuestions] = useState<GigQuestion[]>([]);
+  const finished = useRef(false);
+  const verified = org ? org.verification_status === 'verified' : null;
 
   useEffect(() => {
     if (!user) return;
-    void supabase.from('organizations').select('verification_status').eq('user_id', user.id).maybeSingle()
-      .then(({ data }) => setVerified(data ? data.verification_status === 'verified' : null));
+    void supabase.from('organizations').select('id, name, verification_status, cac_number').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => setOrg(data as typeof org));
   }, [user]);
 
-  const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
-
-  const update = (field: string, value: string | boolean | string[]) => setForm(prev => ({ ...prev, [field]: value }));
-
-  const handlePublish = async () => {
+  // Bring back what they typed: from this phone first, then from the draft they saved
+  useEffect(() => {
     if (!user) return;
-    setIsPublishing(true);
-    setError(null);
-
-    try {
-      // 1. Get the organization ID for the current user
-      const { data: orgData, error: orgError } = await supabase
-        .from('organizations')
-        .select('id, verification_status')
-        .eq('user_id', user.id)
-        .single();
-
-      if (orgError) throw new Error("Could not find organization profile");
-      if (orgData.verification_status !== 'verified') throw new Error('We need to verify your organisation before you can publish a gig.');
-
-      // 2. Parse date & time to a full timestamp
-      let dateStart = null;
-      let dateEnd = null;
-      if (form.date) {
-        const start = new Date(`${form.date}T${form.time || '09:00'}:00`);
-        dateStart = start.toISOString();
-        if (form.duration) {
-          const end = new Date(start.getTime() + (parseInt(form.duration) * 60 * 60 * 1000));
-          dateEnd = end.toISOString();
-        }
-      }
-
-      // 3. Generate a slug
-      let baseSlug = generateSlug(form.title || 'gig');
-      let slug = baseSlug;
-      let counter = 1;
-      let isUnique = false;
-  
-      while (!isUnique) {
-        const { data: existing } = await supabase.from('gigs').select('id').eq('slug', slug).maybeSingle();
-        if (!existing) {
-          isUnique = true;
+    const open = async () => {
+      const here = readKeptGig(user.id, draftId);
+      if (here) {
+        setForm({ ...BLANK, ...here.form });
+        setCustomQuestions(here.questions);
+        setStep(here.step as Step);
+        setKept(true);
+      } else if (draftId) {
+        const [{ data: row }, { data: questions }] = await Promise.all([
+          supabase.from('gigs').select('*').eq('id', draftId).eq('status', 'draft').maybeSingle(),
+          supabase.from('gig_questions').select('*').eq('gig_id', draftId),
+        ]);
+        if (row) {
+          setForm({ ...BLANK, ...fromGigRow(row) });
+          setCustomQuestions((questions ?? []).map((q: any) => ({ id: q.id, text: q.question_text, required: q.is_required })));
         } else {
-          slug = `${baseSlug}-${counter}`;
-          counter++;
+          toast.error('We couldn’t find that draft.');
+          setDraftId(null);
         }
       }
+      setReady(true);
+    };
+    void open();
+    // Only when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
-      // 4. Insert the gig
-      const gigFields = {
-        organization_id: orgData.id,
-        title: form.title,
-        slug: slug,
-        description: form.description,
-        type: form.type,
-        location: form.remote ? 'Remote' : form.location,
-        date_start: dateStart,
-        date_end: dateEnd,
-        status: 'published',
-        hours_required: parseInt(form.duration) || 0,
-        resume_requirement: form.requireResume,
-        linkedin_requirement: form.requireLinkedin,
-        portfolio_requirement: form.requirePortfolio,
-        pitch_requirement: form.requirePitch,
-        image_url: form.coverImage,
-        submission_formats: form.submissionFormats,
-        submission_notes: form.submissionNotes
-      };
-      const save = (row: object) => supabase.from('gigs').insert(row).select().single();
-      let { data: gigData, error: insertError } = await save({ ...gigFields, ...extraGigFields(form) });
-      if (isMissingColumn(insertError)) ({ data: gigData, error: insertError } = await save(gigFields));
+  // Keep every change on this phone, so a refresh or a dropped connection loses nothing
+  useEffect(() => {
+    if (!user || !ready || finished.current) return;
+    if (hasContent(form)) keepGig(user.id, draftId, { form, questions: customQuestions, step });
+  }, [user, ready, form, customQuestions, step, draftId]);
 
-      if (insertError) throw insertError;
+  const update = (field: string, value: string | boolean | string[]) => setForm(prev => {
+    const next = { ...prev, [field]: value };
+    if (field === 'coverImage') next.coverPicked = true;
+    if (field === 'category' && !prev.coverPicked) next.coverImage = coverForCategory(value as string);
+    return next;
+  });
 
-      // 4. Insert custom questions if any
-      if (customQuestions.length > 0) {
-        const questionsToInsert = customQuestions.map(q => ({
-          gig_id: gigData.id,
-          question_text: q.text,
-          is_required: q.required
-        }));
-        const { error: questionsError } = await supabase.from('gig_questions').insert(questionsToInsert);
-        if (questionsError) throw questionsError;
+  const startAgain = () => {
+    if (user) clearKeptGig(user.id, draftId);
+    setForm(BLANK);
+    setCustomQuestions([]);
+    setStep(1);
+    setKept(false);
+  };
+
+  const goTo = (next: Step) => {
+    setStep(next);
+    setKept(false);
+    document.querySelector('.post-gig-main')?.scrollIntoView({ block: 'start' });
+  };
+
+  /** Saves the gig and its questions, as a draft or as a live gig. */
+  const save = async (status: 'draft' | 'published') => {
+    if (!org) throw new Error('We couldn’t find your organisation. Check your connection and try again.');
+
+    let dateStart = null;
+    let dateEnd = null;
+    if (form.date) {
+      const start = new Date(`${form.date}T${form.time || '09:00'}:00`);
+      dateStart = start.toISOString();
+      if (form.duration) dateEnd = new Date(start.getTime() + parseInt(form.duration) * 60 * 60 * 1000).toISOString();
+    }
+
+    const title = form.title.trim() || 'Untitled gig';
+    const gigFields: Record<string, unknown> = {
+      organization_id: org.id,
+      title,
+      description: form.description,
+      type: form.type,
+      location: form.remote ? 'Remote' : form.location,
+      date_start: dateStart,
+      date_end: dateEnd,
+      status,
+      hours_required: parseInt(form.duration) || 0,
+      resume_requirement: form.requireResume,
+      linkedin_requirement: form.requireLinkedin,
+      portfolio_requirement: form.requirePortfolio,
+      pitch_requirement: form.requirePitch,
+      image_url: form.coverImage,
+      submission_formats: form.submissionFormats,
+      submission_notes: form.submissionNotes,
+    };
+
+    // The web address comes from the title, so a draft gets its final one when it goes live
+    if (!draftId || status === 'published') {
+      const base = generateSlug(title);
+      let slug = base;
+      for (let n = 1; ; n++) {
+        const { data: taken } = await supabase.from('gigs').select('id').eq('slug', slug).maybeSingle();
+        if (!taken || taken.id === draftId) break;
+        slug = `${base}-${n}`;
       }
+      gigFields.slug = slug;
+    }
 
-      // 5. Success, navigate to gigs list
-      toast.success("Gig published successfully!");
+    const write = (row: object) => (draftId
+      ? supabase.from('gigs').update(row).eq('id', draftId).select('id').single()
+      : supabase.from('gigs').insert(row).select('id').single());
+
+    // Questions go in before a draft goes live, so nobody can apply without seeing them
+    const writeQuestions = async (gigId: string) => {
+      const { error: clearError } = await supabase.from('gig_questions').delete().eq('gig_id', gigId);
+      if (clearError) throw clearError;
+      if (!customQuestions.length) return;
+      const { error: questionsError } = await supabase.from('gig_questions').insert(customQuestions.map(q => ({ gig_id: gigId, question_text: q.text, is_required: q.required })));
+      if (questionsError) throw questionsError;
+    };
+    if (draftId) await writeQuestions(draftId);
+    let { data: gig, error: saveError } = await write({ ...gigFields, ...extraGigFields(form) });
+    if (isMissingColumn(saveError)) ({ data: gig, error: saveError } = await write(gigFields));
+    if (saveError || !gig) throw saveError ?? new Error('The gig wasn’t saved.');
+    if (!draftId) await writeQuestions(gig.id);
+
+    finished.current = true;
+    if (user) {
+      clearKeptGig(user.id, draftId);
+      clearKeptGig(user.id, null);
+    }
+    return gig.id as string;
+  };
+
+  const handleSaveDraft = async () => {
+    setSavingDraft(true);
+    setError(null);
+    try {
+      await save('draft');
+      toast.success(verified === false ? 'Draft saved. Publish it once we’ve verified you.' : 'Draft saved. Finish it any time.');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
-      toast.error(err.message || "Failed to publish gig");
-      setError(err.message || "Failed to publish gig");
+      toast.error(err.message || 'We couldn’t save your draft.');
+      setError(err.message || 'We couldn’t save your draft.');
+      setSavingDraft(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    setError(null);
+    try {
+      await save('published');
+      toast.success('Your gig is live!');
+      navigate('/dashboard/org/gigs');
+    } catch (err: any) {
+      toast.error(err.message || 'We couldn’t publish your gig.');
+      setError(err.message || 'We couldn’t publish your gig.');
       setIsPublishing(false);
     }
   };
@@ -141,6 +211,8 @@ const PostGig: React.FC = () => {
     { n: 4, label: 'Review & Publish', desc: 'Preview your gig' },
   ];
 
+  if (!ready) return <LoadingScreen message="Opening your gig" fullScreen={false} />;
+
   return (
     <div className="post-gig-container">
       
@@ -151,11 +223,11 @@ const PostGig: React.FC = () => {
         <div style={{ position: 'relative', padding: '40px 32px', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <Link to="/dashboard/org/gigs" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, marginBottom: '48px', transition: 'color 0.2s' }} onMouseOver={e => e.currentTarget.style.color = 'var(--ink)'} onMouseOut={e => e.currentTarget.style.color = 'var(--muted)'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            Cancel & Back
+            Back to gigs
           </Link>
 
           <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px', lineHeight: 1.2 }}>Create a New Gig</h1>
-          <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '48px', lineHeight: 1.6 }}>Find the perfect volunteers to help your organization scale its impact.</p>
+          <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '48px', lineHeight: 1.6 }}>Find the perfect volunteers to help your organisation scale its impact.</p>
 
           {/* Vertical Stepper */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
@@ -166,7 +238,7 @@ const PostGig: React.FC = () => {
                 )}
                 
                 <div style={{ width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, transition: 'all 0.3s', backgroundColor: step > s.n ? 'var(--teal-600)' : step === s.n ? 'var(--purple-600)' : 'transparent', color: step >= s.n ? '#ffffff' : 'var(--muted)', border: step < s.n ? '2px solid #D6E8DF' : 'none', zIndex: 1, boxShadow: step === s.n ? '0 0 0 4px var(--purple-100)' : 'none' }}>
-                  {step > s.n ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg> : s.n}
+                  {step > s.n ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg> : i + 1}
                 </div>
                 
                 <div style={{ paddingTop: '4px' }}>
@@ -178,7 +250,7 @@ const PostGig: React.FC = () => {
           </div>
 
           {/* Dynamic Helper Tips */}
-          <div style={{ marginTop: 'auto', backgroundColor: '#F3FBF7', borderRadius: '12px', padding: '16px', border: '1px solid #D6E8DF' }}>
+          <div className="skin-tip" style={{ backgroundColor: '#F3FBF7', borderRadius: '12px', padding: '16px', border: '1px solid #D6E8DF' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--purple-700)', marginBottom: '8px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               Quick Tip
@@ -187,7 +259,7 @@ const PostGig: React.FC = () => {
               {step === 1 && "Say the work in the title, like “Register children at a health outreach”. Then say what people will do when they arrive."}
               {step === 2 && "If the work doesn't require physical presence, marking it as 'Remote' opens it up to a nationwide talent pool."}
               {step === 3 && "Determine how volunteers will deliver their completed work so it meets your needs."}
-              {step === 4 && "Preview your gig card exactly as it will appear to volunteers in the marketplace before hitting publish."}
+              {step === 4 && "Check your gig the way volunteers will see it, then publish."}
             </p>
           </div>
         </div>
@@ -195,13 +267,11 @@ const PostGig: React.FC = () => {
 
       {/* ── RIGHT MAIN CONTENT ── */}
       <div className="post-gig-main">
-        {verified === false && (
-          <div role="status" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', padding: '18px 22px', borderRadius: '18px', background: '#FFF3CD', color: '#0B1238', marginBottom: '24px' }}>
-            <div style={{ flex: '1 1 260px' }}>
-              <strong style={{ display: 'block', fontSize: '16px' }}>You can’t publish yet</strong>
-              <span style={{ fontSize: '14px', lineHeight: 1.5 }}>We check every organisation first. You can look around here, and publish as soon as we’ve verified you.</span>
-            </div>
-            <Link to="/dashboard/org/settings?tab=verification" className="gig-action">Add your CAC number</Link>
+        {org && verified === false && <VerifyNotice org={org} title="You can’t publish yet" text="Write your gig now and save it as a draft. You can publish it as soon as we’ve verified you." />}
+        {kept && (
+          <div className="skin-note" role="status">
+            <span>We kept what you typed last time.</span>
+            <button type="button" onClick={startAgain}>Start again</button>
           </div>
         )}
         <AnimatePresence mode="wait">
@@ -300,7 +370,7 @@ const PostGig: React.FC = () => {
                       if (!form.title.trim()) return toast.error('Please provide a gig title.');
                       if (!form.description.trim()) return toast.error('Please provide a gig description.');
                       if (!form.category) return toast.error('Please select a category.');
-                      setStep(2);
+                      goTo(2);
                     }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next: Logistics →
                     </button>
@@ -532,7 +602,7 @@ const PostGig: React.FC = () => {
 
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
-                    <button onClick={() => setStep(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
+                    <button onClick={() => goTo(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                       ← Back
                     </button>
                     <button onClick={() => {
@@ -556,7 +626,7 @@ const PostGig: React.FC = () => {
                         toast.error('Please provide the number of volunteers needed.');
                         return;
                       }
-                      setStep(form.type === 'skilled' ? 3 : 4);
+                      goTo(form.type === 'skilled' ? 3 : 4);
                     }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next →
                     </button>
@@ -621,10 +691,10 @@ const PostGig: React.FC = () => {
                 </div>
 
                 <div style={{ marginTop: '32px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
+                  <button onClick={() => goTo(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                     ← Back to Edit
                   </button>
-                  <button onClick={() => setStep(4)} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
+                  <button onClick={() => goTo(4)} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                     Next: Review →
                   </button>
                 </div>
@@ -653,7 +723,7 @@ const PostGig: React.FC = () => {
                       <div className="gig-media-header" style={{ marginBottom: '16px' }}>
                         <div>
                           <h3 className="gig-media-title" style={{ fontSize: '18px', marginBottom: '4px' }}>{form.title || 'Untitled Gig'}</h3>
-                          <p className="gig-media-org" style={{ fontSize: '14px', margin: 0 }}>Slum2School Africa</p>
+                          <p className="gig-media-org" style={{ fontSize: '14px', margin: 0 }}>{org?.name || 'Your organisation'}</p>
                         </div>
                       </div>
                       
@@ -666,7 +736,7 @@ const PostGig: React.FC = () => {
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', marginBottom: '20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                          <span style={{ fontWeight: 500 }}>{form.date || 'TBD'} • {form.time || 'TBD'}</span>
+                          <span style={{ fontWeight: 500 }}>{form.date ? gigDate(`${form.date}T${form.time || '09:00'}:00`) : 'Date to agree'}{form.date && form.time ? `, ${gigClock(`${form.date}T${form.time}:00`)}` : ''}</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -685,10 +755,13 @@ const PostGig: React.FC = () => {
                 </div>
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
-                    <button onClick={() => setStep(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'} disabled={isPublishing}>
+                    <button onClick={() => goTo(form.type === 'skilled' ? 3 : 2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'} disabled={isPublishing}>
                       ← Back
                     </button>
-                    <button onClick={handlePublish} disabled={isPublishing || verified === false} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(43, 255, 160, 0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 255, 160, 0.3)'; } }}>
+                    {verified === false ? (
+                      <button type="button" className="gig-action skin-save" onClick={handleSaveDraft} disabled={savingDraft}>{savingDraft ? 'Saving…' : 'Save draft'}</button>
+                    ) : (
+                    <button onClick={handlePublish} disabled={isPublishing || savingDraft} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 40px', backgroundColor: 'var(--teal-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'not-allowed' : 'pointer', boxShadow: '0 6px 20px rgba(43, 255, 160, 0.3)', transition: 'all 0.2s', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if (!isPublishing) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.4)'; } }} onMouseOut={e => { if (!isPublishing) { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 255, 160, 0.3)'; } }}>
                       {isPublishing ? (
                         <>
                           <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
@@ -701,6 +774,7 @@ const PostGig: React.FC = () => {
                         </>
                       )}
                     </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -708,6 +782,12 @@ const PostGig: React.FC = () => {
           )}
 
         </AnimatePresence>
+        {!(step === 4 && verified === false) && (
+          <p className="skin-draft">
+            Not finished?
+            <button type="button" onClick={handleSaveDraft} disabled={savingDraft || isPublishing || !hasContent(form)}>{savingDraft ? 'Saving…' : 'Save draft'}</button>
+          </p>
+        )}
       </div>
     </div>
   );

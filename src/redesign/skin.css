@@ -389,9 +389,20 @@
 .app-skin .gig-media-header {
   gap: 14px;
 }
-/* The help button sat on top of the Send button */
-body:has(.messages-main) .support-open {
-  bottom: 104px !important;
+.app-skin .skin-menu-signout {
+  display: none;
+}
+@media (max-width: 992px) {
+  .app-skin .skin-menu-signout {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: #b42318;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
 }
 
 /* A few open doors behind the empty space under the left column */
@@ -588,5 +599,134 @@ body:has(.messages-main) .support-open {
   }
   .app-skin .after-main {
     order: 2;
+  }
+}
+
+/* Where an organisation's check stands */
+.skin-verify {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: #fff3cd;
+  color: #0b1238;
+}
+.skin-verify > div {
+  flex: 1 1 260px;
+}
+.skin-verify strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+}
+.skin-verify span {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Small notes with one thing to do */
+.skin-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  max-width: 640px;
+  margin-bottom: 24px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #defbec;
+  color: #0b1238;
+  font-size: 14px;
+  font-weight: 600;
+}
+.skin-note button,
+.skin-note a,
+.skin-draft button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #0b1238;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.skin-note .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.skin-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 10px;
+  max-width: 640px;
+  padding-top: 18px;
+  color: #4b5273;
+  font-size: 14px;
+}
+.skin-draft button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.post-gig-main {
+  scroll-margin-top: 72px;
+}
+
+/* Nothing open: say what happens next */
+.skin-nogigs {
+  grid-column: 1 / -1;
+  padding: 36px 24px;
+  border: 1px solid #d6e8df;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+}
+.skin-nogigs h3 {
+  margin: 0 0 8px;
+  color: #0b1238;
+  font-family: var(--display);
+  font-size: 20px;
+}
+.skin-nogigs p {
+  margin: 0 0 20px;
+  color: #4b5273;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.skin-nogigs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.app-skin .gig-action.quiet {
+  border: 1.5px solid #d6e8df;
+  background: #fff;
+  color: #0b1238;
+}
+@media (max-width: 480px) {
+  .skin-nogigs .gig-action {
+    width: 100%;
+  }
+}
+
+.skin-tip {
+  margin-top: auto;
+}
+.app-skin .gig-action.skin-save {
+  padding: 14px 32px;
+  font-size: 16px;
+}
+@media (max-width: 992px) {
+  .skin-tip {
+    margin-top: 24px;
   }
 }

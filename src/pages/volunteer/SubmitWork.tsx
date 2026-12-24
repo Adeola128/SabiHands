@@ -155,7 +155,7 @@ const SubmitWork: React.FC = () => {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '2px' }}>Organization</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '2px' }}>Organisation</div>
                   <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--ink)', lineHeight: 1.4 }}>{application.gigs?.organizations?.name}</div>
                 </div>
               </div>
@@ -177,7 +177,7 @@ const SubmitWork: React.FC = () => {
                 <>
                   <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px', letterSpacing: '-0.02em' }}>Submit Your Work</h1>
                   <p style={{ fontSize: '15px', color: 'var(--body)', lineHeight: 1.6, marginBottom: '24px' }}>
-                    Please provide your completed work based on the organization's requirements below.
+                    Please provide your completed work based on the organisation's requirements below.
                   </p>
                 </>
               )}
@@ -191,7 +191,7 @@ const SubmitWork: React.FC = () => {
 
               {application.gigs?.submission_notes && !isCompleted && (
                 <div style={{ backgroundColor: '#E2FCF0', border: '1px solid #A8ECCE', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1E2F86', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Instructions from Organization</div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1E2F86', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Instructions from Organisation</div>
                   <div style={{ fontSize: '14px', color: '#0B1238', lineHeight: 1.5 }}>{application.gigs.submission_notes}</div>
                 </div>
               )}
@@ -314,11 +314,11 @@ const SubmitWork: React.FC = () => {
                     </motion.div>
                     
                     <h2 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '16px' }}>
-                      You showed up today. That's huge!
+                      Your work is in!
                     </h2>
                     
                     <p style={{ fontSize: '16px', color: 'var(--body)', marginBottom: '32px', maxWidth: '400px', margin: '0 auto 32px' }}>
-                      Your work has been submitted to <strong>{application.gigs?.organizations?.name}</strong>. Thank you for making an impact.
+                      <strong>{application.gigs?.organizations?.name}</strong> will check it. We’ll tell you when they approve it or ask for changes.
                     </p>
 
                     <div style={{ backgroundColor: '#F3FBF7', border: '1px solid #D6E8DF', borderRadius: '16px', padding: '24px', maxWidth: '400px', margin: '0 auto 32px' }}>

@@ -184,7 +184,7 @@ const App: React.FC = () => {
           <Route path="organization/profile" element={<OrganizationProfile />} />
         </Route>
 
-        {/* Dashboard Routes - Organization */}
+        {/* Dashboard Routes - Organisation */}
         <Route path="/dashboard/org" element={<DashboardLayout role="organization" />}>
           <Route index element={<OrgDashboard />} />
           <Route path="gigs" element={<ManageGigs />} />
@@ -234,7 +234,8 @@ const App: React.FC = () => {
       </Routes>
         </React.Suspense>
       <Toaster 
-        position="bottom-right" 
+        position="bottom-right"
+        containerStyle={{ bottom: 96 }} 
         toastOptions={{ 
           duration: 4000, 
           style: { borderRadius: '12px', padding: '16px', color: 'var(--ink)' }

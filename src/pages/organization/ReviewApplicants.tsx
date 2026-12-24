@@ -21,6 +21,7 @@ const ReviewApplicants: React.FC = () => {
   const [gig, setGig] = useState<any>(null);
   const [applicants, setApplicants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [justAccepted, setJustAccepted] = useState<{ id: string; name: string } | null>(null);
   const [isMessaging, setIsMessaging] = useState<string | null>(null);
   const [gigQuestions, setGigQuestions] = useState<any[]>([]);
 
@@ -68,7 +69,10 @@ const ReviewApplicants: React.FC = () => {
       if (error) throw error;
       
       setApplicants(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a));
-      toast.success(`Applicant ${newStatus}!`);
+      const one = applicants.find(a => a.id === appId);
+      const name = one?.volunteer_profiles?.full_name || 'This volunteer';
+      if (newStatus === 'accepted' && one?.volunteer_id) setJustAccepted({ id: one.volunteer_id, name });
+      if (newStatus === 'declined') toast.success(`${name} was declined. We’ve told them.`);
     } catch (err: any) {
       toast.error(err.message || 'Failed to update status');
     }
@@ -87,19 +91,21 @@ const ReviewApplicants: React.FC = () => {
         .limit(1);
 
       if (existing && existing.length > 0) {
-        navigate('/dashboard/messages');
+        navigate(`/dashboard/messages?chat=${existing[0].id}`);
       } else {
         // Create new conversation
-        const { error } = await supabase
+        const { data: chat, error } = await supabase
           .from('conversations')
           .insert({
             user1_id: user.id,
             user2_id: volunteerId,
             gig_id: id
-          });
+          })
+          .select('id')
+          .single();
         
         if (error) throw error;
-        navigate('/dashboard/messages');
+        navigate(`/dashboard/messages?chat=${chat.id}`);
       }
     } catch (err: any) {
       if (err.message && err.message.includes('Rate limit')) {
@@ -165,7 +171,7 @@ const ReviewApplicants: React.FC = () => {
                     transition: 'all 0.15s ease', textTransform: 'capitalize',
                   }}
                 >
-                  <span>{t} Review</span>
+                  <span>{t}</span>
                   <span style={{ fontSize: '12px', fontWeight: 600, backgroundColor: activeFilter === t ? 'var(--purple-200)' : 'var(--paper)', color: activeFilter === t ? 'var(--purple-900)' : 'var(--muted)', padding: '2px 8px', borderRadius: '99px' }}>
                     {counts[t]}
                   </span>
@@ -183,6 +189,15 @@ const ReviewApplicants: React.FC = () => {
 
       {/* ── MAIN CONTENT ── */}
       <div className="main-content">
+        {justAccepted && (
+          <div className="skin-note" role="status" style={{ maxWidth: 'none' }}>
+            <span>{justAccepted.name} is in, and we’ve told them. Say where to meet and what to bring.</span>
+            <span className="links">
+              <button type="button" onClick={() => handleMessageVolunteer(justAccepted.id)} disabled={isMessaging === justAccepted.id}>Message {justAccepted.name.split(' ')[0]}</button>
+              <button type="button" onClick={() => setActiveFilter('accepted')}>See who’s coming</button>
+            </span>
+          </div>
+        )}
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-card-title">Review Applicants</h2>

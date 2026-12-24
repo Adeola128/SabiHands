@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
+import NoGigs from '../../components/NoGigs';
 import EmptyState from '../../components/EmptyState';
 import GigCard from '../../components/GigCard';
 import { useAuth } from '../../contexts/AuthContext';
@@ -296,7 +297,7 @@ const BrowseGigs: React.FC = () => {
                 aria-label="Search gigs"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search by title, skill, or organization..."
+                placeholder="Search gigs, skills or NGOs"
                 style={{ width: '100%', padding: '14px 20px 14px 48px', border: '1px solid #B4D2C5', borderRadius: '8px', fontSize: '15px', background: 'var(--white)', outline: 'none' }}
               />
             </div>
@@ -310,21 +311,17 @@ const BrowseGigs: React.FC = () => {
           {/* Results */}
           {loading ? (
             <LoadingScreen message="Loading gigs across Nigeria..." fullScreen={false} />
+          ) : sorted.length === 0 && !hasActiveFilters && !search ? (
+            <NoGigs />
           ) : sorted.length === 0 ? (
             <EmptyState
               icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>}
-              title={hasActiveFilters || search ? "Nothing matches that" : "No open gigs right now"}
-              description={
-                hasActiveFilters || search
-                  ? "Take off a filter or try another word."
-                  : "Organisations post new ones as they need people. Finish your profile so you’re ready."
-              }
+              title="Nothing matches that"
+              description="Take off a filter or try another word."
               actionButton={
-                hasActiveFilters || search ? (
-                  <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>
+                <button onClick={clearFilters} style={{ padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>
                     Clear filters
                   </button>
-                ) : undefined
               }
             />
           ) : (

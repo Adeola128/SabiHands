@@ -41,7 +41,7 @@ const PublicOrganizationProfile: React.FC = () => {
         const { data, error: fetchError } = await query.single();
           
         if (fetchError || !data) {
-          setError("Organization not found.");
+          setError("Organisation not found.");
           setLoading(false);
           return;
         }
@@ -88,7 +88,7 @@ const PublicOrganizationProfile: React.FC = () => {
       } catch (err: any) {
         console.error('Error fetching organization profile:', err);
         if (err?.code === 'PGRST116') {
-          setError('Organization profile not found.');
+          setError('Organisation profile not found.');
         } else {
           setError(err.message || 'Failed to load profile');
         }
@@ -100,14 +100,14 @@ const PublicOrganizationProfile: React.FC = () => {
     fetchOrg();
   }, [id]);
 
-  if (loading) return <LoadingScreen message="Loading organization profile..." fullScreen={false} />;
+  if (loading) return <LoadingScreen message="Loading organisation profile..." fullScreen={false} />;
 
   if (error || !org) {
     return (
       <div className="rv r-pro">
       <div className="public-profile-container">
         <div style={{ padding: '40px', textAlign: 'center', backgroundColor: 'var(--white)', borderRadius: '12px', border: '1px solid #E4E1F5' }}>
-          <h2 style={{ color: 'var(--ink)' }}>{error || 'Organization not found'}</h2>
+          <h2 style={{ color: 'var(--ink)' }}>{error || 'Organisation not found'}</h2>
           <Link to="/" style={{ color: 'var(--purple-600)', fontWeight: 600, textDecoration: 'none', marginTop: '16px', display: 'inline-block' }}>Return Home</Link>
         </div>
       </div>
@@ -126,10 +126,10 @@ const PublicOrganizationProfile: React.FC = () => {
     <div className="rv r-pro">
       <div className="public-profile-container">
       <Helmet>
-        <title>{org?.name || 'Organization'} &mdash; Ralvo</title>
-        <meta name="description" content={`Check out volunteer opportunities with ${org?.name || 'this organization'} on Ralvo.`} />
-        <meta property="og:title" content={`${org?.name || 'Organization'} &mdash; Ralvo`} />
-        <meta property="og:description" content={`Check out volunteer opportunities with ${org?.name || 'this organization'} on Ralvo.`} />
+        <title>{org?.name || 'Organisation'} &mdash; Ralvo</title>
+        <meta name="description" content={`Check out volunteer opportunities with ${org?.name || 'this organisation'} on Ralvo.`} />
+        <meta property="og:title" content={`${org?.name || 'Organisation'} &mdash; Ralvo`} />
+        <meta property="og:description" content={`Check out volunteer opportunities with ${org?.name || 'this organisation'} on Ralvo.`} />
         <meta property="og:image" content={org?.cover_url || org?.logo_url || "https://www.ralvo.com.ng/og-image.png"} />
         <script type="application/ld+json">
           {`
@@ -139,7 +139,7 @@ const PublicOrganizationProfile: React.FC = () => {
                 {
                   "@type": "Organization",
                   "@id": "https://www.ralvo.com.ng/organization/${org?.slug || org?.user_id}",
-                  "name": ${JSON.stringify(org?.name || 'Organization')},
+                  "name": ${JSON.stringify(org?.name || 'Organisation')},
                   "url": "https://www.ralvo.com.ng/organization/${org?.slug || org?.user_id}",
                   "logo": ${JSON.stringify(org?.logo_url || '')},
                   "description": ${JSON.stringify(org?.bio || '')},
@@ -170,7 +170,7 @@ const PublicOrganizationProfile: React.FC = () => {
       <nav aria-label="breadcrumb" className="public-breadcrumbs" style={{ padding: '0 0 16px 0', fontSize: '14px', color: '#4B5478', display: 'flex', gap: '8px', alignItems: 'center' }}>
         <Link to="/" style={{ color: '#1E2F86', textDecoration: 'none', fontWeight: 600 }}>Home</Link>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
-        <Link to="/organizations" style={{ color: '#1E2F86', textDecoration: 'none', fontWeight: 600 }}>Organizations</Link>
+        <Link to="/organizations" style={{ color: '#1E2F86', textDecoration: 'none', fontWeight: 600 }}>Organisations</Link>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
         <span style={{ color: '#0B1238' }}>{org?.name}</span>
       </nav>
@@ -200,7 +200,7 @@ const PublicOrganizationProfile: React.FC = () => {
           <div className="public-header-details">
             <div>
               <h1 className="public-org-name">
-                {org?.name || 'Unnamed Organization'}
+                {org?.name || 'Unnamed Organisation'}
               </h1>
               <div className="public-org-headline">
                 {org?.bio ? org.bio.substring(0, 150) + (org.bio.length > 150 ? '...' : '') : 'This organisation hasn’t added a description yet.'}
@@ -307,7 +307,7 @@ const PublicOrganizationProfile: React.FC = () => {
           {activeTab === 'about' && (
             <div className="li-card">
               <h3>Overview</h3>
-              <p className="bento-about-text">{org?.bio || 'This organization has not added a detailed bio yet.'}</p>
+              <p className="bento-about-text">{org?.bio || 'This organisation has not added a detailed bio yet.'}</p>
             </div>
           )}
 
@@ -345,7 +345,7 @@ const PublicOrganizationProfile: React.FC = () => {
           <div className="li-card" style={{ position: 'sticky', top: '24px' }}>
             <h3>About</h3>
             <p className="bento-about-text" style={{ marginBottom: '16px' }}>
-              {org?.bio ? org.bio.substring(0, 120) + (org.bio.length > 120 ? '...' : '') : 'Learn more about this organization.'}
+              {org?.bio ? org.bio.substring(0, 120) + (org.bio.length > 120 ? '...' : '') : 'Learn more about this organisation.'}
             </p>
             <div className="li-sidebar-list">
               {org?.website && (

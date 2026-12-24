@@ -75,6 +75,7 @@ const OrgGigDetail: React.FC = () => {
   }, [id, user]);
 
   if (loading) return <LoadingScreen message="Loading gig details..." fullScreen={true} />;
+  const accepted = applicants.filter(a => a.status === 'accepted').length;
   if (!gig) return <div style={{ padding: '48px', textAlign: 'center' }}>Gig not found.</div>;
 
   return (
@@ -89,7 +90,7 @@ const OrgGigDetail: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
                 { label: 'Applicants', value: `${applicants.length}` },
-                { label: 'Spots', value: gig.type === 'skilled' ? '1 filled' : 'Unlimited' },
+                { label: 'Places', value: gig.volunteers_needed ? `${accepted} of ${gig.volunteers_needed} filled` : `${accepted} filled` },
                 { label: 'Date', value: gig.date_start ? new Date(gig.date_start).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" }) : 'TBD' },
               ].map(r => (
                 <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>

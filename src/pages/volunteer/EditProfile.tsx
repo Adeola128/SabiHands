@@ -226,7 +226,7 @@ const EditProfile: React.FC = () => {
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '80px' }}>
               <div className="linkedin-card">
                 <h2 className="linkedin-card-title">Basic Information</h2>
-                <p style={{ color: '#4A5377', marginBottom: '32px', fontSize: '14px' }}>This is how you will appear to organizations on the platform.</p>
+                <p style={{ color: '#4A5377', marginBottom: '32px', fontSize: '14px' }}>This is how you will appear to organisations on the platform.</p>
                 
                 {/* Cover and Avatar Section (Premium LinkedIn Style) */}
                 <div style={{ position: 'relative', marginBottom: '60px' }}>

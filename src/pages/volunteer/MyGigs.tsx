@@ -142,7 +142,7 @@ const MyGigs: React.FC = () => {
             id: app.gigs.id,
             app_id: app.id,
             title: app.gigs.title,
-            org: app.gigs.organizations?.name || 'Organization',
+            org: app.gigs.organizations?.name || 'Organisation',
             org_id: app.gigs.organizations?.user_id,
             location: app.gigs.location,
             date: gigDate(app.gigs.date_start),

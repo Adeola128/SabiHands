@@ -20,7 +20,7 @@ const OrgVerificationPending: React.FC = () => {
 
         <h1 style={{ fontFamily: 'var(--display)', fontSize: '28px', color: 'var(--ink)', marginBottom: '16px' }}>Verification Pending</h1>
         <p style={{ fontSize: '15px', color: 'var(--body)', lineHeight: 1.6, marginBottom: '32px' }}>
-          We've received your organization profile! Our team is currently reviewing your details. This process usually takes 24-48 hours. We'll send an email as soon as you're approved to start posting gigs.
+          We've received your organisation profile! Our team is currently reviewing your details. This process usually takes 24-48 hours. We'll send an email as soon as you're approved to start posting gigs.
         </p>
 
         <Link to="/login" className="submit-btn" style={{ textDecoration: 'none', display: 'block', backgroundColor: 'var(--teal-600)' }}>

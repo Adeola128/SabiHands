@@ -48,7 +48,7 @@ const OrganizationOnboarding: React.FC = () => {
   }, [known]);
 
   const freeSlug = async (userId: string) => {
-    const base = generateSlug(name || 'Organization');
+    const base = generateSlug(name || 'Organisation');
     for (let n = 0; ; n++) {
       const slug = n ? `${base}-${n}` : base;
       const { data } = await supabase.from('organizations').select('user_id').eq('slug', slug).maybeSingle();
@@ -67,7 +67,7 @@ const OrganizationOnboarding: React.FC = () => {
       const { error } = await supabase.from('organizations').upsert(
         {
           user_id: user.id,
-          name: name.trim() || 'Organization',
+          name: name.trim() || 'Organisation',
           slug: await freeSlug(user.id),
           location: location.trim(),
           focus_area: focus || null,

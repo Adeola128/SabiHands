@@ -99,7 +99,7 @@ const TeamMembers: React.FC = () => {
     }
     
     if (!orgId) {
-      toast.error("Organization not found. Cannot send invite.");
+      toast.error("Organisation not found. Cannot send invite.");
       return;
     }
 
@@ -184,11 +184,11 @@ const TeamMembers: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)' }}>Owner</div>
-                <div style={{ fontSize: '12px', color: 'var(--body)' }}>Full access including billing and deleting the organization.</div>
+                <div style={{ fontSize: '12px', color: 'var(--body)' }}>Full access including billing and deleting the organisation.</div>
               </div>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)' }}>Admin</div>
-                <div style={{ fontSize: '12px', color: 'var(--body)' }}>Can manage gigs, team members, and organization settings.</div>
+                <div style={{ fontSize: '12px', color: 'var(--body)' }}>Can manage gigs, team members, and organisation settings.</div>
               </div>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)' }}>Manager</div>

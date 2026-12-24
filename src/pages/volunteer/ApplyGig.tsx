@@ -162,7 +162,7 @@ const ApplyGig: React.FC = () => {
         <aside className="gig-card">
           <div className="org">
             {gig.organizations?.logo_url && <img src={gig.organizations.logo_url} alt={gig.organizations?.name} />}
-            Posted by {gig.organizations?.name || 'Organization'}
+            Posted by {gig.organizations?.name || 'Organisation'}
           </div>
           <h1>{gig.title}</h1>
 
@@ -189,7 +189,7 @@ const ApplyGig: React.FC = () => {
           {!showSuccess ? (
             <div id="form-view">
               <h2>Apply for this gig</h2>
-              <p className="lede">Takes about 3 minutes. Organizations typically review applications within a few days.</p>
+              <p className="lede">Takes about 3 minutes. Organisations typically review applications within a few days.</p>
 
               <form onSubmit={handleSubmit} noValidate>
 
@@ -311,7 +311,7 @@ const ApplyGig: React.FC = () => {
 
                 {questions.length > 0 && (
                   <div className="fieldset">
-                    <div className="fieldset-title">Organization Questions</div>
+                    <div className="fieldset-title">Organisation Questions</div>
                     {questions.map((q) => (
                       <div className="field" key={q.id}>
                         <label>
@@ -333,7 +333,7 @@ const ApplyGig: React.FC = () => {
                 <div className="consent">
                   <input type="checkbox" id="f-consent" required />
                   <label htmlFor="f-consent">
-                    I consent to share my application details and profile with <strong>{gig.organizations?.name || 'the receiving organization'}</strong> for volunteer screening. I understand this data will be used to contact me regarding this opportunity, and I may withdraw my application or request data deletion at any time via my dashboard.
+                    I consent to share my application details and profile with <strong>{gig.organizations?.name || 'the receiving organisation'}</strong> for volunteer screening. I understand this data will be used to contact me regarding this opportunity, and I may withdraw my application or request data deletion at any time via my dashboard.
                   </label>
                 </div>
 
@@ -348,7 +348,7 @@ const ApplyGig: React.FC = () => {
                       <>Submit application →</>
                     )}
                   </button>
-                  <p className="submit-note">You'll receive an email confirmation once the organization reviews your application.</p>
+                  <p className="submit-note">You'll receive an email confirmation once the organisation reviews your application.</p>
                 </div>
 
               </form>
@@ -359,7 +359,7 @@ const ApplyGig: React.FC = () => {
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
               </div>
               <h2>Application sent</h2>
-              <p>{gig.organizations?.name || 'The organization'} has received your application for {gig.title}. You'll hear back from them shortly.</p>
+              <p>{gig.organizations?.name || 'The organisation'} has received your application for {gig.title}. You'll hear back from them shortly.</p>
               <Link to="/dashboard/volunteer/gigs" className="btn-secondary">Browse more gigs</Link>
             </div>
           )}

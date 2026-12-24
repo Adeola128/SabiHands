@@ -162,7 +162,7 @@ const Community: React.FC = () => {
   };
 
   const handleFollow = async (orgId: string) => {
-    if (!currentUser) return toast.error('Please sign in to follow organizations.');
+    if (!currentUser) return toast.error('Please sign in to follow organisations.');
     
     // Optimistic UI could be implemented, but simple insert for now
     const { error } = await supabase.from('organization_followers').insert({
@@ -171,7 +171,7 @@ const Community: React.FC = () => {
     
     if (error) {
       console.error('Error following:', error);
-      toast.error('Failed to follow organization.');
+      toast.error('Failed to follow organisation.');
     } else {
       toast.success('Successfully followed!');
     }
@@ -403,7 +403,7 @@ const Community: React.FC = () => {
                 {userProfile?.full_name || 'My Profile'}
               </Link>
               <div className="community-sidebar-bio">
-                {userProfile?.role === 'organization' ? 'Organization' : 'Volunteer'}
+                {userProfile?.role === 'organization' ? 'Organisation' : 'Volunteer'}
               </div>
             </div>
             <div className="community-sidebar-stats">
@@ -431,7 +431,7 @@ const Community: React.FC = () => {
         ) : (
           <div className="community-sidebar-card" style={{ padding: '24px', textAlign: 'center' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '12px' }}>Welcome to Ralvo</h3>
-            <p style={{ color: 'var(--gray-500)', fontSize: '14px', marginBottom: '16px' }}>Join our community to connect with volunteers and organizations making a difference.</p>
+            <p style={{ color: 'var(--gray-500)', fontSize: '14px', marginBottom: '16px' }}>Join our community to connect with volunteers and organisations making a difference.</p>
             <Link to="/signup" className="composer-submit" style={{ textDecoration: 'none', display: 'block', width: '100%', marginBottom: '12px' }}>Sign Up</Link>
             <p style={{ color: 'var(--gray-500)', fontSize: '14px', margin: 0 }}>
               Already have an account? <Link to="/login" style={{ color: 'var(--primary-color, #0B1238)', fontWeight: 600 }}>Log in</Link>
@@ -555,7 +555,7 @@ const Community: React.FC = () => {
                         </span>
                       )}
                       <span className="post-author-role">
-                        {isOrg ? 'Organization' : 'Volunteer'}
+                        {isOrg ? 'Organisation' : 'Volunteer'}
                       </span>
                       <span className="post-time">
                         {formatTimeAgo(post.created_at)} • <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>

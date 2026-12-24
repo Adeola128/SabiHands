@@ -16,7 +16,7 @@ interface OnboardingChecklistProps {
 }
 
 const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization, stats }) => {
-  const [isDismissed, setIsDismissed] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(() => localStorage.getItem('ralvo:org-checklist-closed') === 'yes');
 
   // Derive completed status from data
   const { hasProfile, hasContact, hasDocs, hasGigs } = useOrgOnboardingState(organization, stats);
@@ -41,9 +41,9 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
     {
       id: 'verify',
       title: 'Get Verified',
-      description: 'Add your CAC number so we can check you.',
+      description: organization?.cac_number && !hasDocs ? 'We have your CAC number and we’re checking it. We’ll email you.' : 'Add your CAC number so we can check you.',
       link: '/dashboard/org/settings?tab=verification',
-      linkText: 'Add it',
+      linkText: organization?.cac_number ? '' : 'Add it',
       isComplete: hasDocs
     },
     {
@@ -65,7 +65,8 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
   return (
     <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '24px', marginBottom: '32px', border: '1px solid #D6E8DF', boxShadow: '0 4px 6px -1px rgba(11, 18, 56, 0.05)', position: 'relative' }}>
       <button 
-        onClick={() => setIsDismissed(true)} 
+        aria-label="Close this list"
+        onClick={() => { localStorage.setItem('ralvo:org-checklist-closed', 'yes'); setIsDismissed(true); }} 
         style={{ position: 'absolute', top: '24px', right: '24px', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', padding: '4px' }}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -76,7 +77,7 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </div>
         <div>
-          <h2 style={{ fontSize: '20px', color: 'var(--ink)', margin: '0 0 4px 0', fontWeight: 700 }}>Getting Started Checklist</h2>
+          <h2 style={{ fontSize: '20px', color: 'var(--ink)', margin: '0 0 4px 0', fontWeight: 700 }}>Getting started</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 500 }}>{completedCount} of {totalCount} complete</span>
             <div style={{ width: '100px', height: '6px', backgroundColor: '#F3FBF7', borderRadius: '99px' }}>
@@ -95,7 +96,7 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', margin: '0 0 4px 0', textDecoration: item.isComplete ? 'line-through' : 'none' }}>{item.title}</h3>
               <p style={{ fontSize: '13px', color: 'var(--body)', margin: '0 0 12px 0', lineHeight: 1.5 }}>{item.description}</p>
-              {!item.isComplete && (
+              {!item.isComplete && item.linkText && (
                 <Link to={item.link} style={{ fontSize: '13px', fontWeight: 600, color: 'var(--purple-600)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   {item.linkText} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </Link>

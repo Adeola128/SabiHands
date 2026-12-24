@@ -42,7 +42,7 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
       pageTitle = 'NGO Volunteer Jobs in Nigeria';
       pageDescription = 'Discover verified NGO volunteer jobs in Nigeria. Contribute to causes you care about.';
       pageH1 = 'NGO Volunteer Jobs in Nigeria';
-      pageIntro = 'Join trusted Non-Governmental Organizations across Nigeria looking for passionate volunteers.';
+      pageIntro = 'Join trusted Non-Governmental Organisations across Nigeria looking for passionate volunteers.';
       break;
     case 'remote':
       pageTitle = 'Remote Volunteer Opportunities in Nigeria';
@@ -60,13 +60,13 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
       pageTitle = `Volunteer Opportunities in ${formattedLocation}, Nigeria`;
       pageDescription = `Find the best volunteer jobs and NGO opportunities in ${formattedLocation}.`;
       pageH1 = `Volunteer Opportunities in ${formattedLocation}`;
-      pageIntro = `Browse active volunteer roles located in ${formattedLocation}. Connect with organizations in your city.`;
+      pageIntro = `Browse active volunteer roles located in ${formattedLocation}. Connect with organisations in your city.`;
       break;
     case 'skill':
       pageTitle = `${formattedSkill} Volunteer Opportunities in Nigeria`;
       pageDescription = `Find volunteer roles requiring ${formattedSkill} skills in Nigeria.`;
       pageH1 = `${formattedSkill} Volunteer Opportunities`;
-      pageIntro = `Looking to use your ${formattedSkill} skills? Discover organizations seeking your expertise.`;
+      pageIntro = `Looking to use your ${formattedSkill} skills? Discover organisations seeking your expertise.`;
       break;
   }
 

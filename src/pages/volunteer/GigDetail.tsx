@@ -81,19 +81,19 @@ const GigDetail: React.FC = () => {
         .limit(1);
 
       if (existing && existing.length > 0) {
-        navigate('/dashboard/messages');
+        navigate(`/dashboard/messages?chat=${existing[0].id}`);
       } else {
         // Create new conversation
-        const { error } = await supabase
+        const { data: chat, error } = await supabase
           .from('conversations')
           .insert({
             user1_id: user.id,
             user2_id: orgUserId,
             gig_id: gig.id
-          });
+          }).select('id').single();
         
         if (error) throw error;
-        navigate('/dashboard/messages');
+        navigate(`/dashboard/messages?chat=${chat.id}`);
       }
     } catch (err: any) {
       if (err.message && err.message.includes('Rate limit')) {

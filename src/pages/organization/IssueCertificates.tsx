@@ -70,7 +70,7 @@ const IssueCertificates: React.FC = () => {
         .select(`
           *,
           volunteer_profiles(full_name),
-          attendance!inner(id, attended)
+          attendance!inner(id, attended, hours)
         `)
         .eq('gig_id', id)
         .eq('status', 'accepted')
@@ -136,6 +136,13 @@ const IssueCertificates: React.FC = () => {
       setUploadingLogo(false);
     }
   };
+
+  // Each person gets the hours the organisation confirmed for them
+  const hoursOf = (app: any): number => [app?.attendance ?? []].flat()[0]?.hours ?? gig?.hours_required ?? 0;
+  const shown = attendees.find(app => app.volunteer_id === previewId) ?? attendees[0];
+  const allHours = [...new Set(attendees.map(hoursOf))];
+  const hoursText = (hours: number) => `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  const people = (count: number) => `${count} ${count === 1 ? 'volunteer' : 'volunteers'}`;
 
   const handleIssue = async () => {
     if (!gig || attendees.length === 0) return;
@@ -215,12 +222,12 @@ const IssueCertificates: React.FC = () => {
               
               <div>
                 <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '4px' }}>Hours to award</div>
-                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length > 0 ? attendees[0].hours : 0} hours</div>
+                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{allHours.length > 1 ? `${Math.min(...allHours)} to ${Math.max(...allHours)} hours each` : hoursText(allHours[0] ?? 0)}</div>
               </div>
 
               <div>
                 <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)', marginBottom: '4px' }}>Recipients</div>
-                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{attendees.length} volunteers</div>
+                <div style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 600 }}>{people(attendees.length)}</div>
               </div>
             </div>
           </div>
@@ -228,7 +235,7 @@ const IssueCertificates: React.FC = () => {
         
         <div className="dash-card">
           <div className="dash-card-padding">
-            <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Organization Logo</h3>
+            <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px' }}>Organisation Logo</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <div style={{ width: '48px', height: '48px', borderRadius: '8px', backgroundColor: 'var(--purple-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #D6E8DF' }}>
                 {gig.organizations?.logo_url ? (
@@ -244,7 +251,7 @@ const IssueCertificates: React.FC = () => {
                 </label>
               </div>
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0 }}>This logo will appear on all certificates issued by your organization.</p>
+            <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0 }}>This logo will appear on all certificates issued by your organisation.</p>
           </div>
         </div>
 
@@ -252,7 +259,7 @@ const IssueCertificates: React.FC = () => {
           <div className="dash-card-padding">
             <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px' }}>How it works</h3>
             <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.5, margin: 0 }}>
-              Certificates are automatically generated and cryptographically signed by Ralvo, making them verifiable and secure.
+              Every certificate has its own code. Anyone can type it on Ralvo to see who did the work, for whom and when.
             </p>
           </div>
         </div>
@@ -368,7 +375,7 @@ const IssueCertificates: React.FC = () => {
                                  {gig.organizations?.name?.substring(0,2).toUpperCase()}
                                </div>
                              )}
-                             <span style={{ fontSize: '0.55rem', fontWeight: 600, color: 'var(--ink)' }}>{gig.organizations?.name || 'Organization Name'}</span>
+                             <span style={{ fontSize: '0.55rem', fontWeight: 600, color: 'var(--ink)' }}>{gig.organizations?.name || 'Organisation Name'}</span>
                           </div>
                           
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
@@ -394,7 +401,7 @@ const IssueCertificates: React.FC = () => {
                           <p style={{ color: 'var(--muted)', fontSize: '0.45rem', margin: '0 0 8px', fontWeight: 500 }}>by completing all required volunteer service hours with {gig.organizations?.name}.</p>
                           
                           <div style={{ borderBottom: '1px solid #D6E8DF', paddingBottom: '4px', marginBottom: '8px', display: 'flex', alignItems: 'center' }}>
-                             <span style={{ fontSize: '0.45rem', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {attendees.length > 0 ? attendees[0].hours : 0} HOURS.</span>
+                             <span style={{ fontSize: '0.45rem', fontWeight: 600, color: 'var(--ink)' }}>SERVICE HOURS: {hoursText(hoursOf(shown)).toUpperCase()}.</span>
                           </div>
                         </div>
 
@@ -423,7 +430,7 @@ const IssueCertificates: React.FC = () => {
 
                 <div style={{ padding: '24px', backgroundColor: '#F3FBF7', borderTop: '1px solid #D6E8DF', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px', display: 'flex', justifyContent: 'flex-end' }}>
                   <button onClick={handleIssue} disabled={issuing || attendees.length === 0} style={{ padding: '14px 32px', backgroundColor: 'var(--purple-600)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '15px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(11, 18, 56, 0.3)', opacity: (issuing || attendees.length === 0) ? 0.7 : 1 }}>
-                    {issuing ? 'Issuing...' : `Issue ${attendees.length} Certificates`}
+                    {issuing ? 'Sending…' : attendees.length === 1 ? 'Give 1 certificate' : `Give ${attendees.length} certificates`}
                   </button>
                 </div>
               </div>
@@ -440,10 +447,10 @@ const IssueCertificates: React.FC = () => {
                   </div>
                   
                   <h1 style={{ fontSize: '32px', fontFamily: 'var(--display)', color: 'white', marginBottom: '12px', position: 'relative' }}>
-                    Certificates Issued! ðŸŽ‰
+                    {attendees.length === 1 ? 'Certificate sent!' : 'Certificates sent!'}
                   </h1>
                   <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, maxWidth: '400px', margin: '0 auto 32px', position: 'relative' }}>
-                    {attendees.length} volunteers have received their verified certificates and logged their hours.
+                    {people(attendees.length)} can now download, share and prove what they did.
                   </p>
 
                   <div style={{ position: 'relative', display: 'flex', gap: '16px', justifyContent: 'center' }}>

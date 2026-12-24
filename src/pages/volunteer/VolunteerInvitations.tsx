@@ -80,7 +80,7 @@ const VolunteerInvitations: React.FC = () => {
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px', width: '100%' }}>
       <div style={{ marginBottom: '32px' }}>
         <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px' }}>Gig Invitations</h1>
-        <p style={{ color: 'var(--body)' }}>Manage invitations from organizations asking you to join their gigs.</p>
+        <p style={{ color: 'var(--body)' }}>Manage invitations from organisations asking you to join their gigs.</p>
       </div>
 
       <div className="dash-card" style={{ marginBottom: '32px' }}>

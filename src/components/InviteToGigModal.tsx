@@ -78,7 +78,7 @@ const InviteToGigModal: React.FC<InviteToGigModalProps> = ({ isOpen, onClose, vo
         .eq('user_id', user?.id)
         .single();
         
-      if (!orgData) throw new Error('Organization not found');
+      if (!orgData) throw new Error('Organisation not found');
 
       const { error } = await supabase
         .from('invitations')

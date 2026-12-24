@@ -5,7 +5,7 @@ import { sendMessage } from '../lib/contact';
 
 const EXCLUDED_ROUTES = [
   '/login', '/signup', '/forgot-password', '/reset-password',
-  '/verify-contact', '/onboarding', '/hq-login', '/hq', '/join-team'
+  '/dashboard/messages', '/verify-contact', '/onboarding', '/hq-login', '/hq', '/join-team'
 ];
 
 const THEME_COLOR = '#0B1238';

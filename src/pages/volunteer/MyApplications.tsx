@@ -30,13 +30,14 @@ const MyApplications: React.FC = () => {
             id,
             title,
             date_start,
+            image_url,
             organizations (
+              id,
               name
             )
           )
         `)
         .eq('volunteer_id', user.id)
-        .neq('status', 'accepted')
         .order('applied_at', { ascending: false });
         
       if (data) setApplications(data);
@@ -79,7 +80,10 @@ const MyApplications: React.FC = () => {
                 <input type="radio" name="status" checked={filter === 'all'} onChange={() => setFilter('all')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> All Applications
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: '12px', cursor: 'pointer' }}>
-                <input type="radio" name="status" checked={filter === 'pending'} onChange={() => setFilter('pending')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Pending Review
+                <input type="radio" name="status" checked={filter === 'pending'} onChange={() => setFilter('pending')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Waiting for an answer
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: '12px', cursor: 'pointer' }}>
+                <input type="radio" name="status" checked={filter === 'accepted'} onChange={() => setFilter('accepted')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Accepted
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', marginBottom: '12px', cursor: 'pointer' }}>
                 <input type="radio" name="status" checked={filter === 'withdrawn'} onChange={() => setFilter('withdrawn')} style={{ width: '16px', height: '16px', accentColor: 'var(--purple-600)' }} /> Withdrawn
@@ -110,7 +114,7 @@ const MyApplications: React.FC = () => {
                 </motion.div>
               }
               title={filter === 'pending' ? "You're all caught up!" : "No Applications Found"}
-              description={filter === 'pending' ? "The organizations are reviewing your awesome profile. While you wait, check out these similar gigs." : "You have no applications matching this filter. Ready to make an impact?"}
+              description={filter === 'pending' ? "Nothing is waiting for an answer. Find another gig to help with." : "You have no applications matching this filter. Ready to make an impact?"}
               actionButton={<Link to="/dashboard/volunteer/gigs" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--purple-600)', color: 'white', textDecoration: 'none', borderRadius: '10px', fontWeight: 700, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.3)' }}>Explore More Gigs</Link>}
             />
           ) : (
@@ -123,7 +127,7 @@ const MyApplications: React.FC = () => {
                       <h3 className="gig-media-title">{app.gigs?.title}</h3>
                       <Link to={`/organization/${app.gigs?.organizations?.id}`} className="gig-media-org" style={{ textDecoration: 'none' }}>
                         <img src={letterMark(app.gigs?.organizations?.name)} alt={app.gigs?.organizations?.name} />
-                        <strong>{app.gigs?.organizations?.name || 'Organization'}</strong>
+                        <strong>{app.gigs?.organizations?.name || 'Organisation'}</strong>
                       </Link>
                     </div>
                     <div style={{ textAlign: 'right' }}>
@@ -136,9 +140,9 @@ const MyApplications: React.FC = () => {
                     </div>
                   </div>
                   <p style={{ color: 'var(--body)', fontSize: '14px', margin: '0 0 16px 0', lineHeight: 1.5 }}>
-                    {app.status === 'pending' && 'Your application has been received and is currently being reviewed by the organization. You will be notified once a decision has been made.'}
-                    {app.status === 'accepted' && 'Congratulations! Your application has been approved. Please check your messages for onboarding instructions.'}
-                    {app.status === 'declined' && 'Unfortunately, the organization decided to move forward with other candidates at this time.'}
+                    {app.status === 'pending' && 'They have your application. We’ll tell you when they answer.'}
+                    {app.status === 'accepted' && 'You’re in! Open the gig for the date, the place and a way to ask them a question.'}
+                    {app.status === 'declined' && 'They chose other volunteers this time.'}
                     {app.status === 'withdrawn' && 'You have withdrawn this application.'}
                   </p>
 
@@ -165,7 +169,7 @@ const MyApplications: React.FC = () => {
                       </div>
                       <div>
                         <div style={{ fontSize: '13px', fontWeight: 700, color: (app.status !== 'withdrawn') ? 'var(--ink)' : 'var(--muted)' }}>Under Review</div>
-                        <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Organization viewing</div>
+                        <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{app.status === 'pending' ? 'With them now' : 'Done'}</div>
                       </div>
                     </div>
 
@@ -183,7 +187,7 @@ const MyApplications: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', gap: '12px' }}>
-                    <Link to={`/dashboard/volunteer/gigs/${app.gigs?.id}`} className="gig-action" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>View Gig Details</Link>
+                    <Link to={`/dashboard/volunteer/gigs/${app.gigs?.id}`} className="gig-action" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{app.status === 'accepted' ? 'See the date and place' : 'View Gig Details'}</Link>
                     {(app.status === 'pending' || app.status === 'accepted') && (
                       <button 
                         onClick={() => { setWithdrawAppId(app.id); setWithdrawModalOpen(true); }} 

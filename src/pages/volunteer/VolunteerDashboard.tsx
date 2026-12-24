@@ -6,6 +6,7 @@ import LoadingScreen from '../../components/LoadingScreen';
 import { motion } from 'framer-motion';
 import CountUp from '../../components/CountUp';
 import { checkInState, getPlaces, gigClock, gigDate, isOver, isRemoteGig } from '../../lib/gigs';
+import NoGigs from '../../components/NoGigs';
 import GigCard from '../../components/GigCard';
 
 const VolunteerDashboard: React.FC = () => {
@@ -46,7 +47,7 @@ const VolunteerDashboard: React.FC = () => {
       const applications = (mine.data ?? []) as any[];
       const came = applications.flatMap((app) => app.attendance ?? []).filter((one: any) => one.attended);
       const upcoming = applications
-        .filter((app) => app.status === 'accepted' && app.gigs && !isOver(app.gigs))
+        .filter((app) => app.status === 'accepted' && app.gigs && !isOver(app.gigs) && ![app.attendance ?? []].flat().some((one: any) => one.attended))
         .sort((a, b) => (a.gigs.date_start ?? '9').localeCompare(b.gigs.date_start ?? '9'));
 
       setStats({
@@ -268,7 +269,7 @@ const VolunteerDashboard: React.FC = () => {
             {recommended.length > 0 ? recommended.map(gig => (
               <GigCard key={gig.id} gig={gig} userRole="volunteer" layout="grid" />
             )) : (
-              <div style={{ padding: '24px', color: 'var(--muted)', textAlign: 'center', width: '100%' }}>No open gigs right now. New ones show up here as soon as an organisation posts them.</div>
+              <NoGigs />
             )}
           </div>
         </motion.div>

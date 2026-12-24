@@ -1,5 +1,6 @@
 import CountUp from '../../components/CountUp';
 import { coverFor } from '../../redesign/helpers';
+import VerifyNotice from '../../components/VerifyNotice';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -128,7 +129,7 @@ const OrgDashboard: React.FC = () => {
           transition={{ duration: 0.4 }}
         >
           <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Organization Overview</h2>
+            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Organisation Overview</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {statsItems.map(s => (
                 <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', backgroundColor: 'rgba(255, 255, 255, 0.55)', borderRadius: '14px' }}>
@@ -147,13 +148,7 @@ const OrgDashboard: React.FC = () => {
       {/* ── MAIN CONTENT ── */}
       <div className="main-content">
         {org && org.verification_status !== 'verified' && (
-          <div role="status" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', padding: '18px 22px', borderRadius: '18px', background: '#FFF3CD', color: '#0B1238', marginBottom: '24px' }}>
-            <div style={{ flex: '1 1 260px' }}>
-              <strong style={{ display: 'block', fontSize: '16px' }}>{org.verification_status === 'rejected' ? 'We couldn’t verify you yet' : 'We’re checking your organisation'}</strong>
-              <span style={{ fontSize: '14px', lineHeight: 1.5 }}>{org.verification_status === 'rejected' ? org.rejection_reason || 'Check your details and send them again.' : 'You can publish gigs once we’ve verified you. A CAC number helps us check faster.'}</span>
-            </div>
-            <Link to="/dashboard/org/settings?tab=verification" className="gig-action">Add your CAC number</Link>
-          </div>
+          <VerifyNotice org={org} />
         )}
         {/* Compact Page Header */}
         <motion.div 
@@ -163,7 +158,7 @@ const OrgDashboard: React.FC = () => {
           transition={{ duration: 0.5 }}
         >
           <div>
-            <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '4px' }}>Welcome back, {org?.name || 'Organization'}!</h1>
+            <h1 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '4px' }}>Welcome back, {org?.name || 'Organisation'}!</h1>
             <p style={{ fontSize: '15px', color: 'var(--body)', margin: 0 }}>Here is what's happening today.</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
@@ -218,7 +213,7 @@ const OrgDashboard: React.FC = () => {
                       </div>
                     </div>
                     <div style={{ padding: '16px 20px 16px 8px', display: 'flex', gap: '8px', flexShrink: 0 }}>
-                      <Link to={`/dashboard/org/gigs/${a.gig_id}`} className="gig-action" style={{ textDecoration: 'none', padding: '8px 16px', fontSize: '13px' }}>Review</Link>
+                      <Link to={`/dashboard/org/gigs/${a.gig_id}/applicants`} className="gig-action" style={{ textDecoration: 'none', padding: '8px 16px', fontSize: '13px' }}>Review</Link>
                     </div>
                   </div>
                 )

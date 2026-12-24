@@ -212,7 +212,7 @@ const ManageGigs: React.FC = () => {
                     {gig.status === 'completed' && (
                       <Link to={`/dashboard/org/gigs/${gig.id}/certificates`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Issue Certificates</Link>
                     )}
-                    <Link to={`/dashboard/org/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
+                    <Link to={gig.status === 'draft' ? `/dashboard/org/gigs/new?draft=${gig.id}` : `/dashboard/org/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
                       {gig.status === 'draft' ? 'Continue Editing' : 'View Details'}
                     </Link>
                     {gig.status !== 'completed' && gig.status !== 'closed' && (

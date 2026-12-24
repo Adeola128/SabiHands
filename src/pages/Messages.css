@@ -388,9 +388,10 @@
 
 @media (max-width: 768px) {
   .messages-container {
-    height: calc(100vh - 120px);
+    height: calc(100vh - 72px); /* everything under the top bar */
+    height: calc(100dvh - 72px);
     border-radius: 0;
-    margin: -32px -32px 0 -32px; /* Pull to edges on mobile if there is padding */
+    margin: 0;
     display: flex;
     position: relative;
   }
@@ -425,4 +426,37 @@
 
 .mobile-back-btn {
   display: none;
+}
+
+.chat-status {
+  min-width: 0;
+}
+
+.chat-about {
+  overflow: hidden;
+  color: var(--purple-600);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-back-btn {
+  flex-shrink: 0;
+}
+
+.mobile-back-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* The buttons keep their size and the text box gives way, so Send is never squashed */
+.chat-input-area button {
+  flex-shrink: 0;
+}
+
+.chat-input-area input[type='text'],
+.chat-input-area textarea {
+  min-width: 0;
 }

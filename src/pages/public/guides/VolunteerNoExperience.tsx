@@ -14,7 +14,7 @@ const VolunteerNoExperience: React.FC = () => {
 
       <h2>1. Understand what NGOs are actually looking for</h2>
       <p>
-        Many young Nigerians assume that organizations only want highly specialized professionals. While doctors and senior engineers are always in demand, the vast majority of local NGOs and community projects desperately need "foundational" support. They are looking for:
+        Many young Nigerians assume that organisations only want highly specialized professionals. While doctors and senior engineers are always in demand, the vast majority of local NGOs and community projects desperately need "foundational" support. They are looking for:
       </p>
       <ul>
         <li><strong>Reliability:</strong> Showing up on time, consistently.</li>
@@ -31,12 +31,12 @@ const VolunteerNoExperience: React.FC = () => {
         Remote, highly-skilled volunteer roles (like digital marketing or web development) are highly competitive. If you have no experience, start with physical roles in your local area (e.g., Lagos, Abuja, or Port Harcourt). 
       </p>
       <p>
-        Organizations often need people to help distribute relief materials, register attendees at a community outreach, or assist with cleanup drives. These roles rarely require a CV. Once you complete one of these roles on <strong>Ralvo</strong>, you earn a verified certificate that proves your reliability—which you can then use to apply for more skilled roles later.
+        Organisations often need people to help distribute relief materials, register attendees at a community outreach, or assist with cleanup drives. These roles rarely require a CV. Once you complete one of these roles on <strong>Ralvo</strong>, you earn a verified certificate that proves your reliability—which you can then use to apply for more skilled roles later.
       </p>
 
       <h2>3. Treat your volunteer application like a real job</h2>
       <p>
-        Even for entry-level roles, professionalism stands out. When reaching out to an organization or applying through a platform:
+        Even for entry-level roles, professionalism stands out. When reaching out to an organisation or applying through a platform:
       </p>
       <ul>
         <li>Don't just say "I want to join." Briefly explain <em>why</em> you care about their specific cause (e.g., education, health, environment).</li>
@@ -46,7 +46,7 @@ const VolunteerNoExperience: React.FC = () => {
 
       <h2>4. Leverage NYSC or university clubs</h2>
       <p>
-        If you are a student or a serving NYSC corps member, you have a massive advantage. Many organizations specifically seek out youth corps members because of their structured availability. Join your local Community Development Service (CDS) group and take an active role. Document what you do, and ask your CDS president or local inspector for a reference.
+        If you are a student or a serving NYSC corps member, you have a massive advantage. Many organisations specifically seek out youth corps members because of their structured availability. Join your local Community Development Service (CDS) group and take an active role. Document what you do, and ask your CDS president or local inspector for a reference.
       </p>
 
       <h2>5. Use Ralvo to build a verifiable track record</h2>

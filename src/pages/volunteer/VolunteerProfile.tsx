@@ -71,6 +71,7 @@ const VolunteerProfile: React.FC = () => {
             id, 
             status, 
             created_at:applied_at,
+            attendance(attended),
             gigs(
               id, 
               title, 
@@ -79,13 +80,15 @@ const VolunteerProfile: React.FC = () => {
             )
           `)
           .eq('volunteer_id', user.id)
-          .in('status', ['accepted', 'completed', 'certified'])
+          .eq('status', 'accepted')
           .order('applied_at', { ascending: false });
           
         let completed = 0;
         if (applications) {
-          completed = applications.length;
-          setExperiences(applications);
+          // Being accepted isn't enough: the organisation has to confirm the work
+          const done = applications.filter((app: any) => [app.attendance ?? []].flat().some((one: any) => one.attended));
+          completed = done.length;
+          setExperiences(done);
         }
 
         const { data: certs } = await supabase
@@ -97,6 +100,7 @@ const VolunteerProfile: React.FC = () => {
         let totalHours = 0;
         if (certs) {
           setCertificates(certs);
+          completed = Math.max(completed, new Set(certs.map((one: any) => one.gig_id)).size);
           totalHours = certs.reduce((acc, curr: any) => acc + (curr.attendance?.hours || 0), 0);
         }
         
@@ -555,13 +559,13 @@ const VolunteerProfile: React.FC = () => {
               <span style={{ fontSize: '14px', color: '#4A5377' }}>Completed Gigs</span>
               <span style={{ fontSize: '14px', fontWeight: 600, color: '#0B1238' }}>{stats.completed}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '12px' }}>
+            {stats.rating > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '12px' }}>
               <span style={{ fontSize: '14px', color: '#4A5377' }}>Average Rating</span>
               <span style={{ fontSize: '14px', fontWeight: 600, color: '#0B1238', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 {stats.rating.toFixed(1)}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
               </span>
-            </div>
+            </div>}
           </div>
 
           {(profile?.linkedin_url || profile?.portfolio_url || profile?.resume_url) && (

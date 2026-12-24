@@ -102,7 +102,7 @@ const OrgSettings: React.FC = () => {
     if (error) {
       setMessage(`Error: ${error.message}`);
     } else {
-      setMessage('Organization profile updated successfully!');
+      setMessage('Organisation profile updated successfully!');
     }
     setSaving(false);
   };
@@ -119,7 +119,7 @@ const OrgSettings: React.FC = () => {
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Settings</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {[
-                { id: 'profile', label: 'Organization Profile', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
+                { id: 'profile', label: 'Organisation Profile', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
                 { id: 'contact', label: 'Contact Details', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> },
                 { id: 'verification', label: 'Verification (CAC)', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
               ].map(t => (
@@ -149,7 +149,7 @@ const OrgSettings: React.FC = () => {
         <div className="dash-card">
           <div className="dash-card-header">
             <h2 className="dash-card-title">
-              {activeTab === 'profile' && 'Organization Profile'}
+              {activeTab === 'profile' && 'Organisation Profile'}
               {activeTab === 'contact' && 'Contact Details'}
               {activeTab === 'verification' && 'Verification & Trust'}
             </h2>
@@ -222,12 +222,12 @@ const OrgSettings: React.FC = () => {
                   </div>
 
                   <div className="premium-form-group">
-                    <label className="premium-label">Organization Name</label>
+                    <label className="premium-label">Organisation Name</label>
                     <input name="name" className="premium-input" value={org.name} onChange={handleChange} required />
                   </div>
 
                   <div className="premium-form-group">
-                    <label className="premium-label">Organization Type</label>
+                    <label className="premium-label">Organisation Type</label>
                     <select name="org_type" className="premium-input" value={org.org_type} onChange={handleChange}>
                       <option value="">Select Type...</option>
                       <option value="NGO">Non-Governmental Organization (NGO)</option>
@@ -242,7 +242,7 @@ const OrgSettings: React.FC = () => {
 
                   <div className="premium-form-group">
                     <label className="premium-label">About the Organization (Bio)</label>
-                    <textarea name="bio" className="premium-input" value={org.bio} onChange={handleChange} placeholder="Describe your organization's mission and impact..." />
+                    <textarea name="bio" className="premium-input" value={org.bio} onChange={handleChange} placeholder="Describe your organisation's mission and impact..." />
                   </div>
                   
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
@@ -297,7 +297,7 @@ const OrgSettings: React.FC = () => {
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--teal-900)', margin: '0 0 4px' }}>Your Organization is Verified</h3>
+                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--teal-900)', margin: '0 0 4px' }}>Your Organisation is Verified</h3>
                         <p style={{ fontSize: '13px', color: 'var(--teal-900)', margin: 0, opacity: 0.8 }}>We checked your details. Volunteers see a Verified mark beside your name.</p>
                       </div>
                     </div>

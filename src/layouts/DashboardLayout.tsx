@@ -13,13 +13,15 @@ interface DashboardLayoutProps {
   role?: 'volunteer' | 'organization';
 }
 
+const BANNER_KEY = 'ralvo:profile-reminder-closed';
+
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [checkingProfile, setCheckingProfile] = useState(true);
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
-  const [isBannerDismissed, setIsBannerDismissed] = useState(false);
+  const [isBannerDismissed, setIsBannerDismissed] = useState(() => localStorage.getItem(BANNER_KEY) === 'yes');
 
   const [unread, setUnread] = useState(false);
 
@@ -145,7 +147,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
                 onClick={signOut}
                 style={{ background: 'transparent', borderRadius: '10px', padding: '6px 12px', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }} className="skin-logout"
               >
-                Log Out
+                Sign out
               </button>
             </div>
           </nav>
@@ -160,10 +162,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
         </div>
       </header>
 
-      {isVolunteer && isProfileIncomplete && !isBannerDismissed && (
+      {isVolunteer && isProfileIncomplete && !isBannerDismissed && location.pathname.replace(/\/$/, '') === '/dashboard/volunteer' && (
         <div className="profile-incomplete-wrapper">
           <div className="profile-incomplete-banner">
-            <button onClick={() => setIsBannerDismissed(true)} style={{ position: 'absolute', top: '12px', right: '12px', background: 'none', border: 'none', color: 'var(--amber-500)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', transition: 'background-color 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--amber-100)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
+            <button aria-label="Close this reminder" onClick={() => { localStorage.setItem(BANNER_KEY, 'yes'); setIsBannerDismissed(true); }} style={{ position: 'absolute', top: '12px', right: '12px', background: 'none', border: 'none', color: 'var(--amber-500)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', transition: 'background-color 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--amber-100)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
             <div className="profile-incomplete-content">
@@ -191,7 +193,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
                 {location.pathname === '/dashboard/volunteer' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/gigs" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/gigs' ? 'active' : ''}`}>
-                Browse Gigs
+                Find a gig
                 {location.pathname === '/dashboard/volunteer/gigs' && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
               </Link>
               <Link to="/dashboard/volunteer/applications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/volunteer/applications' ? 'active' : ''}`}>
@@ -250,6 +252,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
               Profile
               {location.pathname.endsWith('/profile') && <motion.span className="tab-line" layoutId="tab-line" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             </Link>
+            <button type="button" className="secondary-nav-item skin-menu-signout" onClick={signOut}>Sign out</button>
           </div>
         </div>
       </nav>

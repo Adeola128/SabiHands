@@ -15,7 +15,7 @@ const guides = [
   },
   {
     title: 'How to find legitimate NGO volunteer opportunities',
-    description: 'Learn how to verify NGOs, avoid scams, and find legitimate organizations making a real impact in Nigeria.',
+    description: 'Learn how to verify NGOs, avoid scams, and find legitimate organisations making a real impact in Nigeria.',
     slug: 'verify-ngo',
     readTime: '4 minutes',
     category: 'Staying safe',

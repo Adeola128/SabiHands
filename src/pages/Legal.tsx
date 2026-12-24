@@ -11,7 +11,7 @@ const UPDATED = 'August 1, 2026';
 const TERMS_PARTS = [
   ['s1', 'Acceptance of Terms'],
   ['s2', 'Volunteer Obligations'],
-  ['s3', 'Organization Obligations'],
+  ['s3', 'Organisation Obligations'],
 ];
 const PRIVACY_PARTS = [
   ['s1', 'Information We Collect'],
@@ -21,9 +21,9 @@ const PRIVACY_PARTS = [
 
 const Terms = () => (
   <>
-     <p>Welcome to Ralvo. These Terms of Service govern your use of the Ralvo platform, including both the volunteer application and the organization dashboard.</p>
+     <p>Welcome to Ralvo. These Terms of Service govern your use of the Ralvo platform, including both the volunteer application and the organisation dashboard.</p>
     <h2 id="s1">1. Acceptance of Terms</h2>
-    <p>By creating an account, whether as a Volunteer or an Organization, you agree to these terms. If you do not agree, do not use the platform.</p>
+    <p>By creating an account, whether as a Volunteer or an Organisation, you agree to these terms. If you do not agree, do not use the platform.</p>
     <h2 id="s2">2. Volunteer Obligations</h2>
     <p>As a volunteer, you agree to:</p>
     <ul>
@@ -31,8 +31,8 @@ const Terms = () => (
       <li>Only apply to gigs you fully intend to attend.</li>
       <li>Show up on time and conduct yourself professionally.</li>
     </ul>
-    <h2 id="s3">3. Organization Obligations</h2>
-    <p>As an organization, you agree to:</p>
+    <h2 id="s3">3. Organisation Obligations</h2>
+    <p>As an organisation, you agree to:</p>
     <ul>
       <li>Accurately describe the scope and location of your gigs.</li>
       <li>Provide a safe working environment for volunteers.</li>
@@ -48,12 +48,12 @@ const Privacy = () => (
     <p>We collect information you provide directly to us when you create an account, apply for a gig, or issue a certificate.</p>
     <ul>
       <li><strong>Volunteers:</strong> Name, email, skills, and gig history.</li>
-      <li><strong>Organizations:</strong> Organization name, CAC number, contact details, and payment information.</li>
+      <li><strong>Organisations:</strong> Organisation name, CAC number, contact details, and payment information.</li>
     </ul>
     <h2 id="s2">2. How We Use Your Information</h2>
-    <p>We use the information to facilitate matches between volunteers and organizations, generate verifiable certificates, and communicate important updates.</p>
+    <p>We use the information to facilitate matches between volunteers and organisations, generate verifiable certificates, and communicate important updates.</p>
     <h2 id="s3">3. Public Certificates</h2>
-    <p>Please note that any certificate you earn is meant to be public proof of your work. As such, the specific details on the certificate (your name, the organization, and the date) can be verified by anyone with the unique link.</p>
+    <p>Please note that any certificate you earn is meant to be public proof of your work. As such, the specific details on the certificate (your name, the organisation, and the date) can be verified by anyone with the unique link.</p>
   </>
 );
 

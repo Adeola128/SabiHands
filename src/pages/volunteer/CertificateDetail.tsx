@@ -119,7 +119,7 @@ const CertificateDetail: React.FC = () => {
               {[
                 { label: 'Certificate ID', value: certIdDisplay, mono: true },
                 { label: 'Issued to', value: cert.name },
-                { label: 'Organization', value: cert.org },
+                { label: 'Organisation', value: cert.org },
                 { label: 'Issue Date', value: cert.date },
                 { label: 'Hours Logged', value: `${cert.hours} hours` },
               ].map(row => (
@@ -139,7 +139,7 @@ const CertificateDetail: React.FC = () => {
               Verified
             </div>
             <p style={{ fontSize: '13px', color: 'var(--body)', lineHeight: 1.6, marginBottom: '0' }}>
-              This certificate is cryptographically signed and publicly verifiable on the Ralvo platform.
+              Anyone can check this certificate on Ralvo with its code.
             </p>
           </div>
         </div>
@@ -217,7 +217,7 @@ const CertificateDetail: React.FC = () => {
                      {cert.org?.substring(0,2).toUpperCase()}
                    </div>
                  )}
-                 <span style={{ fontSize: '2.043cqw', fontWeight: 600, color: 'var(--ink)' }}>{cert.org || 'Organization Name'}</span>
+                 <span style={{ fontSize: '2.043cqw', fontWeight: 600, color: 'var(--ink)' }}>{cert.org || 'Organisation Name'}</span>
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.851cqw' }}>

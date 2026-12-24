@@ -92,7 +92,7 @@ const Messages: React.FC = () => {
           
           // If the message belongs to the active conversation, append it
           if (newMsg.conversation_id === activeConversationId) {
-            setMessages(prev => [...prev, newMsg]);
+            setMessages(prev => (prev.some(one => one.id === newMsg.id) ? prev : [...prev, newMsg]));
             if (newMsg.sender_id !== user.id) {
               markAsRead(activeConversationId);
             }
@@ -197,7 +197,8 @@ const Messages: React.FC = () => {
 
         setConversations(formattedConvs);
         if (formattedConvs.length > 0 && !activeConversationId) {
-          setActiveConversationId(formattedConvs[0].id);
+          const asked = new URLSearchParams(window.location.search).get('chat');
+          setActiveConversationId((formattedConvs.find(conv => conv.id === asked) ?? formattedConvs[0]).id);
         }
       }
     } catch (err) {
@@ -274,16 +275,25 @@ const Messages: React.FC = () => {
     removeAttachment();
 
     try {
-      const { error } = await supabase
+      const { data: sent, error } = await supabase
         .from('messages')
         .insert({
           conversation_id: activeConversationId,
           sender_id: user.id,
           content: content,
           image_url: uploadedImageUrl
-        });
+        })
+        .select()
+        .single();
 
       if (error) throw error;
+
+      // Show it straight away. The live connection may bring the same message again, or be slow on weak data.
+      const mine = sent as Message;
+      setMessages(prev => (prev.some(one => one.id === mine.id) ? prev : [...prev, mine]));
+      setConversations(prev => prev.map(conv => (conv.id === mine.conversation_id
+        ? { ...conv, lastMessage: { content: mine.content, image_url: mine.image_url, created_at: mine.created_at, is_read: mine.is_read, sender_id: mine.sender_id } }
+        : conv)));
       
       // Update the conversation's updated_at timestamp
       await supabase
@@ -292,6 +302,7 @@ const Messages: React.FC = () => {
         .eq('id', activeConversationId);
         
     } catch (err: any) {
+      setNewMessage(newMessage); // so they don't have to type it again
       if (err.message && err.message.includes('blocked')) {
         toast.error("Cannot send message. You have been blocked by this user.");
       } else if (err.message && err.message.includes('Rate limit')) {
@@ -449,22 +460,22 @@ const Messages: React.FC = () => {
         <main className={`chat-window ${!activeConversationId ? 'mobile-hidden' : ''}`}>
           {/* Chat Header */}
           <div className="chat-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
-              <button className="mobile-back-btn" onClick={() => setActiveConversationId(null)}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+              <button className="mobile-back-btn" aria-label="Back to all chats" onClick={() => setActiveConversationId(null)}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
               <img 
                 src={letterMark(activeConv.otherUser.name)} 
                 alt={activeConv.otherUser.name} 
                 className="contact-avatar" 
-                style={{ width: '40px', height: '40px' }} 
+                style={{ width: '40px', height: '40px', flexShrink: 0 }} 
               />
               <div className="chat-status">
                 <span className="chat-status-name">{activeConv.otherUser.name}</span>
                 <span className="chat-status-text">
-                  {activeConv.otherUser.type === 'organization' ? 'Organization' : 'Volunteer'}
-                  {activeConv.gig && <span style={{ color: 'var(--purple-600)', fontWeight: 600 }}> • Regarding: {activeConv.gig.title}</span>}
+                  {activeConv.otherUser.type === 'organization' ? 'Organisation' : 'Volunteer'}
                 </span>
+                {activeConv.gig && <span className="chat-about">About: {activeConv.gig.title}</span>}
               </div>
             </div>
             <div className="chat-header-actions" style={{ display: 'flex', gap: '12px', position: 'relative' }}>

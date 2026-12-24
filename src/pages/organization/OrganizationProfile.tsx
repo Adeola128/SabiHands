@@ -46,7 +46,7 @@ const OrganizationProfile: React.FC = () => {
             .from('applications')
             .select('volunteer_id, gigs!inner(organization_id)')
             .eq('gigs.organization_id', data.id)
-            .in('status', ['accepted', 'completed', 'certified']);
+            .eq('status', 'accepted');
             
           if (appsData) {
             volunteersCount = new Set(appsData.map(a => a.volunteer_id)).size;
@@ -70,7 +70,7 @@ const OrganizationProfile: React.FC = () => {
         if (gigsData) setGigs(gigsData);
       } else {
         setOrg({
-          name: user.user_metadata?.full_name || 'New Organization',
+          name: user.user_metadata?.full_name || 'New Organisation',
         });
       }
       setLoading(false);
@@ -163,10 +163,10 @@ const OrganizationProfile: React.FC = () => {
           <div className="public-header-details">
             <div>
               <h1 className="public-org-name">
-                {org?.name || 'Unnamed Organization'}
+                {org?.name || 'Unnamed Organisation'}
               </h1>
               <div className="public-org-headline">
-                {org?.bio ? org.bio.substring(0, 150) + (org.bio.length > 150 ? '...' : '') : 'Add a brief bio about your organization.'}
+                {org?.bio ? org.bio.substring(0, 150) + (org.bio.length > 150 ? '...' : '') : 'Add a brief bio about your organisation.'}
               </div>
               
               <div className="public-org-meta">
@@ -278,7 +278,7 @@ const OrganizationProfile: React.FC = () => {
           {activeTab === 'analytics' && (
             <div className="li-card">
               <h3>Page Analytics</h3>
-              <p className="bento-about-text">Monitor your organization's impact and reach on Ralvo.</p>
+              <p className="bento-about-text">Monitor your organisation's impact and reach on Ralvo.</p>
               
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginTop: '24px' }}>
                 <div style={{ padding: '24px', border: '1px solid #D6E8DF', borderRadius: '8px', textAlign: 'center' }}>
@@ -303,7 +303,7 @@ const OrganizationProfile: React.FC = () => {
               <div className="li-sidebar-item">
                 <span className="li-sidebar-label">Profile Settings</span>
                 <span className="li-sidebar-value">
-                  <Link to="/dashboard/org/settings" className="li-sidebar-link">Update your organization info</Link>
+                  <Link to="/dashboard/org/settings" className="li-sidebar-link">Update your organisation info</Link>
                 </span>
               </div>
               

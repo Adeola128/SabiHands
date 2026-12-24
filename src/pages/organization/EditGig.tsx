@@ -1,18 +1,17 @@
-import { img } from '../../redesign/helpers';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
-import { extraGigFields, isMissingColumn } from '../../lib/gigs';
+import { extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
 import LoadingScreen from '../../components/LoadingScreen';
+import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
 import './PostGig.css';
 
 type Step = 1 | 2 | 3;
 
-const COVERS = ['health', 'laptop', 'kids', 'friends'].map(img);
 
 const EditGig: React.FC = () => {
   const { id } = useParams();
@@ -27,19 +26,25 @@ const EditGig: React.FC = () => {
   const [form, setForm] = useState({
     title: '', type: 'skilled', category: '', description: '',
     location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
-    coverImage: COVERS[0],
+    coverImage: coverForCategory(''),
     requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
   });
   
   const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
+  const [orgName, setOrgName] = useState('');
   const [loadingGig, setLoadingGig] = useState(true);
 
   useEffect(() => {
     const fetchGig = async () => {
       if (!id) return;
       try {
-        const { data: gigData, error: gigError } = await supabase.from('gigs').select('*').eq('id', id).single();
+        const { data: gigData, error: gigError } = await supabase.from('gigs').select('*, organizations(name)').eq('id', id).single();
         if (gigError) throw gigError;
+        if (gigData.status === 'draft') {
+          navigate(`/dashboard/org/gigs/new?draft=${id}`, { replace: true });
+          return;
+        }
+        setOrgName((gigData as any).organizations?.name || '');
 
         let dateStr = '';
         let timeStr = '';
@@ -66,7 +71,7 @@ const EditGig: React.FC = () => {
           duration: durationStr,
           volunteers: gigData.volunteers_needed ? gigData.volunteers_needed.toString() : '',
           skills: gigData.skills_required ? gigData.skills_required.join(', ') : '',
-          coverImage: gigData.image_url || COVERS[0],
+          coverImage: gigData.image_url || coverForCategory(gigData.category || ''),
           requireResume: gigData.resume_requirement || 'optional',
           requireLinkedin: gigData.linkedin_requirement || 'optional',
           requirePortfolio: gigData.portfolio_requirement || 'optional',
@@ -105,7 +110,7 @@ const EditGig: React.FC = () => {
         .eq('user_id', user.id)
         .single();
 
-      if (orgError) throw new Error("Could not find organization profile");
+      if (orgError) throw new Error("Could not find organisation profile");
 
       // 2. Parse date & time to a full timestamp
       let dateStart = null;
@@ -585,7 +590,7 @@ const EditGig: React.FC = () => {
                       <div className="gig-media-header" style={{ marginBottom: '16px' }}>
                         <div>
                           <h3 className="gig-media-title" style={{ fontSize: '18px', marginBottom: '4px' }}>{form.title || 'Untitled Gig'}</h3>
-                          <p className="gig-media-org" style={{ fontSize: '14px', margin: 0 }}>Slum2School Africa</p>
+                          <p className="gig-media-org" style={{ fontSize: '14px', margin: 0 }}>{orgName || 'Your organisation'}</p>
                         </div>
                       </div>
                       
@@ -598,7 +603,7 @@ const EditGig: React.FC = () => {
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', marginBottom: '20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                          <span style={{ fontWeight: 500 }}>{form.date || 'TBD'} • {form.time || 'TBD'}</span>
+                          <span style={{ fontWeight: 500 }}>{form.date ? gigDate(`${form.date}T${form.time || '09:00'}:00`) : 'Date to agree'}{form.date && form.time ? `, ${gigClock(`${form.date}T${form.time}:00`)}` : ''}</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
