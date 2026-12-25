@@ -44,7 +44,7 @@ const Wrong: React.FC<{ error: unknown; page: string; application?: string | nul
   };
   return (
     <div className={canTell ? 'hb-fail' : 'hb-wrong'} role="alert">
-      <p>{words}</p>
+      <p>{words}{!canTell && saved && error instanceof Broke ? ` ${saved}` : ''}</p>
       {canTell && <>
         <p>{state === 'missed' ? 'That didn’t reach us either, so the problem may be bigger. Wait a few minutes, then try again.' : `It isn’t you.${saved ? ` ${saved}` : ''}`}</p>
         <button type="button" className="hb-btn navy" disabled={state === 'telling'} onClick={() => void tell()}>{state === 'telling' ? 'Telling them' : 'Ask Ralvo to sort it out'}</button>

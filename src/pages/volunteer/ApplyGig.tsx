@@ -362,7 +362,7 @@ const ApplyGig: React.FC = () => {
                   </label>
                 </div>
 
-                <Wrong error={problem} page="Apply for a gig" saved="Your words are saved on this phone." />
+                <div style={{ marginTop: problem ? 20 : 0 }}><Wrong error={problem} page="Apply for a gig" saved="Your words are saved on this phone." /></div>
                 <div className="submit-row">
                   <button type="submit" className="btn-submit" disabled={isSubmitting}>
                     {isSubmitting ? (
