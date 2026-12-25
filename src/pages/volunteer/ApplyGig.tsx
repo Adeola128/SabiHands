@@ -96,6 +96,8 @@ const ApplyGig: React.FC = () => {
   };
 
   const [problem, setProblem] = useState<Error | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [askToAgree, setAskToAgree] = useState(false);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSelectedFile(e.target.files[0]);
@@ -105,6 +107,12 @@ const ApplyGig: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !gig?.id) return;
+    // Nobody's details go to an organisation without a clear yes
+    if (!agreed) {
+      setAskToAgree(true);
+      document.getElementById('f-consent')?.focus();
+      return;
+    }
     setIsSubmitting(true);
     setProblem(null);
     
@@ -355,12 +363,22 @@ const ApplyGig: React.FC = () => {
                   </div>
                 )}
 
-                <div className="consent">
-                  <input type="checkbox" id="f-consent" required />
+                <div className={`consent${askToAgree ? ' ask' : ''}`}>
+                  <input
+                    type="checkbox"
+                    id="f-consent"
+                    required
+                    checked={agreed}
+                    onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setAskToAgree(false); }}
+                    aria-invalid={askToAgree}
+                    aria-describedby={askToAgree ? 'f-consent-ask' : undefined}
+                  />
                   <label htmlFor="f-consent">
                     I consent to share my application details and profile with <strong>{gig.organizations?.name || 'the receiving organisation'}</strong> for volunteer screening. I understand this data will be used to contact me regarding this opportunity, and I may withdraw my application or request data deletion at any time via my dashboard.
                   </label>
                 </div>
+
+                {askToAgree && <p id="f-consent-ask" className="consent-ask" role="alert">Tick the box first, so we can send your application to {gig.organizations?.name || 'the organisation'}.</p>}
 
                 <div style={{ marginTop: problem ? 20 : 0 }}><Wrong error={problem} page="Apply for a gig" saved="Your words are saved on this phone." /></div>
                 <div className="submit-row">

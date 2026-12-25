@@ -488,6 +488,22 @@
   line-height: 1.6;
 }
 
+.consent.ask input {
+  outline: 3px solid #b42318;
+  outline-offset: 2px;
+}
+
+.consent-ask {
+  margin: 14px 0 0;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #fdeaea;
+  color: #8f1d1d;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .submit-row {
   margin-top: 28px;
 }
