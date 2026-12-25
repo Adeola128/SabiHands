@@ -12,6 +12,7 @@ const link = (url: string) => (/^https?:\/\//i.test(url) ? url : `https://${url}
 const OrganisationPage: React.FC = () => {
   const { id = '' } = useParams();
   const { data: org, error, reload } = useAdmin<Org | null>('admin_organisation', { org: id });
+  const { data: joined } = useAdmin<{ needs?: string[]; heard?: string }>('admin_joining', { person: org?.user_id ?? null });
   const [asking, setAsking] = useState<'verified' | 'rejected' | 'pending' | null>(null);
   const [docs, setDocs] = useState<VerificationDoc[] | null>(null);
   const [docsFailed, setDocsFailed] = useState(false);
@@ -76,7 +77,7 @@ const OrganisationPage: React.FC = () => {
           <Card title="Details" end={<Face name={org.name} src={org.logo_url} size={56} />}>
             <Facts rows={[
               ['Email', <a href={`mailto:${org.email}`}>{org.email}</a>], ['Phone', org.phone && <a href={`tel:${org.phone}`}>{org.phone}</a>],
-              ['Website', org.website && <a href={link(org.website)} target="_blank" rel="noreferrer nofollow">{org.website}</a>], ['Place', org.location], ['Works on', org.focus_area], ['About', org.bio],
+              ['Website', org.website && <a href={link(org.website)} target="_blank" rel="noreferrer nofollow">{org.website}</a>], ['Place', org.location], ['Works on', org.focus_area], ['Needs', joined?.needs?.join(', ')], ['Heard about us from', joined?.heard], ['About', org.bio],
               ['Joined', day(org.joined)], ['Verified', org.verified_at ? day(org.verified_at) : 'Not yet'], ['Last here', ago(org.last_seen)],
             ]} />
           </Card>

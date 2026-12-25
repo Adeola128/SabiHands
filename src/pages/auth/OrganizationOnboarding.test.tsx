@@ -19,6 +19,7 @@ vi.mock('../../lib/supabase', () => ({
     from: vi.fn().mockReturnValue({
       insert,
       update,
+      upsert: () => Promise.resolve({ error: null }),
       select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }),
     }),
     rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
@@ -28,7 +29,7 @@ vi.mock('../../lib/supabase', () => ({
   },
 }));
 
-const DETAILS = { user_id: 'test-org-id', name: 'Clean Streets', slug: 'clean-streets', location: 'Ibadan', focus_area: 'Finding skilled volunteers', org_type: 'NGO', cac_number: 'RC 123456' };
+const DETAILS = { user_id: 'test-org-id', name: 'Clean Streets', slug: 'clean-streets', location: 'Ibadan, Oyo', focus_area: 'Education & Mentorship, Road safety', org_type: 'NGO', cac_number: 'RC 123456' };
 const rowsChanged = (rows: { id: string }[]) => update.mockReturnValue({ eq: () => ({ select: () => Promise.resolve({ data: rows, error: null }) }) });
 
 const join = async () => {
@@ -41,12 +42,17 @@ const join = async () => {
   const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|go to my dashboard)$/i }));
 
   fireEvent.change(screen.getByLabelText(/organisation name/i), { target: { value: 'Clean Streets' } });
+  fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Oyo' } });
   fireEvent.change(screen.getByLabelText(/city or town/i), { target: { value: 'Ibadan' } });
   next();
   fireEvent.click(screen.getByRole('button', { name: 'NGO' }));
   fireEvent.change(screen.getByLabelText(/cac registration number/i), { target: { value: 'RC 123456' } });
   next();
-  fireEvent.click(screen.getByRole('button', { name: /finding skilled volunteers/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Education' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Something else' }));
+  fireEvent.change(screen.getByLabelText(/what else do you work on/i), { target: { value: 'Road safety' } });
+  next();
+  fireEvent.click(screen.getByRole('button', { name: 'Fundraising' }));
   next();
 };
 

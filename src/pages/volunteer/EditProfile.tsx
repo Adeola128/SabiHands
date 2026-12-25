@@ -9,6 +9,8 @@ import CvLink from '../../components/CvLink';
 import { cvName, removeCv, uploadCv } from '../../lib/cv';
 import { uploadImage } from '../../lib/uploadImage';
 import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
+import { Pick } from '../../components/Pick';
+import { CAUSES, withTyped } from '../../lib/choices';
 import { NIGERIA_STATES } from '../../utils/constants';
 import LoadingScreen from '../../components/LoadingScreen';
 import { toast } from 'react-hot-toast';
@@ -27,6 +29,7 @@ const EditProfile: React.FC = () => {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
   const [skillInput, setSkillInput] = useState('');
+  const [causeInput, setCauseInput] = useState('');
 
   // Form State
   const [profile, setProfile] = useState({
@@ -136,6 +139,8 @@ const EditProfile: React.FC = () => {
     }
   };
 
+  const causes = String(profile.interests ?? '').split(',').map(s => s.trim()).filter(Boolean);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -148,6 +153,12 @@ const EditProfile: React.FC = () => {
       setSkillInput('');
     }
 
+    const finalCauses = withTyped(causes, causeInput, CAUSES);
+    if (causeInput.trim()) {
+      setProfile(prev => ({ ...prev, interests: finalCauses.join(', ') }));
+      setCauseInput('');
+    }
+
     const formattedData = {
       full_name: profile.full_name,
       headline: profile.headline,
@@ -158,7 +169,7 @@ const EditProfile: React.FC = () => {
       education: profile.education,
       resume_url: profile.resume_url,
       skills: finalSkills,
-      interests: typeof profile.interests === 'string' ? profile.interests.split(',').map(s => s.trim()).filter(Boolean) : profile.interests,
+      interests: finalCauses,
       linkedin_url: profile.linkedin_url,
       portfolio_url: profile.portfolio_url,
       avatar_url: profile.avatar_url,
@@ -178,7 +189,7 @@ const EditProfile: React.FC = () => {
     if (error) {
       toast.error(error.code === '23505' ? 'Someone else has that page address. Try another one.' : plain(error, 'We couldn’t save that. Your changes are still here, so try again.'));
     } else {
-      const now = { ...profile, skills: finalSkills, slug: tidyAddress(profile.slug) || saved?.slug || '' };
+      const now = { ...profile, skills: finalSkills, interests: finalCauses.join(', '), slug: tidyAddress(profile.slug) || saved?.slug || '' };
       setProfile(now);
       setSaved(now);
       // A CV they took off is deleted, not just hidden
@@ -416,8 +427,9 @@ const EditProfile: React.FC = () => {
                 <h2 className="linkedin-card-title" style={{ marginBottom: '32px' }}>Links & Interests</h2>
                 
                 <div className="premium-form-group" style={{ marginBottom: '24px' }}>
-                  <label className="premium-label">Causes I Care About (comma separated)</label>
-                  <input type="text" name="interests" className="premium-input" value={profile.interests} onChange={handleChange} placeholder="e.g. Education, Environment, Health" />
+                  <p className="premium-label">Causes I Care About</p>
+                  <Pick label="Causes I care about" ask="What else do you care about?" placeholder="Road safety"
+                    pick={{ options: CAUSES, one: false, picked: causes, setPicked: (next) => setProfile(prev => ({ ...prev, interests: (typeof next === 'function' ? next(causes) : next).join(', ') })), typing: causeInput, setTyping: setCauseInput, all: withTyped(causes, causeInput, CAUSES) }} />
                 </div>
 
                 <div className="grid-2col" style={{ gap: '24px', marginBottom: '24px' }}>

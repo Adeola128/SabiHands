@@ -19,6 +19,13 @@
 .hq main:focus { outline: none; }
 .hq-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hq-soft { color: var(--soft); }
+.hq-part { margin: 34px 0 14px; font-size: 24px; }
+.hq-own { margin-top: 20px; padding-top: 16px; border-top: 1.5px solid #dce9e3; }
+.hq-own h3 { margin: 0 0 10px; font-size: 17px; }
+.hq-own ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hq-own li { padding: 6px 12px; border-radius: 12px; background: #effff7; font-weight: 600; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.hq-own li b { margin-left: 8px; }
+.hq-own p { margin: 12px 0 0; }
 .hq-none { color: #6a7191; }
 .hq-long { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; }
 .hq-full { display: grid; place-items: center; padding: 24px; }

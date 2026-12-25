@@ -88,6 +88,7 @@ const HqSubmissions = lazyPage(() => import('./pages/admin/Submissions'));
 const HqCertificates = lazyPage(() => import('./pages/admin/Certificates'));
 const HqInbox = lazyPage(() => import('./pages/admin/Inbox'));
 const HqCommunity = lazyPage(() => import('./pages/admin/Community'));
+const HqAnswers = lazyPage(() => import('./pages/admin/Answers'));
 const HqProduct = lazyPage(() => import('./pages/admin/Product'));
 const HqEmails = lazyPage(() => import('./pages/admin/Emails'));
 const EmailChoices = lazyPage(() => import('./pages/EmailChoices'));
@@ -253,6 +254,7 @@ const App: React.FC = () => {
           <Route path="users" element={<Navigate to="/hq/people" replace />} />
           <Route path="gig-moderation" element={<Navigate to="/hq/gigs" replace />} />
           <Route path="support" element={<Navigate to="/hq/inbox" replace />} />
+          <Route path="answers" element={<HqAnswers />} />
           <Route path="reports" element={<Navigate to="/hq/product" replace />} />
         </Route>
 

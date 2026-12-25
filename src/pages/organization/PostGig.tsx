@@ -10,6 +10,8 @@ import { toast } from 'react-hot-toast';
 import { briefFields, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { generateSlug } from '../../utils/slug';
 import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
+import { CATEGORIES } from '../../lib/choices';
+import { OWN, OwnChoice, useOwnChoice } from '../../components/OwnChoice';
 import { clearKeptGig, fromGigRow, hasContent, keepGig, readKeptGig, type GigForm, type GigQuestion } from '../../lib/gigDrafts';
 import { BriefFields } from '../../components/gig/BriefFields';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -37,6 +39,7 @@ const PostGig: React.FC = () => {
   const [suggestingHours, setSuggestingHours] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [form, setForm] = useState<GigForm>(BLANK);
+  const category = useOwnChoice(form.category, CATEGORIES);
   const [params] = useSearchParams();
   const [draftId, setDraftId] = useState<string | null>(params.get('draft'));
   const [ready, setReady] = useState(false);
@@ -316,10 +319,12 @@ const PostGig: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Category</label>
-                  <select value={form.category} onChange={e => update('category', e.target.value)} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: form.category ? 'var(--ink)' : 'var(--muted)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s', cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B87B0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 20px top 50%', backgroundSize: '12px auto' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'}>
+                  <select aria-label="Category" value={category.shown} onChange={e => update('category', category.choose(e.target.value))} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: category.shown ? 'var(--ink)' : 'var(--muted)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s', cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B87B0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 20px top 50%', backgroundSize: '12px auto' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'}>
                     <option value="" disabled>Select the most relevant category...</option>
-                    {['Technology', 'Writing & Communications', 'Design', 'Education & Mentorship', 'Health & Medical', 'Environment', 'Events & Logistics', 'Finance & Legal', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
+                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    <option value={OWN}>Something else</option>
                   </select>
+                  <OwnChoice own={category} label="What is it about?" placeholder="Road safety" onChange={value => update('category', value)} />
                 </div>
 
                 <div>
@@ -371,7 +376,7 @@ const PostGig: React.FC = () => {
                     <button onClick={() => {
                       if (!form.title.trim()) return toast.error('Please provide a gig title.');
                       if (!form.description.trim()) return toast.error('Please provide a gig description.');
-                      if (!form.category) return toast.error('Please select a category.');
+                      if (!form.category.trim()) return toast.error(category.open ? 'Type what the gig is about.' : 'Please select a category.');
                       goTo(2);
                     }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
                       Next: Logistics →

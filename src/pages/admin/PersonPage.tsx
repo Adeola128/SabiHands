@@ -17,6 +17,7 @@ const PersonPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: one, error, reload } = useAdmin<Person | null>('admin_person', { person: id });
+  const { data: joined } = useAdmin<{ doing?: string; heard?: string }>('admin_joining', { person: id });
   const [asking, setAsking] = useState<'suspend' | 'restore' | 'delete' | 'admin' | 'unadmin' | 'password' | null>(null);
   const back = { to: '/hq/people', label: 'People' };
   if (!one) return <><Head title="Person" back={back} /><Wait error={error} retry={reload} /></>;
@@ -105,7 +106,7 @@ const PersonPage: React.FC = () => {
           {v && (
             <Card title="Profile" end={<Tag of={one.profile_done ? 'done' : 'pending'}>{one.profile_done ? 'Finished' : 'Not finished'}</Tag>}>
               <Facts rows={[
-                ['Headline', v.headline], ['About', v.bio], ['Cares about', v.interests?.join(', ')], ['Skills', v.skills?.join(', ')], ['Education', v.education],
+                ['Came to', v.primary_goals?.join(', ')], ['Does now', joined?.doing], ['Heard about us from', joined?.heard], ['Headline', v.headline], ['About', v.bio], ['Cares about', v.interests?.join(', ')], ['Skills', v.skills?.join(', ')], ['Education', v.education],
                 ['Why they volunteer', v.motivation], ['Free', v.pref_availability], ['CV', v.resume_url && <CvLink address={v.resume_url} style={{ textDecoration: 'underline', overflowWrap: 'anywhere' }}>{cvName(v.resume_url)}</CvLink>], ['LinkedIn', site(v.linkedin_url)], ['Portfolio', site(v.portfolio_url)],
               ]} />
             </Card>

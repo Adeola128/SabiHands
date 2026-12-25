@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { topicOf } from '../../lib/choices';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -59,7 +60,7 @@ const VolunteerDashboard: React.FC = () => {
         waiting: applications.filter((app) => app.status === 'pending').length,
       });
 
-      // Open gigs they have not applied to. Ones that use their skills or are in their state come first.
+      // Open gigs they have not applied to. Ones about what they care about, near them, or using their skills come first.
       const appliedTo = new Set(applications.filter((app) => app.status !== 'withdrawn').map((app) => app.gig_id));
       const rawSkills = profileData?.skills;
       const skills = (Array.isArray(rawSkills) ? rawSkills : String(rawSkills ?? '').split(','))
@@ -68,14 +69,18 @@ const VolunteerDashboard: React.FC = () => {
       const home = [profileData?.state, profileData?.location]
         .join(',').toLowerCase().split(',').map((part: string) => part.replace(/\bstate\b|\bnigeria\b/g, '').trim()).filter((part: string) => part.length > 2);
 
+      const causes = new Set(((profileData?.interests ?? []) as string[]).map(topicOf).filter(Boolean));
+      const fits = (gig: { matchedSkills: string[]; locationFit: boolean; causeFit: boolean }) => gig.matchedSkills.length + Number(gig.locationFit) + Number(gig.causeFit);
+
       const picks = (openGigs.data ?? [])
         .filter((gig) => gig.title?.trim() && !isOver(gig) && !appliedTo.has(gig.id))
         .map((gig) => ({
           ...gig,
           matchedSkills: (gig.skills_required ?? []).filter((skill: string) => skills.includes(skill.trim().toLowerCase())),
           locationFit: home.some((part: string) => gig.location?.toLowerCase().includes(part)),
+          causeFit: !!gig.category && causes.has(topicOf(gig.category)),
         }))
-        .sort((a, b) => b.matchedSkills.length + Number(b.locationFit) - (a.matchedSkills.length + Number(a.locationFit)))
+        .sort((a, b) => fits(b) - fits(a))
         .slice(0, 12);
       const show = (list: any[]) => {
         const best = list.filter((gig) => !gig.volunteers_needed || (gig.taken ?? 0) < gig.volunteers_needed).slice(0, 3);
@@ -189,7 +194,7 @@ const VolunteerDashboard: React.FC = () => {
 
         <div className="gig-carousel-wrapper rise">
           <div className="gig-carousel-header">
-            <h2 className="gig-carousel-title">{recommended.some((gig) => gig.locationFit || gig.matchedSkills?.length) ? 'Picked for you' : recommended.length ? 'Newest gigs' : 'Gigs'}</h2>
+            <h2 className="gig-carousel-title">{recommended.some((gig) => gig.locationFit || gig.causeFit || gig.matchedSkills?.length) ? 'Picked for you' : recommended.length ? 'Newest gigs' : 'Gigs'}</h2>
           </div>
           <div className="gig-carousel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '20px' }}>
             {recommended.length > 0 ? recommended.map(gig => (

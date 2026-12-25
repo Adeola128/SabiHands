@@ -156,7 +156,7 @@ const OrganizationProfile: React.FC = () => {
                 {org?.location && (
                   <>
                     <span className="public-meta-dot">•</span>
-                    <span>{org.location}, NG</span>
+                    <span>{org.location}</span>
                   </>
                 )}
                 <span className="public-meta-dot">•</span>

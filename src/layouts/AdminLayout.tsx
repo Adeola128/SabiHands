@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Award, Briefcase, Building2, ChartNoAxesColumn, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Mail, Menu, MessagesSquare, Search, ShieldCheck, TriangleAlert, Users, X } from 'lucide-react';
+import { Award, Briefcase, Building2, ChartNoAxesColumn, MessageCircleQuestion, ClipboardList, ExternalLink, FileCheck2, History, House, Inbox, Lightbulb, LogOut, Mail, Menu, MessagesSquare, Search, ShieldCheck, TriangleAlert, Users, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import PageGate from '../components/PageGate';
 import SignInFirst from '../components/SignInFirst';
@@ -37,6 +37,7 @@ const GROUPS = [
     name: 'Product',
     items: [
       { to: '/hq/product', label: 'Numbers', icon: ChartNoAxesColumn },
+      { to: '/hq/answers', label: 'Answers', icon: MessageCircleQuestion },
       { to: '/hq/ideas', label: 'Ideas', icon: Lightbulb },
     ],
   },

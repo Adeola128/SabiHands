@@ -11,16 +11,18 @@ vi.mock('../../contexts/AuthContext', () => ({
 }));
 
 // Mock Supabase client
-const { mockInsert, mockUpdate, mockRow } = vi.hoisted(() => ({
+const { mockInsert, mockUpdate, mockRow, mockKeep } = vi.hoisted(() => ({
   mockRow: vi.fn().mockResolvedValue({ data: null, error: null }),
   mockInsert: vi.fn().mockResolvedValue({ error: null }),
   mockUpdate: vi.fn(),
+  mockKeep: vi.fn().mockResolvedValue({ error: null }),
 }));
 
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     from: vi.fn().mockReturnValue({
       insert: mockInsert,
+      upsert: mockKeep,
       update: (row: object) => ({ eq: (_: string, id: string) => mockUpdate(row, id) }),
       select: () => ({ eq: () => ({ maybeSingle: mockRow }) }),
     }),
@@ -38,14 +40,27 @@ describe('VolunteerOnboarding', () => {
       </MemoryRouter>,
     );
     await screen.findByText(/step 1/i);
-    const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|show me gigs)$/i }));
+    const next = () => fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|finish)$/i }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Get experience' }));
     next();
     fireEvent.click(screen.getByRole('button', { name: 'Tech' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Something else' }));
+    fireEvent.change(screen.getByLabelText(/what else do you care about/i), { target: { value: 'road safety, health' } });
+    fireEvent.keyDown(screen.getByLabelText(/what else do you care about/i), { key: 'Enter' });
+    expect(screen.getByRole('button', { name: /^road safety/i })).toBeInTheDocument();
     next();
-    next(); // skills are skipped
+    // Typed, and never pressed Add
+    fireEvent.click(screen.getByRole('button', { name: 'Something else' }));
+    fireEvent.change(screen.getByLabelText(/what else can you do/i), { target: { value: 'Hairdressing' } });
+    next();
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Oyo' } });
     fireEvent.change(screen.getByLabelText(/city or town/i), { target: { value: 'Ibadan' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Weekends' }));
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'NYSC corps member' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Somewhere else' }));
+    fireEvent.change(screen.getByLabelText(/where did you hear/i), { target: { value: 'Radio, in Ibadan' } });
     next();
 
     await waitFor(() =>
@@ -53,11 +68,14 @@ describe('VolunteerOnboarding', () => {
         expect.objectContaining({
           user_id: 'test-user-id',
           primary_goals: ['Gain practical experience'],
-          interests: ['Tech Empowerment'],
-          location: 'Ibadan',
+          interests: ['Tech Empowerment', 'road safety', 'Health & Wellness'],
+          skills: ['Hairdressing'],
+          location: 'Ibadan, Oyo',
+          pref_availability: 'weekends',
         }),
       ),
     );
+    await waitFor(() => expect(mockKeep).toHaveBeenCalledWith({ user_id: 'test-user-id', doing: 'NYSC corps member', heard: 'Radio, in Ibadan' }, { onConflict: 'user_id' }));
   });
 
   it('says so when saving fails, and lets them try again', async () => {
@@ -69,10 +87,10 @@ describe('VolunteerOnboarding', () => {
       </MemoryRouter>,
     );
     await screen.findByText(/step 1/i);
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /skip for now/i }));
-    fireEvent.click(screen.getByRole('button', { name: /show me gigs/i }));
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: /skip for now/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t save/i);
-    expect(screen.getByRole('button', { name: /show me gigs/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeEnabled();
   });
 
   const open = () =>
@@ -105,7 +123,7 @@ describe('VolunteerOnboarding', () => {
     mockUpdate.mockResolvedValue({ error: null });
     open();
     await screen.findByText(/step 1/i);
-    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|show me gigs)$/i }));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|finish)$/i }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ location: 'Ilorin', skills: ['Canva'] }, 'test-user-id'));
     expect(mockInsert).not.toHaveBeenCalled();
   });

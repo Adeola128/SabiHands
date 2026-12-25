@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useNavigate, useParams, Link, Navigate } from 'react-router-dom';
 import { isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
+import { CAUSES } from '../../lib/choices';
 import LoadingScreen from '../../components/LoadingScreen';
 import { GigTile } from '../../redesign/GigTile';
 import '../../redesign/base.css';
@@ -10,6 +11,8 @@ import '../../redesign/landing.css';
 import '../../redesign/pages.css';
 import './PublicOrganizationProfile.css';
 import { useAuth } from '../../contexts/AuthContext';
+
+const worksOn = (causes: string) => causes.split(',').map((one) => one.trim()).map((one) => CAUSES.find((cause) => cause.value === one)?.label ?? one).join(', ');
 
 const PublicOrganizationProfile: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -215,7 +218,7 @@ const PublicOrganizationProfile: React.FC = () => {
                 {org?.location && (
                   <>
                     <span className="public-meta-dot">•</span>
-                    <span>{org.location}, NG</span>
+                    <span>{org.location}</span>
                   </>
                 )}
                 <span className="public-meta-dot">•</span>
@@ -360,6 +363,12 @@ const PublicOrganizationProfile: React.FC = () => {
                   <span className="li-sidebar-value">{org.org_type}</span>
                 </div>
               )}
+              {org?.focus_area && (
+                <div className="li-sidebar-item">
+                  <span className="li-sidebar-label">Works on</span>
+                  <span className="li-sidebar-value">{worksOn(org.focus_area)}</span>
+                </div>
+              )}
               <div className="li-sidebar-item">
                 <span className="li-sidebar-label">Followers</span>
                 <span className="li-sidebar-value">{followerCount}</span>
@@ -367,7 +376,7 @@ const PublicOrganizationProfile: React.FC = () => {
               {org?.location && (
                 <div className="li-sidebar-item">
                   <span className="li-sidebar-label">Based in</span>
-                  <span className="li-sidebar-value">{org.location}, NG</span>
+                  <span className="li-sidebar-value">{org.location}</span>
                 </div>
               )}
             </div>

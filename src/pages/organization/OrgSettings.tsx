@@ -6,6 +6,8 @@ import { useDraft } from '../../lib/draft';
 import { plain } from '../../lib/plain';
 import Unsaved from '../../components/Unsaved';
 import { uploadImage } from '../../lib/uploadImage';
+import { ORG_TYPES } from '../../lib/choices';
+import { OWN, OwnChoice, useOwnChoice } from '../../components/OwnChoice';
 import { NIGERIA_STATES } from '../../utils/constants';
 import { myOrganisation } from '../../lib/myOrg';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -84,6 +86,8 @@ const OrgSettings: React.FC = () => {
   const [saved, setSaved] = useState<typeof org | null>(null);
   const changed = !!saved && JSON.stringify(saved) !== JSON.stringify(org);
   const forget = useDraft(saved && user ? `org:${user.id}` : null, changed ? org : null, (kept) => setOrg((now) => ({ ...now, ...kept })));
+
+  const kind = useOwnChoice(org.org_type, [...ORG_TYPES.map(one => one.value), 'Non-Profit']);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setOrg(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -248,16 +252,13 @@ const OrgSettings: React.FC = () => {
 
                   <div className="premium-form-group">
                     <label className="premium-label">Organisation Type</label>
-                    <select name="org_type" className="premium-input" value={org.org_type} onChange={handleChange}>
+                    <select aria-label="Organisation type" className="premium-input" value={kind.shown} onChange={e => setOrg(prev => ({ ...prev, org_type: kind.choose(e.target.value) }))}>
                       <option value="">Select Type...</option>
-                      <option value="NGO">Non-Governmental Organization (NGO)</option>
-                      <option value="Non-Profit">Non-Profit</option>
-                      <option value="Community Initiative">Community Initiative</option>
-                      <option value="Social Enterprise">Social Enterprise</option>
-                      <option value="Company">Company</option>
-                      <option value="Government">Government agency</option>
-                      <option value="Education">School or university</option>
+                      {ORG_TYPES.map(one => <option key={one.value} value={one.value}>{one.label}</option>)}
+                      <option value="Non-Profit">Non-profit</option>
+                      <option value={OWN}>Something else</option>
                     </select>
+                    <OwnChoice own={kind} label="What kind of organisation are you?" placeholder="Cooperative" onChange={value => setOrg(prev => ({ ...prev, org_type: value }))} />
                   </div>
 
                   <div className="premium-form-group">
