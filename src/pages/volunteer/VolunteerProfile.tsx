@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
+import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
+import { plain } from '../../lib/plain';
+import { toast } from 'react-hot-toast';
 import LoadingScreen from '../../components/LoadingScreen';
 
 const VolunteerProfile: React.FC = () => {
@@ -115,23 +118,17 @@ const VolunteerProfile: React.FC = () => {
     fetchProfile();
   }, [user]);
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0 || !user) return;
-    const file = e.target.files[0];
+  const savePhoto = async (file: File) => {
+    if (!user) return;
     setUploadingAvatar(true);
     try {
-      const url = await uploadImage(file, 'profiles');
-      if (url) {
-        const { error } = await supabase
-          .from('volunteer_profiles')
-          .update({ avatar_url: url })
-          .eq('user_id', user.id);
-        if (!error) {
-          setProfile((p: any) => ({ ...p, avatar_url: url }));
-        }
-      }
+      const url = await uploadImage(file, 'volunteer-avatars');
+      const { error } = await supabase.from('volunteer_profiles').update({ avatar_url: url }).eq('user_id', user.id);
+      if (error) throw error;
+      setProfile((p: any) => ({ ...p, avatar_url: url }));
+      toast.success('Photo saved');
     } catch (err) {
-      console.error(err);
+      toast.error(plain(err, 'We couldn’t save that photo. Try again.'));
     } finally {
       setUploadingAvatar(false);
     }
@@ -283,10 +280,8 @@ const VolunteerProfile: React.FC = () => {
                   boxShadow: '0 0 0 1px rgba(11, 18, 56, 0.08)'
                 }}>
                   {!profile?.avatar_url && initials}
-                  <label style={{ position: 'absolute', bottom: '8px', right: '8px', backgroundColor: '#FFFFFF', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', border: '1px solid #D6E8DF', cursor: 'pointer', transition: 'background-color 0.2s', boxShadow: '0 2px 4px rgba(11, 18, 56, 0.1)' }} title="Change Avatar">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                    <input type="file" accept="image/*" onChange={handleAvatarUpload} disabled={uploadingAvatar} hidden />
-                  </label>
+                  <PhotoInput id="profile-photo" label={profile?.avatar_url ? 'Change your profile photo' : 'Add your profile photo'} busy={uploadingAvatar} onFile={savePhoto} />
+                  <label htmlFor="profile-photo" className="photo-badge" title={profile?.avatar_url ? 'Change photo' : 'Add a photo'}><PhotoIcon busy={uploadingAvatar} /></label>
                 </div>
                 
                 {/* Top Right Action */}

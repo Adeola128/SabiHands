@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { useDraft } from '../../lib/draft';
 import Unsaved from '../../components/Unsaved';
 import { uploadImage } from '../../lib/uploadImage';
+import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
 import { NIGERIA_STATES } from '../../utils/constants';
 import LoadingScreen from '../../components/LoadingScreen';
 import { toast } from 'react-hot-toast';
@@ -112,6 +113,25 @@ const EditProfile: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setProfile(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  // Pictures save as soon as they are chosen. Everything else on the page still waits for Save.
+  const savePicture = async (file: File, field: 'avatar_url' | 'cover_url') => {
+    if (!user) return;
+    const [busy, done] = field === 'avatar_url' ? [setUploadingAvatar, 'Photo saved'] as const : [setUploadingCover, 'Cover saved'] as const;
+    busy(true);
+    try {
+      const url = await uploadImage(file, field === 'avatar_url' ? 'volunteer-avatars' : 'volunteer-covers');
+      const { error } = await supabase.from('volunteer_profiles').update({ [field]: url }).eq('user_id', user.id);
+      if (error) throw error;
+      setProfile(prev => ({ ...prev, [field]: url }));
+      setSaved(prev => prev && { ...prev, [field]: url });
+      toast.success(done);
+    } catch (err) {
+      toast.error(plain(err, 'We couldn’t save that picture. Try again.'));
+    } finally {
+      busy(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -252,42 +272,31 @@ const EditProfile: React.FC = () => {
                 <p style={{ color: '#4A5377', marginBottom: '32px', fontSize: '14px' }}>This is how you will appear to organisations on the platform.</p>
                 
                 {/* Cover and Avatar Section (Premium LinkedIn Style) */}
-                <div style={{ position: 'relative', marginBottom: '60px' }}>
+                <div style={{ position: 'relative', marginBottom: '28px' }}>
                   {/* Cover */}
                   <div style={{ position: 'relative', width: '100%', height: '160px', backgroundImage: `url(${profile.cover_url || '/images/redesign/cover.svg'})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#B4D2C5', borderRadius: '12px', overflow: 'hidden', border: '1px solid #D6E8DF' }}>
-                    <label style={{ position: 'absolute', top: '16px', right: '16px', backgroundColor: 'rgba(255, 255, 255, 0.9)', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: '#0B1238', boxShadow: '0 2px 8px rgba(11, 18, 56, 0.1)' }}>
-                      {uploadingCover ? 'Uploading...' : 'Change Cover'}
-                      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          setUploadingCover(true);
-                          try {
-                            const url = await uploadImage(e.target.files[0], 'volunteer-covers');
-                            setProfile(prev => ({ ...prev, cover_url: url }));
-                          } catch (err: any) { toast.error(plain(err)); } finally { setUploadingCover(false); }
-                        }
-                      }} disabled={uploadingCover} />
+                    <PhotoInput id="cover-photo" label="Change your cover picture" busy={uploadingCover} onFile={(file) => savePicture(file, 'cover_url')} />
+                    <label htmlFor="cover-photo" className="photo-words" style={{ position: 'absolute', top: '16px', right: '16px', border: 0 }}>
+                      <PhotoIcon busy={uploadingCover} />{uploadingCover ? 'Uploading' : 'Change cover'}
                     </label>
                   </div>
-                  
-                  {/* Avatar Overlay */}
-                  <div style={{ position: 'absolute', bottom: '-40px', left: '24px', width: '120px', height: '120px', borderRadius: '50%', border: '4px solid #FFF', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '32px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.08)' }}>
-                    {profile.avatar_url ? (
-                      <img src={profile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      profile.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'ME'
-                    )}
-                    <label style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '40px', backgroundColor: '#4A5377', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, cursor: 'pointer', opacity: 0, transition: 'opacity 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.opacity = '1'} onMouseLeave={(e) => e.currentTarget.style.opacity = '0'}>
-                      {uploadingAvatar ? '...' : 'Edit'}
-                      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          setUploadingAvatar(true);
-                          try {
-                            const url = await uploadImage(e.target.files[0], 'volunteer-avatars');
-                            setProfile(prev => ({ ...prev, avatar_url: url }));
-                          } catch (err: any) { toast.error(plain(err)); } finally { setUploadingAvatar(false); }
-                        }
-                      }} disabled={uploadingAvatar} />
-                    </label>
+
+                  {/* Photo: the picture and the words both open the photo picker, on touch screens too */}
+                  <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '12px 16px', marginTop: '-68px', paddingLeft: 'clamp(0px, 3vw, 24px)' }}>
+                  <PhotoInput id="profile-photo" label={profile.avatar_url ? 'Change your profile photo' : 'Add your profile photo'} busy={uploadingAvatar} onFile={(file) => savePicture(file, 'avatar_url')} />
+                  <label htmlFor="profile-photo" className="photo-tap" style={{ position: 'relative', width: '120px', height: '120px' }}>
+                    <span style={{ width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: '50%', border: '4px solid #FFF', backgroundColor: 'var(--purple-100)', color: 'var(--purple-700)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '32px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(11, 18, 56, 0.08)' }}>
+                      {profile.avatar_url ? (
+                        <img src={profile.avatar_url} alt="Your profile photo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        profile.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'ME'
+                      )}
+                    </span>
+                    <span className="photo-badge"><PhotoIcon busy={uploadingAvatar} /></span>
+                  </label>
+                  <label htmlFor="profile-photo" className="photo-words">
+                    {uploadingAvatar ? 'Uploading' : profile.avatar_url ? 'Change photo' : 'Add a photo'}
+                  </label>
                   </div>
                 </div>
 

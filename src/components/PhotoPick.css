@@ -1,0 +1,11 @@
+.photo-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.photo-tap { cursor: pointer; }
+.photo-badge { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: #0B1238; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s, transform .2s; }
+.photo-tap:hover .photo-badge, .photo-badge:hover { background: #1E2F86; transform: scale(1.06); }
+.photo-words { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 1.5px solid #0B1238; border-radius: 12px; background: #fff; color: #0B1238; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+.photo-words:hover { background: #E2FCF0; }
+.photo-input:disabled ~ .photo-tap, .photo-input:disabled ~ .photo-words, .photo-input:disabled ~ .photo-badge { cursor: progress; }
+.photo-input:focus-visible ~ .photo-words, .photo-input:focus-visible ~ .photo-tap .photo-badge, .photo-input:focus-visible ~ .photo-badge { outline: 3px solid #1E2F86; outline-offset: 3px; }
+.photo-spin { width: 18px; height: 18px; box-sizing: border-box; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: photo-spin .8s linear infinite; }
+@keyframes photo-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .photo-spin { animation-duration: 3s; } .photo-badge { transition: none; } }

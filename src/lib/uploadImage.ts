@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { plain } from './plain';
 
 /** Phone photos can be 8 MB and lie on their side. This turns them upright and makes them small enough for a weak network. */
 const lighter = async (file: File): Promise<File> => {
@@ -20,6 +21,7 @@ const lighter = async (file: File): Promise<File> => {
 export const uploadImage = async (file: File, folder: string = 'general'): Promise<string> => {
   try {
     file = await lighter(file);
+    if (/^image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) throw new Error('We couldn’t open that photo. Try a JPG or PNG.'); // most browsers can't show these
     const fileExt = file.name.split('.').pop();
     const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
     const filePath = `${folder}/${fileName}`;
@@ -39,6 +41,6 @@ export const uploadImage = async (file: File, folder: string = 'general'): Promi
     return data.publicUrl;
   } catch (error: any) {
     console.error('Error uploading image: ', error.message);
-    throw new Error('Failed to upload image. Please try again.');
+    throw new Error(plain(error, 'That didn’t upload. Try again.'));
   }
 };

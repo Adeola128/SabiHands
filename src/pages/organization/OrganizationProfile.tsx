@@ -6,6 +6,8 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useProfileCompleteness } from '../../hooks/useProfileCompleteness';
 import { uploadImage } from '../../lib/uploadImage';
+import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
+import { plain } from '../../lib/plain';
 import ProfileCompletenessPrompt from '../../components/ProfileCompletenessPrompt';
 import LoadingScreen from '../../components/LoadingScreen';
 import './OrganizationProfile.css';
@@ -79,33 +81,20 @@ const OrganizationProfile: React.FC = () => {
     fetchOrg();
   }, [user]);
 
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !e.target.files[0] || !user) return;
-    setUploadingLogo(true);
+  const savePicture = async (file: File, field: 'logo_url' | 'cover_url') => {
+    if (!user) return;
+    const [busy, done] = field === 'logo_url' ? [setUploadingLogo, 'Logo saved'] as const : [setUploadingCover, 'Cover saved'] as const;
+    busy(true);
     try {
-      const url = await uploadImage(e.target.files[0], 'org-logos');
-      const { error } = await supabase.from('organizations').update({ logo_url: url }).eq('user_id', user.id);
-      if (!error) setOrg((prev: any) => ({ ...prev, logo_url: url }));
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Failed to upload logo.');
+      const url = await uploadImage(file, field === 'logo_url' ? 'org-logos' : 'org-covers');
+      const { error } = await supabase.from('organizations').update({ [field]: url }).eq('user_id', user.id);
+      if (error) throw error;
+      setOrg((prev: any) => ({ ...prev, [field]: url }));
+      toast.success(done);
+    } catch (err) {
+      toast.error(plain(err, 'We couldn’t save that picture. Try again.'));
     } finally {
-      setUploadingLogo(false);
-    }
-  };
-
-  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !e.target.files[0] || !user) return;
-    setUploadingCover(true);
-    try {
-      const url = await uploadImage(e.target.files[0], 'org-covers');
-      const { error } = await supabase.from('organizations').update({ cover_url: url }).eq('user_id', user.id);
-      if (!error) setOrg((prev: any) => ({ ...prev, cover_url: url }));
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Failed to upload cover picture.');
-    } finally {
-      setUploadingCover(false);
+      busy(false);
     }
   };
 
@@ -130,12 +119,8 @@ const OrganizationProfile: React.FC = () => {
       <div className="public-hero-card">
         {/* Cover Photo Area */}
         <div className="public-cover-area" style={{ backgroundImage: `url(${org?.cover_url || '/images/redesign/cover.svg'})` }}>
-          {uploadingCover && <div className="uploading-overlay">Uploading...</div>}
-          <label className="image-edit-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            <span>Edit Cover</span>
-            <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploadingCover} hidden />
-          </label>
+          <PhotoInput id="org-cover" label="Change your cover picture" busy={uploadingCover} onFile={(file) => savePicture(file, 'cover_url')} />
+          <label htmlFor="org-cover" className="photo-words" style={{ position: 'absolute', top: '16px', right: '16px', border: 0 }}><PhotoIcon busy={uploadingCover} />{uploadingCover ? 'Uploading' : 'Change cover'}</label>
         </div>
         
         {/* Body Content */}
@@ -153,13 +138,13 @@ const OrganizationProfile: React.FC = () => {
               </div>
             )}
             
-            <label className="avatar-edit-overlay">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" style={{ marginBottom: '4px' }}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-              <span>{uploadingLogo ? '...' : 'Upload Logo'}</span>
-              <input type="file" accept="image/*" onChange={handleLogoUpload} disabled={uploadingLogo} hidden />
-            </label>
           </div>
           
+          <div style={{ marginTop: '12px' }}>
+            <PhotoInput id="org-logo" label={org?.logo_url ? 'Change your logo' : 'Add your logo'} busy={uploadingLogo} onFile={(file) => savePicture(file, 'logo_url')} />
+            <label htmlFor="org-logo" className="photo-words"><PhotoIcon busy={uploadingLogo} />{uploadingLogo ? 'Uploading' : org?.logo_url ? 'Change logo' : 'Add your logo'}</label>
+          </div>
+
           <div className="public-header-details">
             <div>
               <h1 className="public-org-name">
