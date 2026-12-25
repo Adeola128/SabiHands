@@ -488,6 +488,22 @@
   line-height: 1.6;
 }
 
+.field :is(input, textarea)[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.file-drop.gap {
+  border-color: #b42318;
+}
+
+.field-gap {
+  margin: 8px 0 0;
+  color: #a11b1b;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
 .consent.ask input {
   outline: 3px solid #b42318;
   outline-offset: 2px;

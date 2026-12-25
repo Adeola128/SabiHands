@@ -98,6 +98,17 @@ const ApplyGig: React.FC = () => {
   const [problem, setProblem] = useState<Error | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [askToAgree, setAskToAgree] = useState(false);
+  // What the organisation asked for and hasn't got yet, in the order it appears on the page
+  const [tried, setTried] = useState(false);
+  const org = gig?.organizations?.name || 'The organisation';
+  const gaps: Record<string, string> = {};
+  if (gig?.pitch_requirement === 'required' && !pitch.trim()) gaps['f-why'] = 'Write a sentence or two here.';
+  if (gig?.portfolio_requirement === 'required' && !portfolio.trim()) gaps['f-portfolio'] = `${org} asked for a link to your work.`;
+  if (gig?.linkedin_requirement === 'required' && !linkedin.trim()) gaps['f-linkedin'] = `${org} asked for your LinkedIn link.`;
+  if (gig?.resume_requirement === 'required' && !selectedFile) gaps['f-file'] = `${org} asked for your CV. Add it here.`;
+  questions.forEach((q) => { if (q.is_required && !answers[q.id]?.trim()) gaps[`f-q-${q.id}`] = `${org} needs an answer to this.`; });
+  const missing = (field: string) => tried && gaps[field] ? <p id={`${field}-gap`} className="field-gap">{gaps[field]}</p> : null;
+  const mark = (field: string) => (tried && gaps[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-gap` } : {});
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSelectedFile(e.target.files[0]);
@@ -107,10 +118,14 @@ const ApplyGig: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !gig?.id) return;
-    // Nobody's details go to an organisation without a clear yes
-    if (!agreed) {
-      setAskToAgree(true);
-      document.getElementById('f-consent')?.focus();
+    // Nobody's details go to an organisation without a clear yes, or without what it asked for
+    const first = Object.keys(gaps)[0] ?? (agreed ? '' : 'f-consent');
+    if (first) {
+      setTried(true);
+      setAskToAgree(!agreed);
+      const field = document.getElementById(first);
+      field?.focus({ preventScroll: true });
+      field?.closest('.field, .consent')?.scrollIntoView({ block: 'center' });
       return;
     }
     setIsSubmitting(true);
@@ -250,6 +265,7 @@ const ApplyGig: React.FC = () => {
                       </label>
                       <textarea 
                         id="f-why" 
+                        {...mark('f-why')}
                         maxLength={500} 
                         placeholder="A couple of sentences is plenty." 
                         required={gig?.pitch_requirement === 'required'}
@@ -257,6 +273,7 @@ const ApplyGig: React.FC = () => {
                         onChange={(e) => setPitch(e.target.value)}
                       ></textarea>
                       <div className="char-count">{pitch.length}/500</div>
+                      {missing('f-why')}
                     </div>
                   </div>
                 )}
@@ -274,12 +291,14 @@ const ApplyGig: React.FC = () => {
                         <input 
                           type="url" 
                           id="f-portfolio" 
+                          {...mark('f-portfolio')}
                           placeholder="https://..." 
                           value={portfolio}
                           onChange={(e) => setPortfolio(e.target.value)}
                           required={gig?.portfolio_requirement === 'required'}
                         />
                         <p className="help">A link to anything you've built, written, or created.</p>
+                        {missing('f-portfolio')}
                       </div>
                     )}
                     
@@ -292,11 +311,13 @@ const ApplyGig: React.FC = () => {
                         <input 
                           type="url" 
                           id="f-linkedin" 
+                          {...mark('f-linkedin')}
                           placeholder="https://linkedin.com/in/..." 
                           value={linkedin}
                           onChange={(e) => setLinkedin(e.target.value)}
                           required={gig?.linkedin_requirement === 'required'}
                         />
+                        {missing('f-linkedin')}
                       </div>
                     )}
 
@@ -309,7 +330,7 @@ const ApplyGig: React.FC = () => {
                         
                         {!selectedFile ? (
                           <label 
-                            className={`file-drop ${isDragging ? 'dragging' : ''}`}
+                            className={`file-drop ${isDragging ? 'dragging' : ''}${tried && gaps['f-file'] ? ' gap' : ''}`}
                             onDragOver={handleDragOver}
                             onDragLeave={handleDragLeave}
                             onDrop={handleDrop}
@@ -317,6 +338,7 @@ const ApplyGig: React.FC = () => {
                             <input 
                               type="file" 
                               id="f-file" 
+                              {...mark('f-file')}
                               accept=".pdf,.doc,.docx"
                               onChange={handleFileChange}
                             />
@@ -337,6 +359,7 @@ const ApplyGig: React.FC = () => {
                             </button>
                           </div>
                         )}
+                        {missing('f-file')}
                       </div>
                     )}
                   </div>
@@ -347,17 +370,20 @@ const ApplyGig: React.FC = () => {
                     <div className="fieldset-title">Organisation Questions</div>
                     {questions.map((q) => (
                       <div className="field" key={q.id}>
-                        <label>
+                        <label htmlFor={`f-q-${q.id}`}>
                           {q.question_text}
                           {!q.is_required && <span className="optional">Optional</span>}
                         </label>
                         <input 
                           type="text" 
+                          id={`f-q-${q.id}`}
+                          {...mark(`f-q-${q.id}`)}
                           placeholder="Your answer..." 
                           value={answers[q.id] || ''} 
                           onChange={e => setAnswers(prev => ({ ...prev, [q.id]: e.target.value }))} 
                           required={q.is_required} 
                         />
+                        {missing(`f-q-${q.id}`)}
                       </div>
                     ))}
                   </div>
