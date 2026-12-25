@@ -29,7 +29,7 @@
 @container (max-width: 760px) {
   .ac .r-full:not(.r-navy) .r-so .r-door img { transform: translateX(-50%) scale(1.06); }
   .ac .r-side .sf { display: none; }
-  .ac .r-side.r-so .r-say { font-size: min(25px, 6.3cqw); }
+  .ac .r-side.r-so .r-say { font-size: min(25px, 6.3cqw); max-width: 41%; }
   .ac .r-side.r-so .r-door { height: 410px; }
   .sf-line { position: sticky; top: 8px; z-index: 8; display: flex; gap: 11px; align-items: center; margin: 0 -6px 18px; padding: 10px 13px; border: 2px solid #0b1238; border-radius: 20px; background: #fff; box-shadow: 0 10px 22px rgb(11 18 56 / 0.12); }
   .sf-line .sf-face { width: 42px; height: 42px; font-size: 15px; }
