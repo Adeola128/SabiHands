@@ -5,6 +5,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useDraft } from '../../lib/draft';
 import Unsaved from '../../components/Unsaved';
+import CvLink from '../../components/CvLink';
+import { cvName, removeCv, uploadCv } from '../../lib/cv';
 import { uploadImage } from '../../lib/uploadImage';
 import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
 import { NIGERIA_STATES } from '../../utils/constants';
@@ -179,6 +181,8 @@ const EditProfile: React.FC = () => {
       const now = { ...profile, skills: finalSkills, slug: tidyAddress(profile.slug) || saved?.slug || '' };
       setProfile(now);
       setSaved(now);
+      // A CV they took off is deleted, not just hidden
+      if (saved?.resume_url && saved.resume_url !== profile.resume_url) void removeCv(saved.resume_url);
       forget();
       toast.success('Saved');
     }
@@ -382,27 +386,28 @@ const EditProfile: React.FC = () => {
                   </div>
                   
                   <div className="premium-form-group">
-                    <label className="premium-label">Resume Upload (PDF/DOC)</label>
+                    <label className="premium-label">Your CV (PDF or Word, up to 5 MB)</label>
                     {profile.resume_url ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: '1px solid #D6E8DF', borderRadius: '8px', backgroundColor: 'var(--white)' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        <a href={profile.resume_url} target="_blank" rel="noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--purple-600)', textDecoration: 'none', flex: 1 }}>View Uploaded Resume</a>
+                        <CvLink address={profile.resume_url} style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: '15px', fontWeight: 700, color: '#0B1238', textDecoration: 'underline', textUnderlineOffset: '3px', overflowWrap: 'anywhere' }}>{cvName(profile.resume_url)}</CvLink>
                         <button type="button" onClick={() => setProfile(prev => ({ ...prev, resume_url: '' }))} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 500, fontSize: '13px' }}>Remove</button>
                       </div>
                     ) : (
                       <label style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', padding: '10px 16px', backgroundColor: 'var(--white)', border: '1.5px dashed #B4D2C5', borderRadius: '8px', fontWeight: 600, fontSize: '14px', cursor: 'pointer', color: 'var(--ink)' }}>
-                        {uploadingResume ? 'Uploading...' : 'Upload Resume'}
+                        {uploadingResume ? 'Adding it' : 'Add your CV'}
                         <input type="file" accept=".pdf,.doc,.docx" style={{ display: 'none' }} onChange={async (e) => {
                           if (e.target.files && e.target.files[0]) {
                             setUploadingResume(true);
                             try {
-                              const url = await uploadImage(e.target.files[0], 'volunteer-resumes');
+                              const url = await uploadCv(user!.id, e.target.files[0]);
                               setProfile(prev => ({ ...prev, resume_url: url }));
                             } catch (err: any) { toast.error(plain(err)); } finally { setUploadingResume(false); }
                           }
                         }} disabled={uploadingResume} />
                       </label>
                     )}
+                    <p style={{ margin: '8px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#3B4468' }}>Only you and the Ralvo team can open it. Organisations see the CV you add when you apply.</p>
                   </div>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import CvLink from '../../components/CvLink';
 import React, { useState, useEffect } from 'react';
 import { plain } from '../../lib/plain';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -272,11 +273,11 @@ const ReviewApplicants: React.FC = () => {
 
                         {(a.cv_url || a.resume_url || a.linkedin_url || a.portfolio_url) && (
                           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '16px' : '0', borderTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '1px dashed #D6E8DF' : 'none' }}>
-                            {(a.cv_url || a.resume_url) && (
-                              <a href={a.cv_url || a.resume_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--purple-700)', backgroundColor: 'var(--purple-50)', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid var(--purple-200)' }}>
+                            {(a.cv_url || a.resume_url) && a.status !== 'withdrawn' && (
+                              <CvLink address={a.resume_url || a.cv_url} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--purple-700)', backgroundColor: 'var(--purple-50)', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid var(--purple-200)' }}>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                Resume/CV
-                              </a>
+                                Open their CV
+                              </CvLink>
                             )}
                             {a.linkedin_url && (
                               <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: '#0B1238', backgroundColor: '#E2FCF0', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid #E2FCF0' }}>

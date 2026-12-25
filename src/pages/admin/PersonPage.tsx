@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import CvLink from '../../components/CvLink';
+import { cvName } from '../../lib/cv';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { act, adminCall, ago, day, dayTime, downloadPerson, many, useAdmin } from '../../lib/admin';
@@ -104,7 +106,7 @@ const PersonPage: React.FC = () => {
             <Card title="Profile" end={<Tag of={one.profile_done ? 'done' : 'pending'}>{one.profile_done ? 'Finished' : 'Not finished'}</Tag>}>
               <Facts rows={[
                 ['Headline', v.headline], ['About', v.bio], ['Cares about', v.interests?.join(', ')], ['Skills', v.skills?.join(', ')], ['Education', v.education],
-                ['Why they volunteer', v.motivation], ['Free', v.pref_availability], ['LinkedIn', site(v.linkedin_url)], ['Portfolio', site(v.portfolio_url)],
+                ['Why they volunteer', v.motivation], ['Free', v.pref_availability], ['CV', v.resume_url && <CvLink address={v.resume_url} style={{ textDecoration: 'underline', overflowWrap: 'anywhere' }}>{cvName(v.resume_url)}</CvLink>], ['LinkedIn', site(v.linkedin_url)], ['Portfolio', site(v.portfolio_url)],
               ]} />
             </Card>
           )}

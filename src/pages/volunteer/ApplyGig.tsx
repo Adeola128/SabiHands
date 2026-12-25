@@ -7,7 +7,7 @@ import { idOrSlug } from '../../lib/ids';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDraft } from '../../lib/draft';
-import { uploadImage } from '../../lib/uploadImage';
+import { cvProblem, uploadCv } from '../../lib/cv';
 import { toast } from 'react-hot-toast';
 import LoadingScreen from '../../components/LoadingScreen';
 import './ApplyGig.css';
@@ -87,12 +87,18 @@ const ApplyGig: React.FC = () => {
     setIsDragging(false);
   };
 
+  const [wrongFile, setWrongFile] = useState('');
+  const pickCv = (file?: File) => {
+    if (!file) return;
+    const wrong = cvProblem(file);
+    setWrongFile(wrong);
+    if (!wrong) setSelectedFile(file);
+  };
+
   const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      setSelectedFile(e.dataTransfer.files[0]);
-    }
+    pickCv(e.dataTransfer.files?.[0]);
   };
 
   const [problem, setProblem] = useState<Error | null>(null);
@@ -110,9 +116,8 @@ const ApplyGig: React.FC = () => {
   const missing = (field: string) => tried && gaps[field] ? <p id={`${field}-gap`} className="field-gap">{gaps[field]}</p> : null;
   const mark = (field: string) => (tried && gaps[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-gap` } : {});
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
-    }
+    pickCv(e.target.files?.[0]);
+    e.target.value = '';
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -134,7 +139,7 @@ const ApplyGig: React.FC = () => {
     try {
       let cv_url = null;
       if (selectedFile) {
-        if (sentFile.current?.file !== selectedFile) sentFile.current = { file: selectedFile, url: await uploadImage(selectedFile, 'resumes') };
+        if (sentFile.current?.file !== selectedFile) sentFile.current = { file: selectedFile, url: await uploadCv(user.id, selectedFile) };
         cv_url = sentFile.current.url;
       }
 
@@ -343,7 +348,7 @@ const ApplyGig: React.FC = () => {
                               onChange={handleFileChange}
                             />
                             <div className="fd-text">Click to upload or drag & drop</div>
-                            <div className="fd-sub">PDF or DOCX, up to 5MB</div>
+                            <div className="fd-sub">PDF or Word, up to 5 MB</div>
                           </label>
                         ) : (
                           <div className="file-selected">
@@ -359,7 +364,8 @@ const ApplyGig: React.FC = () => {
                             </button>
                           </div>
                         )}
-                        {missing('f-file')}
+                        {wrongFile ? <p className="field-gap" role="alert">{wrongFile}</p> : missing('f-file')}
+                        <p className="help">Only {gig.organizations?.name || 'this organisation'}, you and the Ralvo team can open it.</p>
                       </div>
                     )}
                   </div>
