@@ -7,6 +7,7 @@ import { plain } from '../../lib/plain';
 import Unsaved from '../../components/Unsaved';
 import { uploadImage } from '../../lib/uploadImage';
 import { NIGERIA_STATES } from '../../utils/constants';
+import { myOrganisation } from '../../lib/myOrg';
 import LoadingScreen from '../../components/LoadingScreen';
 
 const OrgSettings: React.FC = () => {
@@ -39,11 +40,7 @@ const OrgSettings: React.FC = () => {
     if (!user) return;
     
     const fetchOrg = async () => {
-      const { data, error } = await supabase
-        .from('organizations')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      const { data, error } = await myOrganisation();
       if (error) return; // the page says it didn’t load: an empty form here could wipe the page
 
       if (data) {
@@ -278,6 +275,7 @@ const OrgSettings: React.FC = () => {
 
               {activeTab === 'contact' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#3B4468' }}>Only you and the Ralvo team see your email and phone. Volunteers reach you through Messages. Your website and state show on your public page.</p>
                   <div className="grid-2col" style={{ gap: '24px' }}>
                     <div className="premium-form-group">
                       <label className="premium-label">Contact Email</label>

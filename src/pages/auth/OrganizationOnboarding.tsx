@@ -10,6 +10,7 @@ import { checkOrgName } from '../../redesign/validation';
 import { plain } from '../../lib/plain';
 import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
+import { myOrganisation } from '../../lib/myOrg';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
 // `value` is what is saved. Only change `label`.
@@ -59,7 +60,7 @@ const OrganizationOnboarding: React.FC = () => {
     if (!userId) return;
     let old = false;
     setFailed(false);
-    void supabase.from('organizations').select('name, slug, location, focus_area, org_type, cac_number').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+    void myOrganisation().then(({ data, error }) => {
       if (old) return;
       if (error) return setFailed(true);
       if (data?.location || data?.focus_area) {
@@ -91,8 +92,7 @@ const OrganizationOnboarding: React.FC = () => {
     setProblem('');
     setBusy(true);
     try {
-      const { error } = await supabase.from('organizations').upsert(
-        {
+      const details = {
           user_id: user.id,
           name: name.trim() || 'Organisation',
           ...(!saved?.slug && { slug: await freeSlug(user.id) }),
@@ -101,9 +101,15 @@ const OrganizationOnboarding: React.FC = () => {
           ...(focus && { focus_area: focus }),
           ...(type && { org_type: type }),
           ...(cac.trim() && { cac_number: cac.trim() }),
-        },
-        { onConflict: 'user_id' },
-      );
+        };
+      // Changed if it's there, added if it isn't. "Add or change" in one step isn't allowed for the private details.
+      const change = () => supabase.from('organizations').update(details).eq('user_id', user.id).select('id');
+      const { data: changed, error: failed } = await change();
+      let error = failed;
+      if (!error && !changed?.length) {
+        ({ error } = await supabase.from('organizations').insert(details));
+        if (error?.code === '23505' && !/slug/.test(error.message)) ({ error } = await change()); // already added by the first tap
+      }
       if (error) throw error;
       await supabase.auth.updateUser({ data: { onboarding_complete: true } });
       navigate('/dashboard/org', { replace: true });

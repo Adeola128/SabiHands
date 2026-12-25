@@ -9,6 +9,7 @@ import OnboardingChecklist from '../../components/dashboard/OnboardingChecklist'
 import NextStep from '../../components/NextStep';
 import { orgStep } from '../../lib/nextStep';
 import type { Step } from '../../lib/nextStep';
+import { myOrganisation } from '../../lib/myOrg';
 import { isOver } from '../../lib/gigs';
 
 const OrgDashboard: React.FC = () => {
@@ -25,11 +26,7 @@ const OrgDashboard: React.FC = () => {
     const fetchDashboard = async () => {
       if (!user) return;
       
-      const { data: orgData } = await supabase
-        .from('organizations')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      const { data: orgData } = await myOrganisation();
         
       if (!orgData) return;
       setOrg(orgData);

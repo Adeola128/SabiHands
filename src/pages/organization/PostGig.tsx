@@ -14,6 +14,7 @@ import { clearKeptGig, fromGigRow, hasContent, keepGig, readKeptGig, type GigFor
 import { BriefFields } from '../../components/gig/BriefFields';
 import LoadingScreen from '../../components/LoadingScreen';
 import VerifyNotice from '../../components/VerifyNotice';
+import { myOrganisation } from '../../lib/myOrg';
 import './PostGig.css';
 
 type Step = 1 | 2 | 3 | 4;
@@ -48,7 +49,7 @@ const PostGig: React.FC = () => {
 
   useEffect(() => {
     if (!user) return;
-    void supabase.from('organizations').select('id, name, verification_status, cac_number').eq('user_id', user.id).maybeSingle()
+    void myOrganisation()
       .then(({ data }) => setOrg(data as typeof org));
   }, [user]);
 

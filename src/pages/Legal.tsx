@@ -49,7 +49,7 @@ const Privacy = () => (
     <p>We collect information you provide directly to us when you create an account, apply for a gig, or issue a certificate.</p>
     <ul>
       <li><strong>Volunteers:</strong> Name, email, skills, and gig history.</li>
-      <li><strong>Organisations:</strong> Organisation name, CAC number, contact details, and payment information.</li>
+      <li><strong>Organisations:</strong> Organisation name, CAC number, contact details, and payment information. We never show an organisation’s contact email, phone or CAC number to other people.</li>
       <li><strong>Your CV, if you add one:</strong> Only you, the organisations you apply to with it, and the Ralvo team can open it.</li>
       <li><strong>When you ask for help:</strong> What you write, any picture you add, the page and gig it is about, what went wrong, and the type of phone or computer you use. Only the Ralvo team can read it.</li>
     </ul>

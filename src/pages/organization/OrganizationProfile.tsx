@@ -10,6 +10,7 @@ import { PhotoInput, PhotoIcon } from '../../components/PhotoPick';
 import { plain } from '../../lib/plain';
 import ProfileCompletenessPrompt from '../../components/ProfileCompletenessPrompt';
 import LoadingScreen from '../../components/LoadingScreen';
+import { myOrganisation } from '../../lib/myOrg';
 import './OrganizationProfile.css';
 
 const OrganizationProfile: React.FC = () => {
@@ -26,11 +27,7 @@ const OrganizationProfile: React.FC = () => {
     if (!user) return;
     
     const fetchOrg = async () => {
-      const { data } = await supabase
-        .from('organizations')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      const { data } = await myOrganisation();
         
       if (data) {
         setOrg(data);
