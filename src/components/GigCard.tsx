@@ -21,10 +21,7 @@ const GigCard: React.FC<GigCardProps> = ({ gig, userRole = 'volunteer', layout =
   const places = placesLeft(gig.volunteers_needed, gig.taken);
   const org = gig.organizations;
 
-  const reasons: string[] = [
-    gig.locationFit && !remote ? `It’s in ${gig.location}` : '',
-    gig.matchedSkills?.length ? `Uses your skills: ${gig.matchedSkills.join(', ')}` : '',
-  ].filter(Boolean);
+  const reasons: string[] = gig.fit?.reasons ?? [];
 
   const action = applied ? (
     <Link to={details} className="gig-action" style={{ background: 'none', color: 'var(--ink)', border: '1.5px solid #D6E8DF', boxShadow: 'none', ...(isGrid && { width: '100%' }) }}>
@@ -87,7 +84,7 @@ const GigCard: React.FC<GigCardProps> = ({ gig, userRole = 'volunteer', layout =
         </div>
 
         {reasons.length > 0 && (
-          <ul style={{ listStyle: 'none', margin: '0 0 14px', padding: 0, display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px', color: 'var(--ink)' }}>
+          <ul style={{ listStyle: 'none', margin: '0 0 14px', padding: 0, display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>
             {reasons.map((reason) => (
               <li key={reason} style={{ display: 'flex', gap: '7px', alignItems: 'flex-start' }}>
                 <Check size={14} strokeWidth={3} color="#0B7A4B" style={{ marginTop: '2px', flexShrink: 0 }} /> {reason}

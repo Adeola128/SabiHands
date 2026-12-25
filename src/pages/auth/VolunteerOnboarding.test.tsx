@@ -24,7 +24,7 @@ vi.mock('../../lib/supabase', () => ({
       insert: mockInsert,
       upsert: mockKeep,
       update: (row: object) => ({ eq: (_: string, id: string) => mockUpdate(row, id) }),
-      select: () => ({ eq: () => ({ maybeSingle: mockRow }) }),
+      select: () => ({ eq: () => ({ maybeSingle: mockRow, order: () => ({ limit: () => Promise.resolve({ data: [{ id: 'g1', title: 'Teach road safety', category: 'Road safety', location: 'Kano', status: 'published', date_start: '2099-01-10T09:00:00Z' }] }) }) }) }),
     }),
     auth: {
       updateUser: vi.fn().mockResolvedValue({ data: { user: {} }, error: null })
@@ -76,6 +76,9 @@ describe('VolunteerOnboarding', () => {
       ),
     );
     await waitFor(() => expect(mockKeep).toHaveBeenCalledWith({ user_id: 'test-user-id', doing: 'NYSC corps member', heard: 'Radio, in Ibadan' }, { onConflict: 'user_id' }));
+    // What it all came to
+    expect(await screen.findByRole('heading', { name: 'Picked for you' })).toBeInTheDocument();
+    expect(screen.getByText('You care about road safety')).toBeInTheDocument();
   });
 
   it('says so when saving fails, and lets them try again', async () => {

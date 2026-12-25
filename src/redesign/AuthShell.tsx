@@ -33,11 +33,13 @@ interface ShellProps {
   welcome?: boolean;
   back?: { to: string; label: string };
   aside?: React.ReactNode;
+  /** What their answers are making. It sits in front of the door. */
+  sofar?: React.ReactNode;
   children: React.ReactNode;
 }
 
 /** The frame round every account screen: a door on one side, the form on the other. */
-export const AuthShell: React.FC<ShellProps> = ({ say, person, open = 0, navy, welcome, back, aside, children }) => {
+export const AuthShell: React.FC<ShellProps> = ({ say, person, open = 0, navy, welcome, back, aside, sofar, children }) => {
   // Braces matter: newer Chrome returns a promise from scrollTo, and React would treat it as a cleanup
   useEffect(() => {
     window.scrollTo?.(0, 0);
@@ -45,12 +47,13 @@ export const AuthShell: React.FC<ShellProps> = ({ say, person, open = 0, navy, w
   return (
     <div className="ac">
       <main className={`r-v r-fv r-on${navy ? ' r-navy' : ''}${welcome ? ' r-full' : ''}`}>
-        <div className="r-side">
+        <div className={`r-side${sofar ? ' r-so' : ''}`}>
           <Link to="/">
             <Logo tone={navy ? 'light' : 'navy'} height={36} />
           </Link>
           <p className="r-say">{say}</p>
           <Door person={person} open={welcome ? undefined : open} />
+          {sofar}
         </div>
         <div className="r-main">
           {(back || aside) && (

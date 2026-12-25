@@ -13,7 +13,8 @@ import Stuck from '../../components/Stuck';
 import { myOrganisation } from '../../lib/myOrg';
 import { Pick, usePick } from '../../components/Pick';
 import Place from '../../components/Place';
-import { CAUSES, HEARD, NEEDS, ORG_TYPES, joinPlace } from '../../lib/choices';
+import { CAUSES, HEARD, NEEDS, ORG_TYPES, inWords, joinPlace } from '../../lib/choices';
+import { SoFar, SoFarLine } from '../../components/SoFar';
 import { keepJoining } from '../../lib/joining';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
@@ -71,6 +72,9 @@ const OrganizationOnboarding: React.FC = () => {
     return () => { old = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the setters never change
   }, [userId, tries, navigate]);
+
+  // Every step starts at its question
+  useEffect(() => { window.scrollTo?.(0, 0); }, [step]);
 
   const freeSlug = async (userId: string) => {
     const base = generateSlug(name || 'Organisation');
@@ -132,8 +136,16 @@ const OrganizationOnboarding: React.FC = () => {
   if (failed) return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
   if (user && saved === undefined) return <LoadingScreen cover message="Opening Ralvo" />;
 
+  const card = {
+    title: 'Your page so far', name: name.trim() || 'Your organisation', under: location, underEmpty: 'Where you are', of: 7,
+    done: [name.trim(), location, type.all.length, work.all.length, cac.trim()].filter(Boolean).length,
+    parts: [{ empty: 'What kind you are', said: inWords(type.all, ORG_TYPES) }, { empty: 'What you work on', said: inWords(work.all, CAUSES) }, { empty: 'Checked by Ralvo', said: cac.trim() ? ['CAC number added'] : [] }],
+    foot: <><b>Volunteers read this</b> before they apply</>,
+  };
+
   return (
-    <AuthShell say="You’re in." person="ngo" navy welcome>
+    <AuthShell say="Build your page." person="ngo" navy welcome sofar={<SoFar {...card} />}>
+      <SoFarLine {...card} />
       <form onSubmit={next} key={step} noValidate>
         <p className="r-count">
           Step {step} of {STEPS}

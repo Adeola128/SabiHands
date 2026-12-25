@@ -41,7 +41,10 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'orgName', x.org, 'location', x.location, 'dateStart', x.date_start) ORDER BY x.fits DESC, x.date_start), '[]') FROM (
     SELECT g.id, g.title, o.name AS org, g.location, g.date_start,
       (CASE WHEN EXISTS (SELECT 1 FROM unnest(v.interests) c WHERE public.topic_of(c) = public.topic_of(g.category)) THEN 1 ELSE 0 END)
-      + (CASE WHEN public.state_of(g.location) = public.state_of(v.location) OR (length(split_part(coalesce(v.location, ''), ',', 1)) > 2 AND g.location ILIKE '%' || split_part(v.location, ',', 1) || '%') THEN 1 ELSE 0 END) AS fits
+      + (CASE WHEN public.state_of(g.location) = public.state_of(v.location) OR (length(split_part(coalesce(v.location, ''), ',', 1)) > 2 AND g.location ILIKE '%' || split_part(v.location, ',', 1) || '%') THEN 1 ELSE 0 END)
+      -- The way and the days they said, as a smaller push
+      + (CASE WHEN v.pref_work_mode = 'remote' THEN CASE WHEN lower(trim(g.location)) = 'remote' THEN 0.5 ELSE -0.5 END WHEN v.pref_work_mode = 'in_person' AND lower(trim(g.location)) = 'remote' THEN -0.5 ELSE 0 END)
+      + (CASE WHEN (v.pref_availability = 'weekends') AND extract(isodow FROM g.date_start AT TIME ZONE 'Africa/Lagos') >= 6 OR v.pref_availability = 'weekdays' AND extract(isodow FROM g.date_start AT TIME ZONE 'Africa/Lagos') < 6 THEN 0.5 ELSE 0 END) AS fits
     FROM public.gigs g JOIN public.organizations o ON o.id = g.organization_id LEFT JOIN public.volunteer_profiles v ON v.user_id = person
     WHERE g.status = 'published' AND g.date_start > now() AND g.created_at > opened_after AND NOT EXISTS (SELECT 1 FROM public.applications a WHERE a.gig_id = g.id AND a.volunteer_id = person)
       AND (g.volunteers_needed IS NULL OR g.volunteers_needed > (SELECT count(*) FROM public.applications a WHERE a.gig_id = g.id AND a.status = 'accepted'))

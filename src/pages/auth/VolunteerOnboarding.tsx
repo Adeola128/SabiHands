@@ -10,17 +10,24 @@ import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
 import { Pick, usePick } from '../../components/Pick';
 import Place from '../../components/Place';
-import { CAUSES, DAYS, DOING, GOALS, HEARD, MODES, SKILLS, joinPlace, splitPlace } from '../../lib/choices';
+import { CAUSES, DAYS, DOING, GOALS, HEARD, MODES, SKILLS, inWords, joinPlace, splitPlace } from '../../lib/choices';
 import { keepJoining } from '../../lib/joining';
+import { SoFar, SoFarLine } from '../../components/SoFar';
+import { fitOf, isPicked } from '../../lib/fit';
+import { isOver } from '../../lib/gigs';
+import { coverFor } from '../../redesign/helpers';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
+const GIGS = 'Picks your gigs';
+const PROFILE = 'Goes on your profile';
 const STEPS = [
-  { title: 'What brings you to Ralvo?', sub: 'Pick any that fit.' },
-  { title: 'What do you care about?', sub: 'Pick any that fit. We’ll use them to match you with gigs.' },
-  { title: 'What can you help with?', sub: 'Pick skills you have, or want to build. Add your own too.' },
-  { title: 'Where and when?', sub: 'So we show you gigs you can get to.' },
-  { title: 'Last two, about you', sub: 'Only the Ralvo team sees these. They help us make Ralvo better.' },
+  { title: 'What brings you to Ralvo?', sub: 'Pick any that fit.', uses: [GIGS] },
+  { title: 'What do you care about?', sub: 'Pick any that fit.', uses: [GIGS, PROFILE] },
+  { title: 'What can you help with?', sub: 'Pick skills you have, or want to build. Add your own too.', uses: [GIGS, PROFILE] },
+  { title: 'Where and when?', sub: 'So we show you gigs you can get to.', uses: [GIGS, PROFILE] },
+  { title: 'Last two, about you', sub: 'Only the Ralvo team sees these. They help us make Ralvo better.', uses: [] },
 ];
+const Mark: React.FC = () => <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0B7A4B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" /></svg>;
 
 const VolunteerOnboarding: React.FC = () => {
   const navigate = useNavigate();
@@ -68,6 +75,23 @@ const VolunteerOnboarding: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the setters never change
   }, [userId, tries, navigate]);
 
+  // The open gigs, so every answer shows what it does. Nothing waits for them.
+  const [gigs, setGigs] = useState<any[]>([]);
+  useEffect(() => {
+    if (!userId) return;
+    let old = false;
+    void supabase.from('gigs').select('*, organizations(name)').eq('status', 'published').order('created_at', { ascending: false }).limit(100).then(({ data }) => {
+      if (!old && data) setGigs(data.filter((gig) => gig.title?.trim() && !isOver(gig)));
+    });
+    return () => { old = true; };
+  }, [userId]);
+  const me = { primary_goals: goals.all, interests: causes.all, skills: skills.all, location, pref_work_mode: mode, pref_availability: days };
+  const fitting = gigs.map((gig) => ({ gig, ...fitOf(me, gig) })).filter((one) => isPicked(one.reasons)).sort((a, b) => b.score - a.score);
+
+  // Every step starts at its question
+  useEffect(() => { window.scrollTo?.(0, 0); }, [step]);
+
+  const [ready, setReady] = useState(false);
   const last = step === STEPS.length - 1;
   const answered = [goals.all.length, causes.all.length, skills.all.length, location || mode || days, doing.all.length || heard.all.length][step];
 
@@ -105,7 +129,8 @@ const VolunteerOnboarding: React.FC = () => {
         localStorage.removeItem('pendingGigApply');
         navigate(`/dashboard/volunteer/gigs/${pendingGig}/apply`, { replace: true });
       } else {
-        navigate('/find-me', { replace: true });
+        setReady(true);
+        window.scrollTo?.(0, 0);
       }
     } catch (error) {
       console.error('Could not save the profile', error);
@@ -124,14 +149,50 @@ const VolunteerOnboarding: React.FC = () => {
   if (failed) return <Stuck whole trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
   if (user && known === undefined) return <LoadingScreen cover message="Opening Ralvo" />;
 
+  const name = known?.full_name || user?.user_metadata?.full_name || 'You';
+  const free = [mode && mode !== 'any' && MODES.find((one) => one.value === mode)?.label, days && DAYS.find((one) => one.value === days)?.label].filter(Boolean) as string[];
+  const when = mode || days ? (free.length ? free : [MODES[0].label]) : [];
+  const card = {
+    title: 'Your profile so far', name, under: location, underEmpty: 'Where you are', of: 7,
+    done: 1 + [causes.all.length, skills.all.length, location, mode || days].filter(Boolean).length,
+    parts: [{ empty: 'What you care about', said: inWords(causes.all, CAUSES) }, { empty: 'What you can do', said: inWords(skills.all, SKILLS) }, { empty: 'When you’re free', said: when }],
+    foot: fitting.length ? <><b>{fitting.length} open {fitting.length === 1 ? 'gig fits' : 'gigs fit'} you</b> so far</> : 'Your answers pick your gigs',
+  };
+
+  if (ready) {
+    return (
+      <AuthShell say="Nicely done." person="pair" welcome sofar={<SoFar {...card} />}>
+        <div className="sf-done">
+          <h1>{fitting.length ? 'Picked for you' : 'Your profile is started'}</h1>
+          <p className="r-sub">{fitting.length ? 'From what you told us. You’ll find these on Home.' : 'We’ll use it to pick gigs for you.'}</p>
+          <SoFar {...card} />
+          {fitting.length ? (
+            <ul className="sf-gigs">
+              {fitting.slice(0, 3).map(({ gig, reasons }) => (
+                <li key={gig.id}>
+                  <img src={coverFor(gig.image_url, gig.id)} alt="" />
+                  <div><strong>{gig.title.trim()}</strong><small>{gig.organizations?.name}</small>{reasons.slice(0, 2).map((reason) => <span key={reason}><Mark />{reason}</span>)}</div>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="sf-none">No open gig fits yet. We’ll email you when a new one opens.</p>}
+          <p className="sf-left">Two things make your profile stronger: <b>a photo</b> and <b>two lines about you</b>. Add them any time in Settings.</p>
+          <button type="button" className="r-b r-pr" onClick={() => navigate('/find-me', { replace: true })}>Next</button>
+        </div>
+      </AuthShell>
+    );
+  }
+
   return (
-    <AuthShell say="You’re in." person="pair" welcome>
+    <AuthShell say="Build your profile." person="pair" welcome sofar={<SoFar {...card} />}>
+      <SoFarLine {...card} />
       <form onSubmit={next} key={step}>
         <p className="r-count">
           Step {step + 1} of {STEPS.length}
         </p>
         <h1>{STEPS[step].title}</h1>
         <p className="r-sub">{STEPS[step].sub}</p>
+        {STEPS[step].uses.length > 0 && <ul className="sf-use" aria-label="What this does">{STEPS[step].uses.map((use) => <li key={use}><Mark />{use}</li>)}</ul>}
         <Problem>{problem}</Problem>
         {step === 0 && <Pick label={STEPS[0].title} pick={goals} ask="What else brings you here?" placeholder="Type it here" />}
         {step === 1 && <Pick label={STEPS[1].title} pick={causes} ask="What else do you care about?" placeholder="Road safety" />}

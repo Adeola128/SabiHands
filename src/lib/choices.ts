@@ -6,7 +6,7 @@ const list = (...rows: Array<string | [string, string]>): Choice[] => rows.map((
 
 export const GOALS = list(
   ['Gain practical experience', 'Get experience'], ['Help my local community', 'Help my community'], ['Meet like-minded people', 'Meet people'], ['Build my professional portfolio', 'Build my portfolio'],
-  'Learn a new skill', 'Get a certificate', ['Get closer to a job', 'Get closer to a job'], ['NYSC community service', 'NYSC community service (CDS)'], ['School or course hours', 'Hours for school or a course'], 'Get a reference', 'Give back', 'Use my free time well',
+  'Learn a new skill', 'Get a certificate', ['Get closer to a job', 'Get closer to a job'], ['School or course hours', 'Hours for school or a course'], 'Get a reference', 'Give back', 'Use my free time well',
 );
 export const CAUSES = list(
   ['Education & Mentorship', 'Education'], ['Tech Empowerment', 'Tech'], ['Environment & Climate', 'Environment'], ['Health & Wellness', 'Health'], ['Poverty Alleviation', 'Poverty'], ['Arts & Culture', 'Arts and culture'],
@@ -20,12 +20,12 @@ export const SKILLS = list(
   ['Data Analysis', 'Data'], ['Building & Repairs', 'Repairs'], ['Counselling & Listening', 'Listening'],
 );
 export const DOING = list('Student', 'NYSC corps member', 'Working', 'Running my own business', 'Looking for work', 'Just finished school');
-export const HEARD = list('A friend', 'WhatsApp', 'Instagram', 'LinkedIn', 'TikTok', ['X', 'X (Twitter)'], 'Facebook', 'Google', ['School or CDS group', 'My school or CDS group'], 'An organisation', 'An event');
+export const HEARD = list('A friend', 'WhatsApp', 'Instagram', 'LinkedIn', 'TikTok', ['X', 'X (Twitter)'], 'Facebook', 'Google', ['School', 'My school'], 'An organisation', 'An event');
 export const MODES = list(['any', 'Both are fine'], ['in_person', 'In person'], ['remote', 'From home']);
 export const DAYS = list(['any', 'Any day'], ['weekdays', 'Weekdays'], ['weekends', 'Weekends']);
 
 export const ORG_TYPES = list(
-  'NGO', ['Community Initiative', 'Community group'], 'Foundation', ['Faith Group', 'Church, mosque or faith group'], ['Education', 'School or university'], ['Student Group', 'Student club or CDS group'], ['Social Enterprise', 'Social enterprise'],
+  'NGO', ['Community Initiative', 'Community group'], 'Foundation', ['Faith Group', 'Church, mosque or faith group'], ['Education', 'School or university'], ['Student Group', 'Student club'], ['Social Enterprise', 'Social enterprise'],
   'Company', 'Startup', ['Health', 'Hospital or clinic'], ['Government', 'Government agency'], ['International Organisation', 'International organisation'],
 );
 export const NEEDS = list(
@@ -82,3 +82,6 @@ export const topicOf = (words?: string | null): string | null => {
   if (!text || text === 'other' || text === 'not set') return null;
   return TOPICS.find(([, about]) => about.test(text))?.[0] ?? text;
 };
+
+/** Saved answers, in the words people chose them by */
+export const inWords = (values: string[], options: Choice[]) => values.map((value) => options.find((option) => option.value === value)?.label ?? value);
