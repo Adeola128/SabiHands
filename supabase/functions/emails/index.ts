@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fromRalvo, notAllowed } from "../_shared/guard.ts";
 import { sendBrevoEmail } from "../_shared/brevo.ts";
-import { adminInvite, firstName, gigNotice, news, nudge, teamInvite } from "../_shared/emails.ts";
+import { adminInvite, firstName, gigNotice, helpMail, news, nudge, teamInvite } from "../_shared/emails.ts";
 import { handle as auth } from "./auth.ts";
 import { handle as applicationAccepted } from "./application-accepted.ts";
 import { handle as applicationDeclined } from "./application-declined.ts";
@@ -33,6 +33,15 @@ const notice = async (req: Request) => {
   const mail = gigNotice({ ...details, name: firstName(details.name) });
   if (!mail || !details.to) return new Response(JSON.stringify({ error: "Nothing to send" }), { status: 400 });
   await sendBrevoEmail(details.to, details.name || "Ralvo member", mail.subject, mail.html);
+  return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
+};
+
+/** An answer from the Ralvo team, or a call to them */
+const help = async (req: Request) => {
+  const details = await req.json();
+  if (!details.to || !details.id) return new Response(JSON.stringify({ error: "Nothing to send" }), { status: 400 });
+  const mail = helpMail(details);
+  await sendBrevoEmail(details.to, details.name || "Ralvo", mail.subject, mail.html);
   return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
 };
 
@@ -75,6 +84,7 @@ const emails: Record<string, (req: Request) => Promise<Response>> = {
   "welcome": welcome,
   "deadline-reminder": deadlineReminder,
   "gig-notice": notice,
+  "help": help,
   "nudge": inTouch,
   "news": inTouch,
   "team-invite": invite(teamInvite),

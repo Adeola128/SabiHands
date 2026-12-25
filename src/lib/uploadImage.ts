@@ -18,10 +18,16 @@ const lighter = async (file: File): Promise<File> => {
   }
 };
 
+/** Upright, light, and something every browser can show */
+export const uploadable = async (file: File): Promise<File> => {
+  const ready = await lighter(file);
+  if (/^image\/hei[cf]/i.test(ready.type) || /\.hei[cf]$/i.test(ready.name)) throw new Error('We couldn’t open that photo. Try a JPG or PNG.'); // most browsers can't show these
+  return ready;
+};
+
 export const uploadImage = async (file: File, folder: string = 'general'): Promise<string> => {
   try {
-    file = await lighter(file);
-    if (/^image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) throw new Error('We couldn’t open that photo. Try a JPG or PNG.'); // most browsers can't show these
+    file = await uploadable(file);
     const fileExt = file.name.split('.').pop();
     const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
     const filePath = `${folder}/${fileName}`;

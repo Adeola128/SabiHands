@@ -1,5 +1,6 @@
 import { Logo } from '../../redesign/parts';
-import { plain } from '../../lib/plain';
+import Wrong from '../../components/help/Wrong';
+import { asError } from '../../lib/plain';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { idOrSlug } from '../../lib/ids';
@@ -94,6 +95,7 @@ const ApplyGig: React.FC = () => {
     }
   };
 
+  const [problem, setProblem] = useState<Error | null>(null);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSelectedFile(e.target.files[0]);
@@ -104,6 +106,7 @@ const ApplyGig: React.FC = () => {
     e.preventDefault();
     if (!user || !gig?.id) return;
     setIsSubmitting(true);
+    setProblem(null);
     
     try {
       let cv_url = null;
@@ -148,7 +151,7 @@ const ApplyGig: React.FC = () => {
         forget();
         toast.error('You’ve already applied for this gig. See it under Applications.');
       } else {
-        toast.error(plain(err, 'Not sent yet. Your words are saved, so try again.'));
+        setProblem(asError(err, 'Not sent yet. Try again.'));
       }
       setIsSubmitting(false);
     }
@@ -359,6 +362,7 @@ const ApplyGig: React.FC = () => {
                   </label>
                 </div>
 
+                <Wrong error={problem} page="Apply for a gig" saved="Your words are saved on this phone." />
                 <div className="submit-row">
                   <button type="submit" className="btn-submit" disabled={isSubmitting}>
                     {isSubmitting ? (

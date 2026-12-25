@@ -8,6 +8,8 @@ import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
 import ConfirmModal from '../../components/ConfirmModal';
 import { motion } from 'framer-motion';
+import { askThem } from '../../lib/help';
+import { sayDay } from '../../lib/place';
 import { Search, Sparkles } from 'lucide-react';
 
 const MyApplications: React.FC = () => {
@@ -46,6 +48,20 @@ const MyApplications: React.FC = () => {
 
     fetchApplications();
   }, [user]);
+
+  // One reminder a day, and only after they have had 2 days to read it
+  const [asked, setAsked] = useState<Record<string, string>>({});
+  const canAsk = (app: any) => app.status === 'pending' && app.applied_at && Date.now() - new Date(app.applied_at).getTime() > 2 * 86400000;
+  const askToAnswer = async (id: string, org: string) => {
+    setProcessingId(id);
+    try {
+      await askThem(id, 'reply');
+      setAsked((all) => ({ ...all, [id]: `We’ve asked ${org} to answer you.` }));
+    } catch (error) {
+      setAsked((all) => ({ ...all, [id]: (error as Error).message }));
+    }
+    setProcessingId(null);
+  };
 
   const handleConfirmWithdraw = async () => {
     if (!withdrawAppId) return;
@@ -140,7 +156,7 @@ const MyApplications: React.FC = () => {
                     </div>
                   </div>
                   <p style={{ color: 'var(--body)', fontSize: '14px', margin: '0 0 16px 0', lineHeight: 1.5 }}>
-                    {app.status === 'pending' && 'They have your application. We’ll tell you when they answer.'}
+                    {app.status === 'pending' && `They’ve had your application since ${sayDay(app.applied_at)}. We’ll tell you when they answer.`}
                     {app.status === 'accepted' && 'You’re in! Open the gig for the date, the place and a way to ask them a question.'}
                     {app.status === 'declined' && 'They chose other volunteers this time.'}
                     {app.status === 'withdrawn' && 'You have withdrawn this application.'}
@@ -186,7 +202,9 @@ const MyApplications: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '12px' }}>
+                  {asked[app.id] && <p role="status" style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: '14px', background: '#DFFBEE', color: '#0B1238', fontSize: '15px', fontWeight: 600, lineHeight: 1.45 }}>{asked[app.id]}</p>}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                    {canAsk(app) && !asked[app.id] && <button type="button" className="gig-action" style={{ minHeight: 40 }} disabled={processingId === app.id} onClick={() => void askToAnswer(app.id, app.gigs?.organizations?.name || 'the organisation')}>{processingId === app.id ? 'Asking them' : 'Ask them to answer'}</button>}
                     <Link to={app.status === 'accepted' ? `/dashboard/volunteer/my-gigs/${app.id}` : `/dashboard/volunteer/gigs/${app.gigs?.id}`} className="gig-action" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{app.status === 'accepted' ? 'Open your gig page' : 'View Gig Details'}</Link>
                     {app.status === 'pending' && (
                       <button 

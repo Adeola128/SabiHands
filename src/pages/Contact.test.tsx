@@ -27,6 +27,8 @@ beforeEach(() => {
   insert.mockReset().mockResolvedValue({ error: null });
 });
 
+vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+
 describe('Contact', () => {
   it('says the message was sent only after it is saved', async () => {
     open();

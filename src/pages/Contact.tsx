@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { TOPICS, sendMessage } from '../lib/contact';
 import { Field, Problem, Send } from '../redesign/fields';
 import { focusFirstProblem } from '../redesign/helpers';
@@ -19,6 +21,7 @@ const Contact: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
+  const { user } = useAuth();
 
   const problems = {
     name: checkName(name),
@@ -78,6 +81,7 @@ const Contact: React.FC = () => {
           ) : (
             <form onSubmit={submit} noValidate>
               <h2>Write to us</h2>
+              {user && <p>You’re signed in, so <Link to="/dashboard/help">ask in Help</Link> and the answer comes back there.</p>}
               {failed && (
                 <Problem>
                   Your message didn’t send. It’s still here, so you can try again, or write to us on{' '}

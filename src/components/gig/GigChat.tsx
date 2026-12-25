@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { useDraft } from '../../lib/draft';
-import { plain } from '../../lib/plain';
+import { asError, Broke } from '../../lib/plain';
+import Wrong from '../help/Wrong';
 import { supabase } from '../../lib/supabase';
 import { gigClock } from '../../lib/gigs';
 import { sayDay } from '../../lib/place';
@@ -19,11 +20,13 @@ export const sendTo = async (me: string, them: string, gigId: string, content: s
   let id = chat ?? (await findChat(me, them, gigId));
   if (!id) {
     const { data, error } = await supabase.from('conversations').insert({ user1_id: me, user2_id: them, gig_id: gigId }).select('id').single();
-    if (error) throw new Error(error.message.includes('Rate limit') ? 'You’ve started a lot of new chats today. Try again tomorrow.' : 'We couldn’t start the chat. Check your network and try again.');
+    if (error?.message.includes('Rate limit')) throw new Error('You’ve started a lot of new chats today. Try again tomorrow.');
+    if (error) throw new Broke('We couldn’t start the chat. Check your network and try again.');
     id = data.id as string;
   }
   const { error } = await supabase.from('messages').insert({ conversation_id: id, sender_id: me, content });
-  if (error) throw new Error(error.message.includes('blocked') ? 'You can’t message them.' : 'That didn’t send. Check your network and try again.');
+  if (error?.message.includes('blocked')) throw new Error('You can’t message them.');
+  if (error) throw new Broke('That didn’t send. Check your network and try again.');
   await supabase.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', id);
   return id;
 };
@@ -34,7 +37,7 @@ export const GigChat: React.FC<{ me: string; them: string; name: string; gigId: 
   const [text, setText] = useState('');
   useDraft(`chat:${me}:${them}:${gigId}`, text.trim() ? text : null, setText);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState<unknown>(null);
   const load = useCallback(async (known?: string | null) => {
     const found = known ?? (await findChat(me, them, gigId));
     setChat(found);
@@ -49,13 +52,13 @@ export const GigChat: React.FC<{ me: string; them: string; name: string; gigId: 
     e.preventDefault();
     if (!text.trim() || busy) return;
     setBusy(true);
-    setProblem('');
+    setProblem(null);
     try {
       const used = await sendTo(me, them, gigId, text.trim(), chat);
       setText('');
       await load(used);
     } catch (error) {
-      setProblem(plain(error));
+      setProblem(asError(error));
     }
     setBusy(false);
   };
@@ -74,7 +77,7 @@ export const GigChat: React.FC<{ me: string; them: string; name: string; gigId: 
         <textarea aria-label={`Message ${name}`} placeholder="Write a message" rows={1} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
         <button className="gp-btn small" disabled={!text.trim() || busy} aria-label="Send message"><Send size={19} aria-hidden="true" /></button>
       </form>
-      {problem && <p className="gp-error" role="alert">{problem}</p>}
+      <Wrong error={problem} page="Send a message" />
       {chat && <Link className="gp-link" to={`/dashboard/messages?chat=${chat}`}>See the whole chat</Link>}
     </section>
   );

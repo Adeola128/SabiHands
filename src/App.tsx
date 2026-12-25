@@ -62,6 +62,8 @@ const OrgSettings = lazyPage(() => import('./pages/organization/OrgSettings'));
 const TeamMembers = lazyPage(() => import('./pages/organization/TeamMembers'));
 const ImpactDashboard = lazyPage(() => import('./pages/organization/ImpactDashboard'));
 const Notifications = lazyPage(() => import('./pages/Notifications'));
+const Help = lazyPage(() => import('./pages/help/Help'));
+const HelpQuestion = lazyPage(() => import('./pages/help/HelpQuestion'));
 const Messages = lazyPage(() => import('./pages/Messages'));
 const OrganizationProfile = lazyPage(() => import('./pages/organization/OrganizationProfile'));
 const PublicVolunteerProfile = lazyPage(() => import('./pages/public/PublicVolunteerProfile'));
@@ -96,12 +98,6 @@ const HqActivity = lazyPage(() => import('./pages/admin/Activity'));
 
 const PermissionDenied = lazyPage(() => import('./pages/system/PermissionDenied'));
 const Maintenance = lazyPage(() => import('./pages/system/Maintenance'));
-
-// Small and optional: if it can't load, the page carries on without it
-const SupportChatWidget = React.lazy(() =>
-  new Promise((ready) => setTimeout(ready, 2500)) // after the page itself has what it needs
-    .then(() => import('./components/SupportChatWidget'))
-    .catch(() => ({ default: () => null })));
 
 /** Addresses in emails we already sent keep working */
 const OldLink: React.FC<{ to: (params: Record<string, string | undefined>) => string }> = ({ to }) => <Navigate to={to(useParams())} replace />;
@@ -206,6 +202,8 @@ const App: React.FC = () => {
           <Route index element={<DashboardRedirect />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="messages" element={<Messages />} />
+          <Route path="help" element={<Help />} />
+          <Route path="help/:id" element={<HelpQuestion />} />
           <Route path="community" element={<Community />} />
           <Route path="community/recommendations" element={<Navigate to="/dashboard/community" replace />} />
           <Route path="organization/profile" element={<OrganizationProfile />} />
@@ -265,14 +263,12 @@ const App: React.FC = () => {
         </React.Suspense>
       <Toaster 
         position="bottom-right"
-        containerStyle={{ bottom: 96 }} 
         toastOptions={{ 
           duration: 4000, 
           style: { borderRadius: '12px', padding: '16px', color: 'var(--ink)' }
         }} 
       />
         <NetBar />
-        <React.Suspense fallback={null}><SupportChatWidget /></React.Suspense>
       </BrowserRouter>
     </ErrorBoundary>
   );

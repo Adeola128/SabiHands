@@ -10,7 +10,7 @@ import { Card, Empty, Face, Head, Numbers, Wait } from './ui';
 const JOBS: { key: keyof Overview['todo']; to: string; title: (n: number) => string; text: string }[] = [
   { key: 'reports', to: '/hq/community?tab=reports', title: (n) => `${many(n, 'reported message')} to look at`, text: 'Someone felt unsafe or was spammed.' },
   { key: 'verify', to: '/hq/organisations?show=pending', title: (n) => `${many(n, 'organisation')} waiting to be verified`, text: 'They can’t post a gig until you check them.' },
-  { key: 'inbox', to: '/hq/inbox', title: (n) => `${many(n, 'new message')} from the contact page`, text: 'Reply, then mark it done.' },
+  { key: 'inbox', to: '/hq/inbox', title: (n) => `${many(n, 'person needs help', 'people need help')}`, text: 'Answer them in the inbox.' },
   { key: 'empty_soon', to: '/hq/gigs?show=soon', title: (n) => `${many(n, 'gig starts', 'gigs start')} within 3 days with nobody accepted`, text: 'Nudge the organisation, or share the gig.' },
   { key: 'waiting', to: '/hq/applications?show=late', title: (n) => `${many(n, 'volunteer has', 'volunteers have')} waited over 3 days for an answer`, text: 'Ask the organisation to decide.' },
   { key: 'unmarked', to: '/hq/gigs?show=unmarked', title: (n) => `${many(n, 'gig')} ended with no attendance marked`, text: 'It was in person, so the organisation has to say who came.' },

@@ -50,6 +50,7 @@ const Privacy = () => (
     <ul>
       <li><strong>Volunteers:</strong> Name, email, skills, and gig history.</li>
       <li><strong>Organisations:</strong> Organisation name, CAC number, contact details, and payment information.</li>
+      <li><strong>When you ask for help:</strong> What you write, any picture you add, the page and gig it is about, what went wrong, and the type of phone or computer you use. Only the Ralvo team can read it.</li>
     </ul>
     <h2 id="s2">2. How We Use Your Information</h2>
     <p>We use the information to facilitate matches between volunteers and organisations, generate verifiable certificates, and communicate important updates.</p>

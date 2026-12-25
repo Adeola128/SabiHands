@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { plain } from '../../lib/plain';
+import Wrong from '../../components/help/Wrong';
+import { asError, plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,7 +34,7 @@ const PostGig: React.FC = () => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [suggestingHours, setSuggestingHours] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [form, setForm] = useState<GigForm>(BLANK);
   const [params] = useSearchParams();
   const [draftId, setDraftId] = useState<string | null>(params.get('draft'));
@@ -186,8 +187,7 @@ const PostGig: React.FC = () => {
       toast.success(verified === false ? 'Draft saved. Publish it once we’ve verified you.' : 'Draft saved. Finish it any time.');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
-      toast.error(plain(err, 'We couldn’t save your draft.'));
-      setError(plain(err, 'We couldn’t save your draft.'));
+      setError(asError(err, 'We couldn’t save your draft.'));
       setSavingDraft(false);
     }
   };
@@ -200,8 +200,7 @@ const PostGig: React.FC = () => {
       toast.success('Your gig is live!');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
-      toast.error(plain(err, 'We couldn’t publish your gig.'));
-      setError(plain(err, 'We couldn’t publish your gig.'));
+      setError(asError(err, 'We couldn’t publish your gig.'));
       setIsPublishing(false);
     }
   };
@@ -712,7 +711,7 @@ const PostGig: React.FC = () => {
               <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px' }}>Review & Publish</h2>
               <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '32px' }}>This is exactly how your gig will appear to volunteers in the marketplace.</p>
               
-              {error && <div style={{ padding: '12px', backgroundColor: 'var(--pink-50)', color: 'var(--pink-600)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 500 }}>{error}</div>}
+              <div style={{ marginBottom: error ? 24 : 0 }}><Wrong error={error} page="Post a gig" saved="What you wrote is still here." /></div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
                 

@@ -12,6 +12,7 @@ import { gigClock, isOver, isRemoteGig } from '../../lib/gigs';
 import { PLACE_FIELDS, callRule, needsWork, orgView, sayDay, toPlace } from '../../lib/place';
 import type { OrgGroup, OrgView, Place } from '../../lib/place';
 import { Back, Face, Files } from '../../components/gig/parts';
+import Wrong from '../../components/help/Wrong';
 import { sendTo } from '../../components/gig/GigChat';
 
 const GROUPS: [OrgGroup, string][] = [['needs', 'Needs you'], ['working', 'Working on it'], ['finished', 'Finished']];
@@ -26,7 +27,7 @@ const OrgGigDetail: React.FC = () => {
   const [places, setPlaces] = useState<Place[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'none'>('loading');
   const [busy, setBusy] = useState('');
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState<unknown>(null);
   const [text, setText] = useState('');
   const [closing, setClosing] = useState(false);
   const here = `/dashboard/org/gigs/${id}`;
@@ -43,7 +44,7 @@ const OrgGigDetail: React.FC = () => {
     setStatus('ready');
   }, [id, user]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { window.scrollTo(0, 0); setProblem(''); setText(''); }, [doing]);
+  useEffect(() => { window.scrollTo(0, 0); setProblem(null); setText(''); }, [doing]);
 
   if (status === 'loading') return <LoadingScreen message="Opening your gig" fullScreen={false} />;
   if (status === 'none') return <div className="gp narrow"><header className="gp-head"><h1>We couldn’t find that gig</h1></header><Link className="gp-btn" to="/dashboard/org/gigs">See your gigs</Link></div>;
@@ -51,7 +52,7 @@ const OrgGigDetail: React.FC = () => {
   const run = async (key: string, work: () => Promise<unknown>, words: string) => {
     if (busy) return false;
     setBusy(key);
-    setProblem('');
+    setProblem(null);
     try {
       await work();
       await load();
@@ -59,7 +60,7 @@ const OrgGigDetail: React.FC = () => {
       setBusy('');
       return true;
     } catch (error) {
-      setProblem((error as Error).message);
+      setProblem(error);
       toast.error(plain(error));
       setBusy('');
       return false;
@@ -86,7 +87,7 @@ const OrgGigDetail: React.FC = () => {
         <form className="gp-stack" onSubmit={async (e) => { e.preventDefault(); if (await run('cancel', () => callRule('cancel_gig', { gig: id, why: text }), 'Cancelled. We’ve told everyone.')) navigate(here, { replace: true }); }}>
           <section className="gp-card"><label className="gp-field"><span>Why?</span><textarea rows={4} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="Our hall was flooded, so the club stops until March." /></label></section>
           {skilled && <p className="gp-note">If someone already sent their work, please still check it. They earned their certificate.</p>}
-          {problem && <p className="gp-error" role="alert">{problem}</p>}
+          <Wrong error={problem} page="Cancel a gig" />
           <button className="gp-btn wide" disabled={!!busy || text.trim().length < 5}>{busy ? 'Cancelling' : 'Cancel this gig'}</button>
           <Link className="gp-btn light wide" to={here}>Keep it</Link>
         </form>
@@ -107,7 +108,7 @@ const OrgGigDetail: React.FC = () => {
           }, 'Sent')) navigate(here, { replace: true });
         }}>
           <section className="gp-card"><label className="gp-field"><span>Your message</span><textarea rows={5} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></label></section>
-          {problem && <p className="gp-error" role="alert">{problem}</p>}
+          <Wrong error={problem} page="Message volunteers" />
           <button className="gp-btn wide" disabled={!!busy || !text.trim()}>{busy ? 'Sending' : 'Send'}</button>
         </form>
       </div>

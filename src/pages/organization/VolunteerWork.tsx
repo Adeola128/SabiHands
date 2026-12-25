@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Minus, Plus, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,6 +8,11 @@ import { generateSeoUrl } from '../../utils/url';
 import { addDays, callRule, dayValue, daysTo, dueDate, loadPlace, loadVersions, needsWork, orgView, placeState, sayDay } from '../../lib/place';
 import type { Place, Version } from '../../lib/place';
 import { Asked, Back, Face, Files, Now, Stars, Steps, Versions } from '../../components/gig/parts';
+import HelpBox from '../../components/help/HelpBox';
+import type { Choice } from '../../components/help/HelpBox';
+import HelpWrite from '../../components/help/HelpWrite';
+import Wrong from '../../components/help/Wrong';
+import { isAsk, useMyHelp } from '../../lib/help';
 import { GigChat } from '../../components/gig/GigChat';
 
 /** One volunteer on one gig, for the organisation: read the work, then approve it or ask for changes */
@@ -21,13 +26,15 @@ const VolunteerWork: React.FC = () => {
   const [versions, setVersions] = useState<Version[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'none'>('loading');
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState<unknown>(null);
   const [changes, setChanges] = useState<string[]>(['', '']);
   const [by, setBy] = useState(dayValue(4));
   const [hours, setHours] = useState(0);
   const [stars, setStars] = useState(0);
   const [thanks, setThanks] = useState('');
-  const [why, setWhy] = useState('');
+  const { list: questions, reload: reloadHelp } = useMyHelp(user?.id);
+  const [asking, setAsking] = useState(false);
+  const { hash } = useLocation();
   const gigPage = `/dashboard/org/gigs/${id}`;
   const here = `${gigPage}/volunteers/${applicationId}`;
 
@@ -50,7 +57,8 @@ const VolunteerWork: React.FC = () => {
     const due = dueDate(place);
     if (due && dayValue(0, due) > dayValue(4)) setBy(dayValue(0, due));
   }, [place?.gig?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { window.scrollTo(0, 0); setProblem(''); }, [doing]);
+  useEffect(() => { window.scrollTo(0, 0); setProblem(null); setAsking(false); }, [doing]);
+  useEffect(() => { if (hash === '#help' && status === 'ready') document.getElementById('help')?.scrollIntoView({ block: 'start' }); }, [hash, status]);
 
   if (status === 'loading') return <LoadingScreen message="Opening their work" fullScreen={false} />;
   if (status === 'none' || !place?.gig) return <div className="gp narrow"><header className="gp-head"><h1>We couldn’t open this</h1><p>Check your network, or go back to the gig and try again.</p></header><Link className="gp-btn" to={gigPage}>Back to the gig</Link></div>;
@@ -61,25 +69,26 @@ const VolunteerWork: React.FC = () => {
   const state = placeState(place);
   const view = orgView(place, state);
   const skilled = needsWork(gig);
-  const helped = !!place.help_at && Date.now() - new Date(place.help_at).getTime() < 86400000;
+  const waiting = questions?.find((one) => one.application_id === place.id && !isAsk(one) && one.kind !== 'unsafe' && !one.closed);
+  const helped = !!waiting;
   const roundsLeft = 2 - (work?.rounds ?? 0);
   const pending = work?.status === 'pending';
 
   const run = async (action: () => Promise<unknown>, words: string, to = gigPage) => {
     if (busy) return;
     setBusy(true);
-    setProblem('');
+    setProblem(null);
     try {
       await action();
       toast.success(words);
       if (to === here) await load();
       navigate(to, { replace: true });
     } catch (error) {
-      setProblem((error as Error).message);
+      setProblem(error);
     }
     setBusy(false);
   };
-  const wrong = problem && <p className="gp-error" role="alert">{problem}</p>;
+  const wrong = <Wrong error={problem} page="A volunteer’s work" application={place.id} />;
   const page = (title: string, intro: React.ReactNode, body: React.ReactNode) => <div className="gp narrow"><Back to={here}>Back to {short}</Back><header className="gp-head"><h1>{title}</h1><p>{intro}</p></header>{body}</div>;
 
   if (doing === 'approve' && pending) {
@@ -131,12 +140,9 @@ const VolunteerWork: React.FC = () => {
       <div className="gp-stack">{wrong}<button className="gp-btn wide" disabled={busy} onClick={() => void run(() => callRule('open_place', { application: place.id }), 'The place is open again')}>{busy ? 'Opening' : 'Yes, open the place'}</button><Link className="gp-btn light wide" to={`${here}?do=date`}>Give {short} a new date instead</Link></div>
     ));
   }
-  if (doing === 'help' && !helped) {
-    return page('Ask Ralvo to look', 'Our team reads this, looks at the work and writes back to you by email.', (
-      <form className="gp-stack" onSubmit={(e) => { e.preventDefault(); void run(() => callRule('ask_ralvo', { application: place.id, why }), 'We have your message', here); }}>
-        <section className="gp-card"><label className="gp-field"><span>What happened?</span><textarea rows={5} maxLength={2000} value={why} onChange={(e) => setWhy(e.target.value)} /></label></section>
-        {wrong}<button className="gp-btn wide" disabled={busy || !why.trim()}>{busy ? 'Sending' : 'Send to Ralvo'}</button>
-      </form>
+  if (doing === 'help' && user && (!helped || asking)) {
+    return page('Ask Ralvo to look', 'Our team reads this, looks at the work and answers you in Help.', (
+      <section className="gp-card"><HelpWrite person={user.id} kind="question" page="A volunteer’s work" application={place.id} onSent={() => { setAsking(true); void reloadHelp(); }} /></section>
     ));
   }
 
@@ -148,7 +154,7 @@ const VolunteerWork: React.FC = () => {
     now = (
       <Now tone={state.key === 'ralvo' ? 'warn' : 'you'} tag="Your turn" when={state.key === 'ralvo' ? 'Overdue' : daysTo(answerBy!) > 0 ? `${daysTo(answerBy!)} ${daysTo(answerBy!) === 1 ? 'day' : 'days'} to answer` : 'Answer today'} title={`Check ${short}’s work`}
         actions={<><Link className="gp-btn" to="?do=approve">Approve and give certificate</Link>{roundsLeft > 0 ? <Link className="gp-btn light" to="?do=changes">Ask for changes</Link> : !helped && <Link className="gp-btn light" to="?do=help">Ask Ralvo to look</Link>}</>}>
-        <p>{state.key === 'ralvo' ? 'It’s been more than 5 days, so Ralvo is helping. You can still answer now.' : roundsLeft > 0 ? `Sent ${sayDay(work.submitted_at, true)}. Please answer by ${sayDay(answerBy, true)}.` : 'You’ve asked for changes twice. If it still isn’t right, ask us to look.'}</p>{helped && <p>We have your message and we’re looking at it.</p>}
+        <p>{state.key === 'ralvo' ? 'It’s been more than 5 days, so Ralvo is helping. You can still answer now.' : roundsLeft > 0 ? `Sent ${sayDay(work.submitted_at, true)}. Please answer by ${sayDay(answerBy, true)}.` : 'You’ve asked for changes twice. If it still isn’t right, ask us to look.'}</p>{waiting && <p>Ralvo has your question. <Link to={`/dashboard/help/${waiting.id}`} style={{ color: 'inherit', fontWeight: 700 }}>See it in Help</Link></p>}
       </Now>
     );
   } else if (view.can === 'time') {
@@ -161,6 +167,12 @@ const VolunteerWork: React.FC = () => {
     const link = view.can === 'open' || view.can === 'late' ? <><Link className="gp-btn" to="?do=date">Give a new date</Link>{view.can === 'open' && <Link className="gp-btn light" to="?do=reopen">Open the place</Link>}</> : view.can === 'mark' ? <Link className="gp-btn" to={`${gigPage}/attendance`}>Say who came</Link> : view.can === 'certificate' ? <Link className="gp-btn" to={`${gigPage}/certificates`}>Give certificate</Link> : undefined;
     now = <Now tone={view.look === 'warn' ? 'warn' : 'them'} tag={view.tag} title={view.line} actions={link}>{place.left_note && <p className="gp-long">“{place.left_note}”</p>}</Now>;
   }
+  const choices: Choice[] = [
+    ...(!['left', 'cancelled', 'done', 'approved'].includes(state.key) ? [{ key: 'reply', label: `${short} isn’t replying`, text: <p>Want us to remind them? {short} gets an email and an alert from Ralvo now, asking them to answer you.</p>, act: { label: `Ask ${short} to reply`, ask: 'reply' as const } }] : []),
+    ...(pending ? [{ key: 'work', label: 'The work isn’t right', text: roundsLeft > 0 ? <p>Tell {short} what to change. You can ask {roundsLeft === 2 ? 'twice' : 'once more'}.</p> : <p>You’ve asked for changes twice. Tell us what’s wrong and we’ll look at the work.</p>, act: roundsLeft > 0 ? { label: 'Ask for changes', to: '?do=changes' } : undefined }] : []),
+    ...(skilled && ['late', 'work', 'changes'].includes(state.key) ? [{ key: 'late', label: 'They need a new date', act: { label: 'Give a new date', to: '?do=date' }, text: <p>Pick a day, and {short} gets it straight away.</p> }] : []),
+    ...(!skilled && view.can === 'mark' ? [{ key: 'came', label: 'They didn’t come', act: { label: 'Say who came', to: `${gigPage}/attendance` }, text: <p>Mark who came and who didn’t. Certificates only go to people who came.</p> }] : []),
+  ];
   const older = pending || work?.status === 'rejected' ? versions.slice(pending ? 1 : 0) : versions;
 
   return (
@@ -191,11 +203,12 @@ const VolunteerWork: React.FC = () => {
               {pending ? <details><summary>Earlier versions ({older.length})</summary><div className="gp-stack" style={{ paddingTop: 8 }}><Versions versions={older} mine={false} /></div></details> : <><h2>What {short} sent</h2><Versions versions={older} mine={false} /></>}
             </section>
           )}
+          {user && <div className="o8"><HelpBox key={hash} person={user.id} application={place.id} them={short} page="A volunteer’s work" choices={choices} asked={questions ?? []} open={hash === '#help'} onSent={() => void reloadHelp()} /></div>}
         </div>
         <aside className="gp-col">
           {!['left', 'cancelled'].includes(state.key) && <Steps state={state} skilled={skilled} org />}
           <GigChat me={user!.id} them={place.volunteer_id} name={short} gigId={gig.id} />
-          <section className="gp-card o6"><div className="gp-menu"><Link to={profile}>See {short}’s profile</Link>{skilled && ['work', 'changes'].includes(state.key) && !place.more_time_asked_at && <Link to="?do=date">Give {short} another date</Link>}{!helped && <Link to="?do=help">Something’s wrong? Ask Ralvo</Link>}</div></section>
+          <section className="gp-card o6"><div className="gp-menu"><Link to={profile}>See {short}’s profile</Link>{skilled && ['work', 'changes'].includes(state.key) && !place.more_time_asked_at && <Link to="?do=date">Give {short} another date</Link>}</div></section>
         </aside>
       </div>
     </div>

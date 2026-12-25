@@ -443,7 +443,7 @@ export const applicationAccepted = (o: { name: string; gigTitle: string; orgName
 /* ------------------------------------------------- the gig page, for both sides */
 
 /** The short emails about a gig in progress. Null when we have nothing to say about it. */
-export const gigNotice = (o: { kind: string; name: string; gigTitle: string; orgName: string; volunteerName?: string | null; gigId: string; applicationId: string; day?: string; why?: string; reason?: string }) => {
+export const gigNotice = (o: { kind: string; name: string; gigTitle: string; orgName: string; volunteerName?: string | null; gigId: string; applicationId: string; day?: string; why?: string; reason?: string; waiting?: string }) => {
   const mine = `${SITE}/dashboard/volunteer/my-gigs/${encodeURIComponent(o.applicationId)}`;
   const theirs = `${SITE}/dashboard/org/gigs/${encodeURIComponent(o.gigId)}`;
   const place = `${theirs}/volunteers/${encodeURIComponent(o.applicationId)}`;
@@ -470,10 +470,29 @@ export const gigNotice = (o: { kind: string; name: string; gigTitle: string; org
     case 'work_waiting': return say(`${short} is waiting: ${o.gigTitle}`, `${short} is waiting for you.`, `${who} sent work for ${gig} 3 days ago. Please check it by <b>${day}</b>.`, ['Check the work', place], '', true);
     case 'work_overdue': return say(`${short} has waited 5 days: ${o.gigTitle}`, 'Please check this work.', `${who} sent work for ${gig} more than 5 days ago and hasn't heard back. Our team is now helping. You can still answer yourself, and it only takes a minute.`, ['Check the work', place], '', true);
     case 'ralvo_helping': return say(`We're helping with ${o.gigTitle}`, "We've stepped in.", `${org} hasn't checked your work for ${gig} yet, so we're contacting them. If we can't reach them, our team checks it. If it's good, you still get your certificate.`, ['See your gig', mine]);
+    case 'asked_to_reply': return o.waiting
+      ? say(`${short} is waiting to hear from you: ${o.gigTitle}`, `${short} is still waiting.`, `${who} applied for ${gig} and asked us to check with you. Say yes or no, so they can plan.`, ['Answer them', `${theirs}/applicants`], '', true)
+      : say(`${short} is waiting for your reply: ${o.gigTitle}`, `${short} is waiting for you.`, `${who} hasn't heard back from you about ${gig} and asked us to remind you. A short answer is enough.`, ['Reply to them', place], '', true);
+    case 'asked_when': return say(`When and where? ${o.gigTitle}`, `${short} wants to be sure.`, `${who} isn't sure when or where ${gig} is. Send them the day, the time and the place.`, ['Tell them', place], '', true);
+    case 'they_need_reply': return say(`${o.orgName} is waiting for your reply: ${o.gigTitle}`, 'They need your answer.', `${org} hasn't heard back from you about ${gig} and asked us to remind you. A short answer is enough. If you can't do it any more, tell them now.`, ['Reply to them', mine]);
     case 'gig_changed': return say(`Your gig changed: ${o.gigTitle}`, 'Is it still okay?', `${org} changed ${gig}.${day ? ` The new date is <b>${day}</b>.` : ''} See what's new and say if you can still do it.`, ['See what changed', mine]);
     case 'gig_cancelled': return say(`Cancelled: ${o.gigTitle}`, 'This gig was cancelled.', `${org} cancelled ${gig}. It doesn't count against you.`, ['Open the gig', mine], line(o.why) ? note('What they said', esc(o.why)) : '');
     default: return null;
   }
+};
+
+/** Ralvo's answer to a question asked in Help, and a call to the team when someone feels unsafe */
+export const helpMail = (o: { kind: string; id: string; name?: string; org?: boolean; asked?: string; answer?: string }) => {
+  if (o.kind === 'urgent') return layout({
+    subject: 'Someone on Ralvo felt unsafe', preview: 'Please read it now.', headline: 'Please read this now.', tone: 'navy',
+    body: p('Someone told us in private that something felt unsafe. What they wrote is only in HQ.') + button('Open the inbox', `${SITE}/hq/inbox?open=${encodeURIComponent(o.id)}`), why: 'You got this because you are on the Ralvo team.',
+  });
+  const open = button('Open it in Help', `${SITE}/dashboard/help/${encodeURIComponent(o.id)}`);
+  return layout({
+    subject: 'Ralvo answered your question', preview: o.answer ? shorten(o.answer, 120) : 'Open Ralvo to read it.', headline: 'We have an answer for you.', tone: 'navy',
+    body: o.answer ? p(esc(o.answer).replace(/\n/g, '<br>')) + (o.asked ? note('You asked', esc(o.asked).replace(/\n/g, '<br>')) : '') + open + small('Still not sorted? Open it and tell us. Please don\'t reply to this email.') : p('Sign in to read it. We keep it inside Ralvo, so only you can see it.') + open,
+    why: o.org ? ORG_WHY : VOL_WHY,
+  });
 };
 
 export const applicationDeclined = (o: { name: string; gigTitle: string; orgName: string; url?: string | null }) => layout({

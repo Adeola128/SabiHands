@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { pageName } from '../lib/help';
 import type { Trouble } from '../lib/net';
 import './Stuck.css';
 
@@ -18,7 +19,7 @@ const Stuck: React.FC<{ trouble: Trouble; retry: () => void; whole?: boolean; tr
       <h1>{title}</h1>
       <p>{text}</p>
       <button type="button" disabled={busy} onClick={() => { setBusy(true); setTimeout(() => setBusy(false), 1500); retry(); }}>{busy ? 'Trying' : 'Try again'}</button>
-      {tries > 1 && trouble !== 'offline' && <a href="/contact">Still stuck? Tell us</a>}
+      {tries > 1 && trouble !== 'offline' && <a href={window.location.pathname.startsWith('/dashboard') && !whole ? `/dashboard/help?write=broken&on=${encodeURIComponent(pageName(window.location.pathname))}` : '/contact'}>Still stuck? Tell us</a>}
     </div>
   );
 };

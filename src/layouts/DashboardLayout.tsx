@@ -11,6 +11,7 @@ import { Logo } from '../redesign/parts';
 import '../redesign/base.css';
 import './DashboardLayout.css';
 import '../redesign/skin.css';
+import '../components/help/help.css';
 
 interface DashboardLayoutProps {
   role?: 'volunteer' | 'organization';
@@ -23,6 +24,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
   const [checkingProfile, setCheckingProfile] = useState(true);
 
   const [unread, setUnread] = useState(false);
+  const [answers, setAnswers] = useState(0);
 
   const { user, loading, unreachable, checkAgain, signOut } = useAuth();
   const [trouble, setTrouble] = useState<Trouble | null>(null);
@@ -41,8 +43,19 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
         .is('read_at', null)
         .setHeader('x-extra', '1')
         .then(({ count }) => setUnread(!!count));
+      countAnswers();
     }, 1200);
-    return () => clearTimeout(timer);
+    // Answers from Ralvo that haven't been read, shown beside Help
+    const countAnswers = () => void supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('type', 'help_answer')
+      .is('read_at', null)
+      .setHeader('x-extra', '1')
+      .then(({ count }) => setAnswers(count ?? 0));
+    window.addEventListener('help-seen', countAnswers);
+    return () => { clearTimeout(timer); window.removeEventListener('help-seen', countAnswers); };
   }, [user, location.pathname]);
 
   const actualRole = user?.user_metadata?.role || role;
@@ -173,6 +186,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
           </Link>
           
           <nav className="dashboard-nav">
+            <Link to="/dashboard/help" className="nav-help" aria-current={location.pathname.startsWith('/dashboard/help') ? 'page' : undefined}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4" /><path d="M12 17.3v.01" /></svg>
+              Help{answers > 0 && <b aria-label={`${answers} new`}>{answers}</b>}
+            </Link>
             <Link to="/dashboard/notifications" className="nav-item" aria-label={unread ? 'Notifications, something new' : 'Notifications'} style={{ position: 'relative' }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               {unread && <span style={{ position: 'absolute', top: '8px', right: '10px', width: '8px', height: '8px', backgroundColor: 'var(--pink-500)', borderRadius: '50%', border: '2px solid var(--white)' }}></span>}
@@ -256,6 +273,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role = 'volunteer' })
           
           {/* Mobile Only: Profile and Notifications */}
           <div className="mobile-only-nav-items" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #D6E8DF', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <Link to="/dashboard/help" onClick={() => setIsMobileMenuOpen(false)} className="menu-help">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4" /><path d="M12 17.3v.01" /></svg>
+              <span><strong>Help</strong>{answers ? `${answers} new ${answers === 1 ? 'answer' : 'answers'} for you` : 'Answers, and a person to ask'}</span>
+            </Link>
             <Link to="/dashboard/notifications" onClick={() => setIsMobileMenuOpen(false)} className={`secondary-nav-item ${location.pathname === '/dashboard/notifications' ? 'active' : ''}`}>
               Notifications
             </Link>

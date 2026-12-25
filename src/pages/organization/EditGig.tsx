@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { plain } from '../../lib/plain';
+import Wrong from '../../components/help/Wrong';
+import { asError, plain } from '../../lib/plain';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,7 +25,7 @@ const EditGig: React.FC = () => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [suggestingHours, setSuggestingHours] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [form, setForm] = useState({
     title: '', type: 'skilled', category: '', description: '',
     location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
@@ -174,8 +175,7 @@ const EditGig: React.FC = () => {
       toast.success("Gig updated successfully!");
       navigate(`/dashboard/org/gigs/${id}`);
     } catch (err: any) {
-      toast.error(plain(err, "Failed to update gig"));
-      setError(plain(err, "Failed to update gig"));
+      setError(asError(err, "Failed to update gig"));
       setIsPublishing(false);
     }
   };
@@ -584,7 +584,7 @@ const EditGig: React.FC = () => {
               <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px' }}>Review & Publish</h2>
               <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '32px' }}>This is how volunteers will see it. If you changed the date, the place or what you need, we’ll ask the people you accepted if it’s still okay.</p>
               
-              {error && <div style={{ padding: '12px', backgroundColor: 'var(--pink-50)', color: 'var(--pink-600)', borderRadius: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: 500 }}>{error}</div>}
+              <div style={{ marginBottom: error ? 24 : 0 }}><Wrong error={error} page="Edit a gig" saved="What you wrote is still here." /></div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
                 

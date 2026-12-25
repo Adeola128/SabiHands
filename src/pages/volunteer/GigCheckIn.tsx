@@ -6,6 +6,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { checkInState, gigClock, gigDate, isRemoteGig } from '../../lib/gigs';
 import { coverFor } from '../../redesign/helpers';
 import LoadingScreen from '../../components/LoadingScreen';
+import Wrong from '../../components/help/Wrong';
+import { asError } from '../../lib/plain';
 import EmptyState from '../../components/EmptyState';
 
 interface Booking {
@@ -30,7 +32,7 @@ const GigCheckIn: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
-  const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
+  const [problem, setProblem] = useState<{ id: string; error: Error } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -60,7 +62,7 @@ const GigCheckIn: React.FC = () => {
     setBusy('');
     if (error) {
       // P0001 is our own plain message from the database. Anything else means it could not be saved.
-      setProblem({ id, text: error.code === 'P0001' ? error.message : 'That didn’t save. Check your network and try again, or ask the organiser to mark you present.' });
+      setProblem({ id, error: asError(error, 'That didn’t save. Try again, or ask the organiser to mark you present.') });
       return;
     }
     setBookings((all) => all.map((one) => (one.id === id ? { ...one, checked_in_at: data as string } : one)));
@@ -118,9 +120,7 @@ const GigCheckIn: React.FC = () => {
                     {state === 'no-date' ? 'The organiser hasn’t set a date yet.' : 'Check-in opens one hour before the gig starts.'}
                   </p>
                 )}
-                {problem?.id === id && (
-                  <p role="alert" style={{ margin: '14px 0 0', color: '#B42318', fontSize: '15px' }}>{problem.text}</p>
-                )}
+                <div style={{ marginTop: problem?.id === id ? 14 : 0 }}><Wrong error={problem?.id === id ? problem.error : null} page="Check in" application={id} /></div>
               </div>
             </section>
           );

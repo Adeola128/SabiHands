@@ -140,7 +140,7 @@ a.gp-file:hover { background: #e3f3eb; }
 @media (max-width: 992px) {
   .gp-grid { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   .gp-col { display: contents; }
-  .gp-grid .o1 { order: 1; } .gp-grid .o2 { order: 2; } .gp-grid .o3 { order: 3; } .gp-grid .o4 { order: 4; } .gp-grid .o5 { order: 5; } .gp-grid .o6 { order: 6; } .gp-grid .o7 { order: 7; }
+  .gp-grid .o1 { order: 1; } .gp-grid .o2 { order: 2; } .gp-grid .o3 { order: 3; } .gp-grid .o4 { order: 4; } .gp-grid .o5 { order: 5; } .gp-grid .o6 { order: 6; } .gp-grid .o7 { order: 7; } .gp-grid .o8 { order: 8; }
 }
 @media (max-width: 640px) {
   .gp-head { padding-bottom: 14px; }

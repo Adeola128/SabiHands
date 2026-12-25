@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Check, MapPin } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -10,6 +10,12 @@ import { gigClock, isRemoteGig } from '../../lib/gigs';
 import { LEFT_WHY, addDays, callRule, cleanLink, dayValue, daysLeft, daysTo, dueDate, loadPlace, loadVersions, needsWork, placeState, sayDay } from '../../lib/place';
 import type { Place, Version } from '../../lib/place';
 import { Asked, Back, Files, Now, Stars, Steps, Versions } from '../../components/gig/parts';
+import HelpBox from '../../components/help/HelpBox';
+import type { Choice } from '../../components/help/HelpBox';
+import HelpWrite from '../../components/help/HelpWrite';
+import Wrong from '../../components/help/Wrong';
+import { isAsk, useMyHelp } from '../../lib/help';
+import { Broke } from '../../lib/plain';
 import { GigChat } from '../../components/gig/GigChat';
 import { FilePicker } from '../../components/gig/FilePicker';
 
@@ -21,15 +27,15 @@ const listOf = (words: string[]) => (words.length < 2 ? words.join('') : `${word
 /** Runs one action, shows what went wrong in place, and stops double taps */
 const useAct = () => {
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState<unknown>(null);
   const act = async (work: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
-    setProblem('');
+    setProblem(null);
     try {
       await work();
     } catch (error) {
-      setProblem((error as Error).message || 'That didn’t work. Try again.');
+      setProblem(error);
     }
     setBusy(false);
   };
@@ -68,7 +74,8 @@ const SendWork: React.FC<FormProps & { userId: string }> = ({ place, org, done, 
       const again = () => supabase.from('submissions').update(row).eq('application_id', place.id).select('id');
       let answer: { data: any[] | null; error: any } = place.work ? await again() : await supabase.from('submissions').insert({ ...row, application_id: place.id, volunteer_id: userId, gig_id: place.gig_id }).select('id');
       if (answer.error?.code === '23505') answer = await again(); // already sent from another phone
-      if (answer.error) throw new Error(answer.error.code === 'P0001' ? answer.error.message : 'It didn’t send. Your work is still saved here, so check your network and try again.');
+      if (answer.error?.code === 'P0001') throw new Error(answer.error.message);
+      if (answer.error) throw new Broke('Your work didn’t send. Check your network and try again.');
       if (!answer.data?.length) throw new Error('They’ve already answered this work. Go back to the gig to see what they said.');
       try { localStorage.removeItem(keep); } catch { /* nothing kept */ }
       await done('Your work is in!');
@@ -87,7 +94,7 @@ const SendWork: React.FC<FormProps & { userId: string }> = ({ place, org, done, 
           <label className="gp-field"><span>{textOnly ? 'Your work' : <>Tell them about it <small>if you like</small></>}</span><textarea rows={textOnly ? 10 : 4} maxLength={20000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></label>
         </section>
         {gig.done_when?.length > 0 && <section className="gp-card"><h3>Before you send, check that</h3><ul className="gp-checks">{gig.done_when.map((one) => <li key={one}><Check size={19} strokeWidth={3} aria-hidden="true" />{one}</li>)}</ul></section>}
-        {problem && <p className="gp-error" role="alert">{problem}</p>}
+        <Wrong error={problem} page="Send your work" application={place.id} saved="Your work is saved on this phone, so nothing is lost." />
         <button className="gp-btn wide" disabled={busy || uploading}>{uploading ? 'Adding your files' : busy ? 'Sending' : `Send to ${org}`}</button>
         <p className="gp-note">We save this on your phone as you go, so you won’t lose it if your data drops.</p>
       </form>
@@ -114,7 +121,7 @@ const MoreTime: React.FC<FormProps> = ({ place, org, done }) => {
           </fieldset>
           <label className="gp-field"><span>What happened? <small>if you like</small></span><textarea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} /></label>
         </section>
-        {problem && <p className="gp-error" role="alert">{problem}</p>}
+        <Wrong error={problem} page="Ask for more time" application={place.id} />
         <button className="gp-btn wide" disabled={busy}>{busy ? 'Asking' : `Ask ${org}`}</button>
         <p className="gp-note">If they don’t answer in 2 days, you get the new date.</p>
       </form>
@@ -140,7 +147,7 @@ const Leave: React.FC<FormProps> = ({ place, org, done }) => {
           <p className="gp-soft">{unsafe ? `Only the Ralvo team reads this. ${org} will see that you left and that you kept the reason private.` : `${org} will read this.`}</p>
         </section>
         {unsafe && <p className="gp-error">If you’re in danger now, leave and call 112.</p>}
-        {problem && <p className="gp-error" role="alert">{problem}</p>}
+        <Wrong error={problem} page="Leave a gig" application={place.id} />
         <button className="gp-btn wide" disabled={busy}>{busy ? 'Leaving' : 'Leave this gig'}</button>
         {skilled && !unsafe && !place.more_time_asked_at && <Link className="gp-btn light wide" to="?do=time">Ask for more time instead</Link>}
       </form>
@@ -154,7 +161,7 @@ const SayNo: React.FC<FormProps> = ({ place, org, done }) => {
     <>
       <Head title="Give up your place?">{org} will offer it to someone else. You can’t get it back yourself.</Head>
       <div className="gp-stack">
-        {problem && <p className="gp-error" role="alert">{problem}</p>}
+        <Wrong error={problem} page="Give up your place" application={place.id} />
         <button className="gp-btn wide" disabled={busy} onClick={() => void act(async () => { await callRule('confirm_place', { application: place.id, yes: false }); await done('Thanks for telling them early', MINE); })}>{busy ? 'Telling them' : 'Yes, give it to someone else'}</button>
         <Link className="gp-btn light wide" to="?">Keep my place</Link>
       </div>
@@ -162,20 +169,12 @@ const SayNo: React.FC<FormProps> = ({ place, org, done }) => {
   );
 };
 
-const Help: React.FC<FormProps> = ({ place, done }) => {
-  const [why, setWhy] = useState(place.gig?.cancelled_at && place.work ? 'They cancelled the gig after I sent my work. Please check it.' : '');
-  const { busy, problem, act } = useAct();
-  return (
-    <>
-      <Head title="Ask Ralvo to look">Our team reads this, looks at the gig and writes back to you by email.</Head>
-      <form className="gp-stack" onSubmit={(e) => { e.preventDefault(); void act(async () => { await callRule('ask_ralvo', { application: place.id, why }); await done('We have your message'); }); }}>
-        <section className="gp-card"><label className="gp-field"><span>What happened?</span><textarea rows={5} maxLength={2000} value={why} onChange={(e) => setWhy(e.target.value)} /></label></section>
-        {problem && <p className="gp-error" role="alert">{problem}</p>}
-        <button className="gp-btn wide" disabled={busy || !why.trim()}>{busy ? 'Sending' : 'Send to Ralvo'}</button>
-      </form>
-    </>
-  );
-};
+const Help: React.FC<FormProps & { userId: string; onSent: () => void }> = ({ place, userId, onSent }) => (
+  <>
+    <Head title="Ask Ralvo to look">Our team reads this, looks at the gig and answers you in Help.</Head>
+    <section className="gp-card"><HelpWrite person={userId} kind="question" page="My gig" application={place.id} first={place.gig?.cancelled_at && place.work ? 'They cancelled the gig after I sent my work. Please check it.' : ''} onSent={onSent} /></section>
+  </>
+);
 
 const RateThem: React.FC<{ place: Place; org: string; userId: string }> = ({ place, org, userId }) => {
   const [stars, setStars] = useState(0);
@@ -194,8 +193,8 @@ const RateThem: React.FC<{ place: Place; org: string; userId: string }> = ({ pla
       {stars > 0 && (
         <>
           <label className="gp-field"><span>Say why <small>if you like. Other volunteers can read it</small></span><textarea rows={2} maxLength={600} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
-          {problem && <p className="gp-error" role="alert">{problem}</p>}
-          <button className="gp-btn small" disabled={busy} onClick={() => void act(async () => { const { error } = await supabase.from('reviews').insert({ gig_id: place.gig_id, reviewer_id: userId, reviewee_id: them, rating: stars, comment: comment.trim() }); if (error) throw new Error('That didn’t save. Try again.'); toast.success('Thank you. It helps the next volunteer.'); setState('done'); })}>Send</button>
+          <Wrong error={problem} page="Rate an organisation" application={place.id} />
+          <button className="gp-btn small" disabled={busy} onClick={() => void act(async () => { const { error } = await supabase.from('reviews').insert({ gig_id: place.gig_id, reviewer_id: userId, reviewee_id: them, rating: stars, comment: comment.trim() }); if (error) throw new Broke('That didn’t save. Try again.'); toast.success('Thank you. It helps the next volunteer.'); setState('done'); })}>Send</button>
         </>
       )}
     </section>
@@ -212,6 +211,9 @@ const GigPage: React.FC = () => {
   const [versions, setVersions] = useState<Version[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'none' | 'failed'>('loading');
   const { busy, problem, act } = useAct();
+  const { list: questions, reload: reloadHelp } = useMyHelp(user?.id);
+  const [asking, setAsking] = useState(false);
+  const { hash } = useLocation();
 
   const load = useCallback(async () => {
     try {
@@ -231,7 +233,8 @@ const GigPage: React.FC = () => {
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, [load]);
-  useEffect(() => { window.scrollTo(0, 0); }, [doing]);
+  useEffect(() => { window.scrollTo(0, 0); setAsking(false); }, [doing]);
+  useEffect(() => { if (hash === '#help' && status === 'ready') document.getElementById('help')?.scrollIntoView({ block: 'start' }); }, [hash, status]);
 
   const done = async (words: string, to?: string) => {
     await load();
@@ -256,24 +259,25 @@ const GigPage: React.FC = () => {
   const canSend = skilled && ['work', 'changes', 'late', 'checking', 'ralvo', 'changed', 'confirm'].includes(key);
   const canLeave = ['confirm', 'changed', 'work', 'changes', 'late', 'soon', 'checkin'].includes(key) || (key === 'checking' && skilled);
   const canAskTime = skilled && ['work', 'changes', 'late', 'changed'].includes(key) && !place.more_time_asked_at;
-  const helped = !!place.help_at && Date.now() - new Date(place.help_at).getTime() < 86400000;
+  const waiting = questions?.find((one) => one.application_id === place.id && !isAsk(one) && one.kind !== 'unsafe' && !one.closed);
+  const helped = !!waiting;
 
   const forms: Record<Do, React.ReactNode> = {
     send: canSend && gig && user ? <SendWork place={place} org={org} done={done} userId={user.id} /> : null,
     time: canAskTime ? <MoreTime place={place} org={org} done={done} /> : null,
     leave: canLeave ? <Leave place={place} org={org} done={done} /> : null,
     no: key === 'confirm' ? <SayNo place={place} org={org} done={done} /> : null,
-    help: gig && !helped ? <Help place={place} org={org} done={done} /> : null,
+    help: gig && user && (!helped || asking) ? <Help place={place} org={org} done={done} userId={user.id} onSent={() => { setAsking(true); void reloadHelp(); }} /> : null,
   };
   if (doing && forms[doing]) return <div className="gp narrow"><Back to={`${MINE}/${place.id}`}>Back to the gig</Back>{forms[doing]}</div>;
 
   const say = (yes: boolean, words: string) => void act(async () => { await callRule('confirm_place', { application: place.id, yes }); await load(); toast.success(words); });
   const checkIn = () => void act(async () => { await callRule('check_in', { application: place.id }); await load(); });
-  const wrong = problem && <p className="gp-error" role="alert">{problem}</p>;
+  const wrong = <Wrong error={problem} page="My gig" application={place.id} />;
   const formats = listOf((gig?.submission_formats ?? ['text']).map((one) => FORMATS[one] ?? one));
   const place_ = gig?.location?.trim();
   const map = place_ && !remote ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place_)}` : '';
-  const askRalvo = helped ? <p>We have your message and we’re looking at it.</p> : null;
+  const askRalvo = waiting ? <p>Ralvo has your question. <Link to={`/dashboard/help/${waiting.id}`} style={{ color: 'inherit', fontWeight: 700 }}>See it in Help</Link></p> : null;
   const helpLink = !helped && <Link className="gp-link" to="?do=help">Ask Ralvo to look</Link>;
   const reopen = due ? addDays(due, 3) : null;
   const timeAsked = place.more_time_asked_at ? `You asked for more time, until ${sayDay(place.more_time_until, true)}. If they don’t answer by ${sayDay(addDays(place.more_time_asked_at, 2), true)}, you get it.` : '';
@@ -343,6 +347,15 @@ const GigPage: React.FC = () => {
   }
 
   const chat = gig?.organizations && user && key !== 'confirm';
+  const when = gig?.date_start ? `It’s on ${sayDay(gig.date_start, true)}, ${gigClock(gig.date_start)}${gig.date_end ? ` to ${gigClock(gig.date_end)}` : ''}${place_ ? `, ${remote ? 'online' : `at ${place_}`}` : ''}.` : 'They haven’t set a day yet.';
+  const running = !['gone', 'left', 'cancelled', 'done'].includes(key);
+  const choices: Choice[] = [
+    ...(running ? [{ key: 'reply', label: 'They haven’t replied to me', text: <p>Want us to remind them? {org} gets an email and an alert from Ralvo now, asking them to answer you.</p>, act: { label: 'Ask them to reply', ask: 'reply' as const } }] : []),
+    ...(canLeave ? [{ key: 'leave', label: skilled ? 'I can’t do this any more' : 'I can’t come any more', text: <p>Tell them as early as you can, so they can find someone else. Your place goes back to them.</p>, act: { label: skilled ? 'Leave this gig' : 'Tell them I can’t come', to: key === 'confirm' ? '?do=no' : '?do=leave' } }] : []),
+    ...(canAskTime ? [{ key: 'time', label: 'I need more time', text: <p>Pick a new day. If they don’t answer in 2 days, you get it.</p>, act: { label: 'Ask for more time', to: '?do=time' } }] : []),
+    ...(running && !skilled && !['here', 'missed', 'absent', 'approved'].includes(key) ? [{ key: 'when', label: 'I’m not sure when or where', text: <p>{when} Is that not what they told you?</p>, act: { label: 'Ask them to confirm', ask: 'when' as const } }] : []),
+    ...(key === 'done' ? [{ key: 'certificate', label: 'Something’s wrong on my certificate' }] : key === 'left' ? [] : [{ key: 'work', label: skilled ? 'My work or my certificate' : 'My certificate' }]),
+  ];
   return (
     <div className="gp">
       <Back to={MINE}>My gigs</Back>
@@ -369,6 +382,7 @@ const GigPage: React.FC = () => {
               {versions.length ? <Versions versions={versions} mine /> : <p className="gp-soft">Nothing sent yet. We keep every version you send here.</p>}
             </section>
           )}
+          {gig && user && <div className="o8"><HelpBox key={hash} person={user.id} application={place.id} them={org} page="My gig" choices={choices} asked={questions ?? []} open={hash === '#help'} onSent={() => void reloadHelp()} /></div>}
         </div>
         <aside className="gp-col">
           {gig && !['left', 'cancelled'].includes(key) && <Steps state={state} skilled={skilled} />}

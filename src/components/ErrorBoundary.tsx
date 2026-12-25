@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { pageName } from '../lib/help';
 import { report } from '../lib/net';
 import './Stuck.css';
 
@@ -39,7 +40,7 @@ class ErrorBoundary extends Component<Props, { hasError: boolean }> {
         <h1>This door is stuck</h1>
         <p>Something broke on our side. Refresh the page to carry on.</p>
         <button type="button" onClick={() => window.location.reload()}>Refresh</button>
-        <a href="/">Go home</a>
+        {this.props.inside && window.location.pathname.startsWith('/dashboard') ? <a href={`/dashboard/help?write=broken&on=${encodeURIComponent(pageName(window.location.pathname))}`}>Keeps happening? Tell us</a> : <a href="/">Go home</a>}
       </div>
     );
   }

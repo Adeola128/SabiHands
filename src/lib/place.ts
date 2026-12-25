@@ -1,4 +1,5 @@
 import { checkInState, gigClock, isRemoteGig } from './gigs';
+import { Broke } from './plain';
 import { supabase } from './supabase';
 
 /** One person's place on one gig, from being accepted to getting the certificate. */
@@ -133,7 +134,7 @@ export const uploadWork = async (file: File, folder: string): Promise<string> =>
   const ending = file.name.includes('.') ? file.name.split('.').pop()!.replace(/[^a-z0-9]/gi, '').toLowerCase() : 'bin';
   const path = `${folder}/${crypto.randomUUID()}.${ending || 'bin'}`;
   const { error } = await supabase.storage.from('public-images').upload(path, file, { contentType: file.type || 'application/octet-stream' });
-  if (error) throw new Error(`${file.name} didn’t upload. Check your network and try again.`);
+  if (error) throw new Broke(`${file.name} didn’t upload. Check your network and try again.`);
   return nameFile(supabase.storage.from('public-images').getPublicUrl(path).data.publicUrl, file.name, file.size);
 };
 
@@ -153,7 +154,9 @@ export const cleanLink = (typed: string) => {
 /** Calls one of the gig rules in the database. Our own plain messages come back as they are. */
 export const callRule = async (name: string, args: Record<string, unknown>) => {
   const { error } = await supabase.rpc(name, args);
-  if (error) throw new Error(error.code === 'P0001' || error.code === '42501' ? error.message : 'That didn’t work. Check your network and try again.');
+  if (!error) return;
+  if (error.code === 'P0001' || error.code === '42501') throw new Error(error.message);
+  throw new Broke('That didn’t work. Check your network and try again.');
 };
 
 export const loadPlace = async (id: string) => {

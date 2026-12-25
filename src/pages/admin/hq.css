@@ -227,7 +227,26 @@
 .hq-mail li span { grid-column: 1 / -1; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hq-mail article { padding: 24px; display: grid; gap: 12px; justify-items: start; align-content: start; }
 .hq-mail article h2 { font-size: 22px; }
-.hq-mail .hq-actions { margin-top: 8px; }
+.hq-mail .hq-actions { margin-top: 8px; align-items: center; }
+.hq-mail li button.red { background: #ffe9e4; }
+.hq-mail li button.red[aria-current='true'] { background: #ffd5cb; }
+.hq-mail li button.red span { color: #7a1c12; font-weight: 700; }
+.hq-mail article h3 { font-size: 16px; margin-top: 8px; }
+.hq-talk { width: 100%; display: grid; gap: 5px; }
+.hq-talk p { max-width: 86%; justify-self: start; padding: 13px 16px; border-radius: 5px 18px 18px 18px; background: var(--ground); font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hq-talk p.us { justify-self: end; border-radius: 18px 5px 18px 18px; background: var(--ink); color: #fff; }
+.hq-talk small { margin-bottom: 8px; }
+.hq-talk small.us { justify-self: end; }
+.hq-pics { display: flex; flex-wrap: wrap; gap: 8px; }
+.hq-pics img { display: block; width: 112px; height: 112px; object-fit: cover; border-radius: 14px; }
+.hq-noticed { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.hq-noticed div { min-width: 0; padding: 10px 14px; border-radius: 14px; background: #e9fbf2; }
+.hq-noticed dt { font-size: 14px; color: var(--soft); }
+.hq-noticed dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.hq-noticed a { text-decoration: underline; text-underline-offset: 3px; }
+.hq-answer { width: 100%; margin-top: 6px; }
+.hq-answer label { font-weight: 800; font-size: 16px; }
+.hq-answer textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 8px; padding: 13px 15px; border: 1.5px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 500 16px/1.5 Archivo, Arial, sans-serif; resize: vertical; }
 .hq-post header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .hq-post header > span:nth-child(2) { flex: 1; min-width: 0; }
 .hq-post header small { display: block; }

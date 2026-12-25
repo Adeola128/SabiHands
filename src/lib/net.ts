@@ -82,7 +82,11 @@ const flush = async () => {
 /** Addresses hold names (a volunteer's public page), so only their shape is kept */
 export const pageShape = (path: string) =>
   clean(path.replace(/^(\/(?:volunteer|org|organization|gig|verify|skills|locations))\/[^/]+/, '$1/:name'));
+let last: { detail: string; at: number } | null = null;
+/** What went wrong most recently, so a message to Ralvo can carry it. Already free of names and typed words. */
+export const lastTrouble = () => (last && Date.now() - last.at < 600000 ? last.detail : '');
 export const report = (kind: 'crash' | 'request' | 'update', detail: string) => {
+  last = { detail: clean(detail), at: Date.now() };
   const one = { kind, page: pageShape(window.location.pathname), detail: clean(detail) };
   const key = Object.values(one).join('|');
   if (told.size > 20 || (told.get(key) ?? 0) > Date.now() - 600000) return;
@@ -136,7 +140,17 @@ export const watchedFetch: typeof fetch = async (input, init = {}) => {
   const extra = headers.has('x-extra'); // something small the page can do without, like the dot on the bell
   headers.delete('x-extra');
   init = { ...init, headers };
-  if (!url.includes('/rest/v1/')) return once(input, init, url.includes('/storage/') || url.includes('/functions/') ? 180000 : READ_LIMIT);
+  if (!url.includes('/rest/v1/')) {
+    const files = url.includes('/storage/');
+    try {
+      const answer = await once(input, init, files || url.includes('/functions/') ? 180000 : READ_LIMIT);
+      if (files && !answer.ok) last = { detail: `File: ${answer.status}`, at: Date.now() };
+      return answer;
+    } catch (error) {
+      if (files) last = { detail: `File: ${error instanceof TooSlow ? 'no answer in time' : 'no connection'}`, at: Date.now() };
+      throw error;
+    }
+  }
 
   const read = method === 'GET' || method === 'HEAD';
   const mine = page;
@@ -183,6 +197,7 @@ export const watchedFetch: typeof fetch = async (input, init = {}) => {
     if (error instanceof TooSlow || (error as Error)?.name !== 'AbortError') {
       failed(!isOnline() ? 'offline' : error instanceof TooSlow ? 'slow' : 'broken', !isOnline() || error instanceof TooSlow);
     }
+    if ((error as Error)?.name !== 'AbortError' || error instanceof TooSlow) last = { detail: `${method} ${name}: ${error instanceof TooSlow ? 'no answer in time' : 'no connection'}`, at: Date.now() };
     throw error;
   } finally {
     if (watched) {

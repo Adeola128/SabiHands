@@ -78,6 +78,18 @@ export const describeNotice = (type: string, payload: Record<string, string> = {
       return { ...app, title: `${person} has waited 5 days`, body: `Ralvo is now helping with ${gig}. You can still check the work.`, to: theirPlace };
     case 'ralvo_helping':
       return { ...app, title: 'Ralvo is helping you', body: `They haven’t checked your work for ${gig}, so we’ve stepped in.`, to: place };
+    case 'asked_to_reply':
+      return payload.waiting
+        ? { ...app, title: `${person} is waiting to hear from you`, body: `They applied for ${gig} and want to know. Say yes or no.`, to: applicants }
+        : { ...app, title: `${person} is waiting for your reply`, body: `They asked you something about ${gig}. Answer them in the chat.`, to: theirPlace };
+    case 'asked_when':
+      return { ...app, title: `${person} wants to check the day`, body: `Tell them when and where ${gig} is.`, to: theirPlace };
+    case 'they_need_reply':
+      return { ...app, title: 'They need your reply', body: `The organisation is waiting to hear from you about ${gig}.`, to: place };
+    case 'tried_to_send':
+      return { ...app, title: `${person} tried to send their work`, body: `Ralvo wouldn’t take it for ${gig}. That’s our fault, and we’re helping them.`, to: theirPlace };
+    case 'help_answer':
+      return { title: 'Ralvo answered you', body: 'Open your question to read it.', kind: 'system', tab: 'system', to: payload.help_id ? `/dashboard/help/${payload.help_id}` : '/dashboard/help' };
     case 'gig_changed':
       return { ...app, title: 'Your gig changed', body: `See what’s new on ${gig} and say if it’s still okay.`, to: place };
     case 'gig_cancelled':

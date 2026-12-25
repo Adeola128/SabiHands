@@ -1,21 +1,9 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import { ORGANISATIONS, VOLUNTEERS } from '../lib/answers';
 import { Questions } from '../redesign/PageParts';
 import '../redesign/pages.css';
-
-const VOLUNTEERS = [
-  ['Do I need a CV to apply for gigs?', 'You can join and build a profile without a CV. Some gigs do ask for one, and they say so before you apply.'],
-  ['Are the gigs paid?', 'Most gigs are unpaid. They give you real experience, people who know your work, and proof of what you did. Some organisations cover transport or lunch, and the gig says so.'],
-  ['How do I get my certificate?', 'When the gig is done, the organisation confirms that you came. Your certificate then appears in your profile, with a code that employers can check.'],
-  ['Does Ralvo cost anything?', 'No. Ralvo is free for volunteers.'],
-];
-
-const ORGANISATIONS = [
-  ['How much does it cost to post a gig?', 'You can post up to 2 gigs a month for free on the Community plan. Sabi Pro costs ₦15,000 a month, with unlimited gigs and automatic certificates.'],
-  ['How do we get verified?', 'Register your organisation, then add your details and CAC documents. We check them before you can post.'],
-  ['How do I know a volunteer is reliable?', 'Open their profile. You can see the gigs they have finished, their certificates and what other organisations said about them.'],
-];
 
 const searchData = JSON.stringify({
   '@context': 'https://schema.org',
