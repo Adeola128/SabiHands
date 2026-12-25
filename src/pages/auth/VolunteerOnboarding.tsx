@@ -92,18 +92,21 @@ const VolunteerOnboarding: React.FC = () => {
     setProblem('');
     setBusy(true);
     try {
-      const { error } = await supabase.from('volunteer_profiles').upsert(
-        {
-          user_id: user.id,
-          // Only what they answered, so nothing already saved is wiped
-          ...(!known?.full_name && { full_name: user.user_metadata?.full_name || 'Volunteer' }),
-          ...(location.trim() && { location: location.trim() }),
-          ...(goals.length && { primary_goals: goals }),
-          ...(causes.length && { interests: causes }),
-          ...(skills.length && { skills }),
-        },
-        { onConflict: 'user_id' },
-      );
+      // Only what they answered, so nothing already saved is wiped
+      const answers = {
+        ...(location.trim() && { location: location.trim() }),
+        ...(goals.length && { primary_goals: goals }),
+        ...(causes.length && { interests: causes }),
+        ...(skills.length && { skills }),
+      };
+      const name = user.user_metadata?.full_name || 'Volunteer';
+      // Their page is made when they join. The database refuses an upsert without a name,
+      // even when the name is already saved, so change the page if it's there and make it if not.
+      const { error } = !known
+        ? await supabase.from('volunteer_profiles').insert({ user_id: user.id, full_name: name, ...answers })
+        : Object.keys(answers).length || !known.full_name
+          ? await supabase.from('volunteer_profiles').update({ ...(!known.full_name && { full_name: name }), ...answers }).eq('user_id', user.id)
+          : { error: null };
       if (error) throw error;
       await supabase.auth.updateUser({ data: { onboarding_complete: true } });
 

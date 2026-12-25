@@ -11,15 +11,17 @@ vi.mock('../../contexts/AuthContext', () => ({
 }));
 
 // Mock Supabase client
-const { mockUpsert, mockRow } = vi.hoisted(() => ({
+const { mockInsert, mockUpdate, mockRow } = vi.hoisted(() => ({
   mockRow: vi.fn().mockResolvedValue({ data: null, error: null }),
-  mockUpsert: vi.fn().mockResolvedValue({ error: null }),
+  mockInsert: vi.fn().mockResolvedValue({ error: null }),
+  mockUpdate: vi.fn(),
 }));
 
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     from: vi.fn().mockReturnValue({
-      upsert: mockUpsert,
+      insert: mockInsert,
+      update: (row: object) => ({ eq: (_: string, id: string) => mockUpdate(row, id) }),
       select: () => ({ eq: () => ({ maybeSingle: mockRow }) }),
     }),
     auth: {
@@ -47,21 +49,20 @@ describe('VolunteerOnboarding', () => {
     next();
 
     await waitFor(() =>
-      expect(mockUpsert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           user_id: 'test-user-id',
           primary_goals: ['Gain practical experience'],
           interests: ['Tech Empowerment'],
           location: 'Ibadan',
         }),
-        { onConflict: 'user_id' },
       ),
     );
   });
 
   it('says so when saving fails, and lets them try again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockUpsert.mockResolvedValueOnce({ error: { message: 'no' } });
+    mockInsert.mockResolvedValueOnce({ error: { message: 'no' } });
     render(
       <MemoryRouter>
         <VolunteerOnboarding />
@@ -97,13 +98,15 @@ describe('VolunteerOnboarding', () => {
     expect(screen.queryByText(/step 1/i)).toBeNull();
   });
 
-  it('leaves out skipped answers, so saved ones stay', async () => {
+  // An upsert without a name is refused by the database, which once kept every new volunteer out
+  it('changes the page they already have, and leaves out what they skipped', async () => {
     mockRow.mockResolvedValueOnce({ data: { full_name: 'Ade Obi', location: 'Ilorin', skills: ['Canva'] }, error: null });
-    mockUpsert.mockClear();
+    mockInsert.mockClear();
+    mockUpdate.mockResolvedValue({ error: null });
     open();
     await screen.findByText(/step 1/i);
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: /^(next|skip for now|show me gigs)$/i }));
-    await waitFor(() => expect(mockUpsert).toHaveBeenCalled());
-    expect(mockUpsert.mock.calls[0][0]).toEqual({ user_id: 'test-user-id', location: 'Ilorin', skills: ['Canva'] });
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ location: 'Ilorin', skills: ['Canva'] }, 'test-user-id'));
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 });
