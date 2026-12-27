@@ -55,8 +55,10 @@ export const volunteerStep = ({ places, invites, waiting, done, profile, gig }: 
   return null;
 };
 
-export const orgStep = ({ org, work, applicants, unmarked, gigs, everPosted }: {
-  org: { verification_status?: string; cac_number?: string | null; rejection_reason?: string | null };
+export const orgStep = ({ org, here = [], work, applicants, unmarked, gigs, everPosted }: {
+  org: { verification_status?: string; cac_number?: string | null; rejection_reason?: string | null; proof?: unknown };
+  /** People who checked in and are waiting to be confirmed, for each gig */
+  here?: { gig_id: string; gig: string; names: string[] }[];
   /** Work handed in and not answered, oldest first */
   work: { gig_id: string; application_id: string; gig?: string; name?: string }[];
   applicants: { count: number; first?: { gig_id: string; gig?: string; name?: string } };
@@ -69,11 +71,15 @@ export const orgStep = ({ org, work, applicants, unmarked, gigs, everPosted }: {
   const verified = org.verification_status === 'verified';
   const check = `${at}/settings?tab=verification`;
   if (org.verification_status === 'rejected') return { tag: 'Your turn', title: 'We couldn’t verify you yet', text: org.rejection_reason || 'Check your details and send them again.', to: check, button: 'Update your details', photo: 'phone' };
+  if (here.length) {
+    const [{ gig_id, gig, names }] = here;
+    return { tag: names.length > 1 ? 'They’re here' : 'Someone is here', title: names.length > 1 ? `${names.length} people checked in` : `${names[0]} checked in`, text: `For ${gig}. Confirm ${names.length > 1 ? 'them' : 'it'}, so they can get their ${names.length > 1 ? 'certificates' : 'certificate'}.`, to: `${at}/gigs/${gig_id}/attendance`, button: 'Say who came', photo: 'pair' };
+  }
   if (work.length) return { tag: 'Your turn', title: work.length > 1 ? `${work.length} people sent you work` : `${work[0].name || 'A volunteer'} sent you work`, text: `${work[0].gig ? `For ${work[0].gig}. ` : ''}Say yes, or ask for changes, within 5 days.`, to: `${at}/gigs/${work[0].gig_id}/volunteers/${work[0].application_id}`, button: 'Check the work', photo: 'phone' };
   if (applicants.count && applicants.first) return { tag: 'Your turn', title: applicants.count > 1 ? `${applicants.count} people want to help` : `${applicants.first.name || 'Someone'} wants to help`, text: `${applicants.first.gig ? `With ${applicants.first.gig}. ` : ''}Answer soon, while they’re still free.`, to: `${at}/gigs/${applicants.first.gig_id}/applicants`, button: applicants.count > 1 ? 'Choose your team' : 'See who it is', photo: 'pair' };
   if (unmarked.length) return { tag: 'Your turn', title: 'Say who came', text: `${unmarked[0].title} is over. Mark who was there so they get their certificates.`, to: `${at}/gigs/${unmarked[0].id}/attendance`, button: 'Mark who came', photo: 'pair' };
-  if (!verified && !org.cac_number?.trim()) return { tag: 'Next step', title: 'Send your CAC number', text: 'We check every organisation before its gigs go out. This is the last thing we need.', to: check, button: 'Add your CAC number', also: { to: `${at}/gigs/new`, label: 'Write a gig meanwhile' }, photo: 'flag' };
-  if (!verified) return { tag: 'We’re checking you', title: 'Write your first gig now', text: 'We have your CAC number and we’ll email you. Your gig can go out the moment you’re verified.', to: `${at}/gigs/new`, button: 'Write a gig', photo: 'flag' };
+  if (!verified && !org.cac_number?.trim() && !org.proof) return { tag: 'Next step', title: 'Let us check you', text: 'Send your CAC number. No CAC? A letter works too. Your gigs can go out once we’ve checked.', to: check, button: 'Get checked', also: { to: `${at}/gigs/new`, label: 'Write a gig meanwhile' }, photo: 'flag' };
+  if (!verified) return { tag: 'We’re checking you', title: 'Write your first gig now', text: `We have your ${org.cac_number?.trim() ? 'CAC number and we’ll email you' : 'letter and we’ll call you'}. Your gig can go out the moment you’re verified.`, to: `${at}/gigs/new`, button: 'Write a gig', photo: 'flag' };
   const open = gigs.filter((gig) => !isOver(gig));
   if (!open.length) return { tag: 'Next step', title: everPosted ? 'Need people again?' : 'Post your first gig', text: 'Say what you need, where and when. Volunteers see it as soon as you publish.', to: `${at}/gigs/new`, button: 'Post a gig', photo: 'pair' };
   return { tag: 'You’re open', title: open[0].title, text: 'Nobody is waiting for an answer. Share the gig to reach more people.', to: `${at}/gigs/${open[0].id}`, button: 'Open the gig', also: { to: `${at}/gigs/new`, label: 'Post another' }, photo: 'pair' };

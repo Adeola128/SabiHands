@@ -9,6 +9,7 @@ const FACTS = [
   ['Who', 'The volunteer’s name, as it is on Ralvo.'],
   ['What', 'The gig they finished, and the organisation that ran it.'],
   ['When', 'The date the certificate was issued.'],
+  ['How we know', 'Whether they checked in or sent work on Ralvo, and who confirmed it.'],
 ];
 
 const CertificateVerification: React.FC = () => {

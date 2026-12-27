@@ -7,6 +7,8 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
 import LoadingScreen from '../../components/LoadingScreen';
+import QrCode from '../../components/QrCode';
+import { isOver } from '../../lib/gigs';
 
 const StarRating: React.FC<{ rating: number, onChange: (rating: number) => void }> = ({ rating, onChange }) => {
   return (
@@ -26,6 +28,9 @@ const StarRating: React.FC<{ rating: number, onChange: (rating: number) => void 
     </div>
   );
 };
+
+/** Eight letters and numbers, without the ones people mix up (0 and O, 1 and I) */
+const newCode = () => `SH-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('')}`;
 
 const IssueCertificates: React.FC = () => {
   const { id } = useParams();
@@ -158,7 +163,7 @@ const IssueCertificates: React.FC = () => {
         attendance_id: attendanceId,
         gig_id: gig.id,
         volunteer_id: volId,
-        verification_code: `SH-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        verification_code: newCode(),
         issued_at: new Date().toISOString(),
         recipient_name: volId ? (names[volId] || 'Volunteer') : 'Volunteer'
       };
@@ -177,17 +182,13 @@ const IssueCertificates: React.FC = () => {
     // Insert Reviews
     if (user && gig.organizations?.id) {
       const reviewRecords = attendees
-        .map(a => {
-          const application = Array.isArray(a.applications) ? a.applications[0] : a.applications;
-          return { a, volId: application?.volunteer_id };
-        })
-        .filter(({ volId }) => volId && ratings[volId])
-        .map(({ volId }) => ({
-          reviewer_id: user.id, // Orgs use user_id to write reviews? Wait, auth.users(id) is the reviewer. We'll use user.id.
-          reviewee_id: volId,
+        .filter(({ volunteer_id }) => volunteer_id && ratings[volunteer_id])
+        .map(({ volunteer_id }) => ({
+          reviewer_id: user.id,
+          reviewee_id: volunteer_id,
           gig_id: gig.id,
-          rating: ratings[volId!],
-          comment: comments[volId!] || ''
+          rating: ratings[volunteer_id],
+          comment: comments[volunteer_id] || ''
         }));
 
       if (reviewRecords.length > 0) {
@@ -196,12 +197,14 @@ const IssueCertificates: React.FC = () => {
       }
     }
 
-    // Update gig status
-    const { error: closeError } = await supabase
-      .from('gigs')
-      .update({ status: 'completed' })
-      .eq('id', gig.id);
-    if (closeError) toast.error('The certificates are out, but the gig is still open. Close it from Manage Gigs.');
+    // A gig that is over is finished now. One still going on stays open for the people not marked yet.
+    if (isOver(gig)) {
+      const { error: closeError } = await supabase
+        .from('gigs')
+        .update({ status: 'completed' })
+        .eq('id', gig.id);
+      if (closeError) toast.error('The certificates are out, but the gig is still open. Close it from Manage Gigs.');
+    }
 
     setIssuing(false);
     setIssued(true);
@@ -383,7 +386,7 @@ const IssueCertificates: React.FC = () => {
                           </div>
                           
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=https://www.ralvo.com.ng/verify/preview" alt="QR Code" style={{ width: '40px', height: '40px' }} />
+                             <QrCode text="https://www.ralvo.com.ng/verify" label="The code goes here" style={{ width: '40px', height: '40px' }} />
                           </div>
                         </div>
 

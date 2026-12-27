@@ -52,7 +52,7 @@ const VerifyNGO: React.FC = () => {
         Doing all this background research yourself can be exhausting. This is exactly why we built <strong>Ralvo</strong>.
       </p>
       <p>
-        We check every organisation on Ralvo, including its CAC registration. Look for the Verified mark on a gig before you apply. It's still worth doing the checks above for yourself.
+        We check every organisation on Ralvo before it can post a gig. Most have a CAC number. Small groups without one send us a letter from someone who knows them, and we call them. Their page says which. It's still worth doing the checks above for yourself.
       </p>
     </GuideLayout>
   );

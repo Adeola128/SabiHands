@@ -78,9 +78,10 @@ const GigCard: React.FC<GigCardProps> = ({ gig, userRole = 'volunteer', layout =
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
           <span className="tag" style={pill}>{remote ? <Globe size={13} /> : <MapPin size={13} />} {remote ? 'Remote' : gig.location?.trim() || 'Nigeria'}</span>
-          <span className="tag" style={pill}><Calendar size={13} /> {gigDate(gig.date_start)}</span>
+          <span className="tag" style={pill}><Calendar size={13} /> {gigDate(gig.date_start)}{gig.more_dates ? `, and ${gig.more_dates} more ${gig.more_dates === 1 ? 'date' : 'dates'}` : ''}</span>
           {!!gig.hours_required && <span className="tag" style={pill}><Clock size={13} /> {gig.hours_required} {gig.hours_required === 1 ? 'hour' : 'hours'}</span>}
           {gig.category && <span className="tag" style={pill}>{gig.category}</span>}
+          {gig.with_children && <span className="tag" style={{ ...pill, backgroundColor: '#FFE7AD', color: '#0B1238' }}>18 and older</span>}
         </div>
 
         {reasons.length > 0 && (

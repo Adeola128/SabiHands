@@ -2,7 +2,7 @@ import { plain } from '../../lib/plain';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { gigClock } from '../../lib/gigs';
+import { gigClock, isOver } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -79,7 +79,14 @@ const MarkAttendance: React.FC = () => {
       return;
     }
 
-    const attendanceRecords = applications.map(app => {
+    // While the gig is still on, only the people ticked are saved. The rest may be on their way.
+    const settled = applications.filter(app => attendance[app.id] || isOver(gig) || app.attendance?.length);
+    if (!settled.length) {
+      setSaving(false);
+      toast.error('Tick the people who came first.');
+      return;
+    }
+    const attendanceRecords = settled.map(app => {
       const existingAttendance = app.attendance && app.attendance.length > 0 ? app.attendance[0] : null;
       return {
         ...(existingAttendance ? { id: existingAttendance.id } : {}),
@@ -161,7 +168,7 @@ const MarkAttendance: React.FC = () => {
             )}
             {applications.length > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '16px 0', borderBottom: '1px solid #D6E8DF' }}>
-                <span style={{ fontSize: '14px', color: 'var(--body)' }}>People who checked in are already ticked. Tick anyone else you saw.</span>
+                <span style={{ fontSize: '14px', color: 'var(--body)' }}>People who checked in are already ticked. Tick anyone else you saw.{!isOver(gig) && ' You can come back and tick more later.'}</span>
                 <button type="button" onClick={() => setAttendance(Object.fromEntries(applications.map((app) => [app.id, true])))} style={{ background: 'none', border: 'none', padding: '6px 0', color: 'var(--ink)', fontWeight: 700, fontSize: '14px', textDecoration: 'underline', cursor: 'pointer' }}>
                   Everyone came
                 </button>

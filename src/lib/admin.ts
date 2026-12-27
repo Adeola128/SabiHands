@@ -114,7 +114,7 @@ export interface Person extends PersonRow {
   files: { bucket: string; name: string }[]; org_gigs: number; org_applications: number; org_certificates: number; notes: Note[]; history: LogRow[];
 }
 export interface OrgRow {
-  id: string; user_id: string; name: string; slug: string | null; org_type: string | null; cac_number: string | null; location: string | null; website: string | null; logo_url: string | null;
+  id: string; user_id: string; name: string; slug: string | null; org_type: string | null; cac_number: string | null; checked_as: 'cac' | 'group' | null; proof_at: string | null; proof?: { leader: string; role: string; phone: string; backer: string; link: string | null; sent_at: string } | null; location: string | null; website: string | null; logo_url: string | null;
   focus_area: string | null; email: string; phone: string | null; status: string; verified_at: string | null; rejection_reason: string | null; joined: string; last_seen: string | null;
   suspended_at: string | null; missing: string[]; documents: number; gigs: number; open_gigs: number; followers: number; applied: number; waiting: number; accepted: number; showed_up: number; handed_in: number; to_review: number; work_approved: number; reply_hours: number | null;
 }

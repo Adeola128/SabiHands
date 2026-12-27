@@ -12,7 +12,6 @@ const MinimalProfileLayout = lazyPage(() => import('./layouts/MinimalProfileLayo
 const ForVolunteers = lazyPage(() => import('./pages/ForVolunteers'));
 const ForOrganizations = lazyPage(() => import('./pages/ForOrganizations'));
 const Community = lazyPage(() => import('./pages/Community'));
-const Membership = lazyPage(() => import('./pages/Membership'));
 const About = lazyPage(() => import('./pages/About'));
 const CertificateVerification = lazyPage(() => import('./pages/CertificateVerification'));
 const FAQ = lazyPage(() => import('./pages/FAQ'));
@@ -122,7 +121,7 @@ const App: React.FC = () => {
 
           <Route path="volunteers" element={<ForVolunteers />} />
           <Route path="organizations" element={<ForOrganizations />} />
-          <Route path="membership" element={<Membership />} />
+          <Route path="membership" element={<Navigate to="/organizations" replace />} />
           <Route path="about" element={<About />} />
           <Route path="verify" element={<CertificateVerification />} />
           <Route path="verify/:code" element={<CertificateVerification />} />

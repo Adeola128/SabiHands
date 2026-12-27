@@ -40,10 +40,10 @@ const OnboardingChecklist: React.FC<OnboardingChecklistProps> = ({ organization,
     },
     {
       id: 'verify',
-      title: 'Get Verified',
-      description: organization?.cac_number && !hasDocs ? 'We have your CAC number and we’re checking it. We’ll email you.' : 'Add your CAC number so we can check you.',
+      title: 'Get checked',
+      description: !hasDocs && organization?.cac_number ? 'We have your CAC number and we’re checking it. We’ll email you.' : !hasDocs && organization?.proof ? 'We have your letter. We’ll read it and call you.' : 'Send your CAC number, or a letter if you don’t have one.',
       link: '/dashboard/org/settings?tab=verification',
-      linkText: organization?.cac_number ? '' : 'Add it',
+      linkText: organization?.cac_number || organization?.proof ? '' : 'Get checked',
       isComplete: hasDocs
     },
     {

@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
-import { briefFields, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
+import { briefFields, dateProblem, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
 import { BriefFields } from '../../components/gig/BriefFields';
@@ -33,8 +33,9 @@ const EditGig: React.FC = () => {
     location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
     coverImage: coverForCategory(''),
     requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
-    doneWhen: [] as string[], briefFiles: [] as string[], submissionNotes: '',
+    doneWhen: [] as string[], briefFiles: [] as string[], submissionNotes: '', withChildren: false,
   });
+  const [firstDay, setFirstDay] = useState('');
   const category = useOwnChoice(form.category, CATEGORIES);
   
   const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
@@ -66,6 +67,7 @@ const EditGig: React.FC = () => {
           durationStr = Math.round((new Date(gigData.date_end).getTime() - new Date(gigData.date_start).getTime()) / (1000 * 60 * 60)).toString();
         }
 
+        setFirstDay(`${dateStr} ${timeStr}`);
         setForm({
           title: gigData.title || '',
           type: gigData.type || 'skilled',
@@ -86,6 +88,7 @@ const EditGig: React.FC = () => {
           doneWhen: gigData.done_when || [],
           briefFiles: gigData.brief_files || [],
           submissionNotes: gigData.submission_notes || '',
+          withChildren: !!gigData.with_children,
         });
 
         const { data: questionsData, error: qError } = await supabase.from('gig_questions').select('*').eq('gig_id', id);
@@ -559,6 +562,11 @@ const EditGig: React.FC = () => {
                   </div>
                 </div>
 
+                <label className={`pg-tick${form.withChildren ? ' on' : ''}`}>
+                  <input type="checkbox" checked={form.withChildren} onChange={(e) => update('withChildren', e.target.checked)} />
+                  <span><b>Volunteers will be with children</b><small>From now on, only people who say they’re 18 or older can apply. Check the ID of everyone on the day, including people you already accepted.</small></span>
+                </label>
+
                 {form.type === 'skilled' && <BriefFields doneWhen={form.doneWhen} files={form.briefFiles} onDoneWhen={(list) => update('doneWhen', list)} onFiles={(change) => setForm((prev) => ({ ...prev, briefFiles: change(prev.briefFiles) }))} />}
 
                 <div style={{ marginTop: '16px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -572,6 +580,12 @@ const EditGig: React.FC = () => {
                     }
                     if (!form.remote && !form.location.trim()) {
                       toast.error('Please enter a location for this gig.');
+                      return;
+                    }
+                    // Only a new date is checked, so a gig that is over can still have its words fixed
+                    const wrongDate = `${form.date} ${form.time}` === firstDay ? '' : dateProblem(form);
+                    if (wrongDate) {
+                      toast.error(wrongDate);
                       return;
                     }
                     setStep(3);
@@ -639,10 +653,7 @@ const EditGig: React.FC = () => {
                   <button onClick={() => setStep(2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
                     ← Edit Logistics
                   </button>
-                  <div style={{ display: 'flex', gap: '16px' }}>
-                    <button style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--ink)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
-                      Save Draft
-                    </button>
+                    <div style={{ display: 'flex', gap: '16px' }}>
                     <button disabled={isPublishing} onClick={handlePublish} style={{ padding: '14px 40px', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'default' : 'pointer', boxShadow: '0 8px 24px rgba(43, 255, 160, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s', display: 'flex', alignItems: 'center', gap: '8px', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if(!isPublishing){ e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 28px rgba(43, 255, 160, 0.4)';} }} onMouseOut={e => { if(!isPublishing){ e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.3)';} }}>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                       {isPublishing ? 'Saving...' : 'Save Changes'}

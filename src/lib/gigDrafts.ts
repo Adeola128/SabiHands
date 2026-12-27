@@ -1,4 +1,5 @@
 import { coverForCategory } from './gigCovers';
+import type { Repeat } from './gigs';
 
 export interface GigForm {
   title: string; type: string; category: string; description: string;
@@ -6,6 +7,7 @@ export interface GigForm {
   coverImage: string; coverPicked: boolean;
   requireResume: string; requireLinkedin: string; requirePortfolio: string; requirePitch: string;
   submissionFormats: string[]; submissionNotes: string; doneWhen: string[]; briefFiles: string[];
+  withChildren?: boolean; repeat?: Repeat; times?: string;
 }
 
 export interface GigQuestion { id: string; text: string; required: boolean }
@@ -73,5 +75,6 @@ export const fromGigRow = (row: Record<string, any>): Partial<GigForm> => {
     submissionNotes: row.submission_notes ?? '',
     doneWhen: row.done_when ?? [],
     briefFiles: row.brief_files ?? [],
+    withChildren: !!row.with_children,
   };
 };

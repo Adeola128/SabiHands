@@ -8,7 +8,7 @@ import NextStep from '../../components/NextStep';
 import { volunteerStep } from '../../lib/nextStep';
 import type { Step } from '../../lib/nextStep';
 import CountUp from '../../components/CountUp';
-import { getPlaces, isOver } from '../../lib/gigs';
+import { getPlaces, isOver, nextOfEach } from '../../lib/gigs';
 import { PLACE_FIELDS, placeState, toPlace } from '../../lib/place';
 import NoGigs from '../../components/NoGigs';
 import GigCard from '../../components/GigCard';
@@ -62,8 +62,7 @@ const VolunteerDashboard: React.FC = () => {
 
       // Open gigs they have not applied to. Ones about what they care about, near them, or using their skills come first.
       const appliedTo = new Set(applications.filter((app) => app.status !== 'withdrawn').map((app) => app.gig_id));
-      const picks = (openGigs.data ?? [])
-        .filter((gig) => gig.title?.trim() && !isOver(gig) && !appliedTo.has(gig.id))
+      const picks = nextOfEach((openGigs.data ?? []).filter((gig) => gig.title?.trim() && !isOver(gig) && !appliedTo.has(gig.id)))
         .map((gig) => ({
           ...gig,
           fit: fitOf(profileData, gig),

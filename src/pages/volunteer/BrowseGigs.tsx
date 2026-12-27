@@ -6,7 +6,7 @@ import NoGigs from '../../components/NoGigs';
 import EmptyState from '../../components/EmptyState';
 import GigCard from '../../components/GigCard';
 import { useAuth } from '../../contexts/AuthContext';
-import { getPlaces, isOver, isRemoteGig } from '../../lib/gigs';
+import { getPlaces, isOver, isRemoteGig, nextOfEach } from '../../lib/gigs';
 
 const NIGERIA_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa',
@@ -110,7 +110,7 @@ const BrowseGigs: React.FC = () => {
           : Promise.resolve({ data: [] }),
       ]);
 
-      const open = (data ?? []).filter((gig) => gig.title?.trim() && !isOver(gig));
+      const open = nextOfEach((data ?? []).filter((gig) => gig.title?.trim() && !isOver(gig)));
       setGigs(open);
       setApplied(new Set((mine.data ?? []).map((row: any) => row.gig_id)));
       setLoading(false);

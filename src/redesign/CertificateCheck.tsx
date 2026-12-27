@@ -97,11 +97,18 @@ export const CertificateCheck: React.FC<{ asPage?: boolean; startWith?: string }
                 <dt>Issued</dt>
                 <dd>{found?.date ?? '05/12/2026'}</dd>
               </div>
+              {found?.hours && (
+                <div>
+                  <dt>Hours</dt>
+                  <dd>{found.hours}</dd>
+                </div>
+              )}
               <div>
                 <dt>Code</dt>
                 <dd>{found?.code ?? 'SH-0000-XXX'}</dd>
               </div>
             </dl>
+            {found?.how && <p className="r-how">{found.how}</p>}
           </div>
         </div>
       </div>

@@ -26,7 +26,7 @@ const COLUMNS: Column<OrgRow>[] = [
 const EXTRA = [
   { label: 'Email', value: (one: OrgRow) => one.email },
   { label: 'Phone', value: (one: OrgRow) => one.phone },
-  { label: 'CAC number', value: (one: OrgRow) => one.cac_number },
+  { label: 'CAC number', value: (one: OrgRow) => one.cac_number || (one.proof_at ? 'Sent a letter' : null) },
   { label: 'Followers', value: (one: OrgRow) => one.followers },
 ];
 

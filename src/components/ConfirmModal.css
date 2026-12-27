@@ -123,3 +123,6 @@
   box-shadow: 0 6px 16px rgba(229, 62, 62, 0.3);
   transform: translateY(-2px);
 }
+
+.modal-btn.confirm.calm { background: #0b1238; color: #fff; box-shadow: none; }
+.modal-btn.confirm.calm:hover:not(:disabled) { background: #1b2558; }

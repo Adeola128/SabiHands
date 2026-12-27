@@ -624,3 +624,10 @@ tr:hover .row-actions {
   margin: 0 auto;
   padding: 104px 16px 56px; /* the header lies over the first 80px of every public page */
 }
+
+/* A gig that repeats, and a gig with children */
+.more-dates { margin-top: 18px; }
+.more-dates h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #0b1238; }
+.more-dates ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.more-dates a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid #e3f0e9; color: #0b1238; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.with-children { margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; background: #ffe7ad; color: #0b1238; font-size: 15px; line-height: 1.5; }

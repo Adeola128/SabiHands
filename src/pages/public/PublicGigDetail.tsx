@@ -6,6 +6,7 @@ import { idOrSlug } from '../../lib/ids';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
+import { MoreDates, WithChildren } from '../../components/gig/MoreDates';
 import ShareGigButton from '../../components/ShareGigButton';
 import { gigDay, gigTime, isRemote } from '../../lib/publicGigs';
 import { Crumbs } from '../../redesign/PageParts';
@@ -34,6 +35,7 @@ const PublicGigDetail: React.FC = () => {
               org_type,
               logo_url,
               verification_status,
+              checked_as,
               slug
             )
           `)
@@ -169,6 +171,7 @@ const PublicGigDetail: React.FC = () => {
         <div className="r-in r-jobs">
           <div className="r-prose">
             <img className="r-cov" src={gigPhoto(gig.image_url)} alt="" />
+            <WithChildren gig={gig} />
             <h2>What you’ll do</h2>
             <p className="r-pre">{gig.description || 'The organisation has not added a description yet.'}</p>
 
@@ -231,6 +234,7 @@ const PublicGigDetail: React.FC = () => {
                 </p>
               )}
             </div>
+            <MoreDates gig={gig} to={(one) => `/gig/${one.slug || one.id}`} />
             <div className="r-share">
               <ShareGigButton gigId={gig.id} slug={gig.slug} title={gig.title} buttonText="Share this gig" variant="outline" text={`Check out this volunteering opportunity on Ralvo: ${gig.title}`} />
             </div>
@@ -242,7 +246,7 @@ const PublicGigDetail: React.FC = () => {
                   <small>{org.org_type || 'Organisation'}</small>
                   {verified && (
                     <small className="r-ver">
-                      <Tick size={20} /> Verified
+                      <Tick size={20} /> {org.checked_as === 'group' ? 'Checked with a letter and a call' : 'Verified'}
                     </small>
                   )}
                 </span>

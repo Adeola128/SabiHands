@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { getPlaces, gigClock, gigDate, isOver, isRemoteGig, placesLeft, postedAgo } from '../../lib/gigs';
 import { letterMark } from '../../redesign/helpers';
 import LoadingScreen from '../../components/LoadingScreen';
+import { MoreDates, WithChildren } from '../../components/gig/MoreDates';
 import ShareGigButton from '../../components/ShareGigButton';
 
 const ANSWERS: Record<string, string> = {
@@ -42,7 +43,8 @@ const GigDetail: React.FC = () => {
             org_type,
             bio,
             logo_url,
-            verification_status
+            verification_status,
+            checked_as
           )
         `)
         .eq('id', id)
@@ -178,6 +180,7 @@ const GigDetail: React.FC = () => {
                 </div>
               ))}
             </div>
+            <MoreDates gig={gig} to={(one) => `/dashboard/volunteer/gigs/${one.id}`} />
           </div>
         </div>
 
@@ -200,7 +203,7 @@ const GigDetail: React.FC = () => {
             {org?.verification_status === 'verified' ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: '#0B7A4B', fontWeight: 600 }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>
-                Checked by Ralvo
+                {org.checked_as === 'group' ? 'Checked by Ralvo with a letter and a call' : 'Checked by Ralvo'}
               </div>
             ) : (
               <p style={{ margin: 0, fontSize: '14px', color: 'var(--body)' }}>We haven’t checked this organisation yet. Ask questions before you go.</p>
@@ -259,6 +262,7 @@ const GigDetail: React.FC = () => {
           {/* Main body card */}
           <div className="dash-card">
             <div className="dash-card-padding">
+              <WithChildren gig={gig} />
               <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '16px' }}>What you’ll do</h2>
               <p style={{ color: 'var(--body)', lineHeight: 1.7, marginBottom: '16px', fontSize: '15px', whiteSpace: 'pre-wrap' }}>
                 {gig.description}

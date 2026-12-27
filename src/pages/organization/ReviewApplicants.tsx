@@ -1,336 +1,221 @@
-import CvLink from '../../components/CvLink';
-import React, { useState, useEffect } from 'react';
-import { plain } from '../../lib/plain';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import { Award, CalendarDays, Check, MapPin } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { toast } from 'react-hot-toast';
+import { plain } from '../../lib/plain';
+import { DAYS, SKILLS, inWords } from '../../lib/choices';
+import { fitOf } from '../../lib/fit';
+import { isRemoteGig } from '../../lib/gigs';
+import { sayDay } from '../../lib/place';
+import CvLink from '../../components/CvLink';
+import ConfirmModal from '../../components/ConfirmModal';
 import LoadingScreen from '../../components/LoadingScreen';
+import Stuck from '../../components/Stuck';
+import { Back, Face } from '../../components/gig/parts';
+import './ReviewApplicants.css';
 
-type Filter = 'pending' | 'accepted' | 'declined';
-
-const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  accepted: { bg: '#C9FAE3', color: '#0B5A38', label: 'Accepted' },
-  pending:  { bg: 'var(--paper)', color: 'var(--body)', label: 'Pending' },
-  declined: { bg: '#fef2f2', color: '#dc2626', label: 'Declined' },
-};
+type Group = 'pending' | 'accepted' | 'declined';
+const GROUPS: [Group, string][] = [['pending', 'Waiting'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+const safe = (url?: string | null) => (url ? (/^https?:\/\//i.test(url) ? url : `https://${url}`) : '');
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const ReviewApplicants: React.FC = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const { id = '' } = useParams();
   const { user } = useAuth();
-  const [activeFilter, setActiveFilter] = useState<Filter>('pending');
+  const navigate = useNavigate();
   const [gig, setGig] = useState<any>(null);
-  const [applicants, setApplicants] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [justAccepted, setJustAccepted] = useState<{ id: string; name: string } | null>(null);
-  const [isMessaging, setIsMessaging] = useState<string | null>(null);
-  const [gigQuestions, setGigQuestions] = useState<any[]>([]);
+  const [rows, setRows] = useState<any[]>([]);
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [done, setDone] = useState<Record<string, { gigs: number; hours: number }>>({});
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [tries, setTries] = useState(0);
+  const [group, setGroup] = useState<Group>('pending');
+  const [only, setOnly] = useState<'near' | 'free' | 'before' | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [ask, setAsk] = useState<{ ids: string[]; to: 'accepted' | 'declined' } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [told, setTold] = useState('');
+  const here = `/dashboard/org/gigs/${id}`;
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!id) return;
-      
-      const { data: gigData } = await supabase
-        .from('gigs')
-        .select('*, organizations(name)')
-        .eq('id', id)
-        .single();
-        
-      if (gigData) setGig(gigData);
-
-      const { data: questionsData } = await supabase
-        .from('gig_questions')
-        .select('*')
-        .eq('gig_id', id);
-        
-      if (questionsData) setGigQuestions(questionsData);
-
-      const { data: appsData } = await supabase
-        .from('applications')
-        .select('*, volunteer_profiles(full_name, interests), application_answers(question_id, answer_text)')
-        .eq('gig_id', id)
-        .order('applied_at', { ascending: false });
-
-      if (appsData) {
-        setApplicants(appsData);
-      }
-      setLoading(false);
-    };
-
-    fetchData();
+  const load = useCallback(async () => {
+    const [found, asked, people, history] = await Promise.all([
+      supabase.from('gigs').select('*').eq('id', id).maybeSingle(),
+      supabase.from('gig_questions').select('*').eq('gig_id', id),
+      supabase.from('applications').select('*, volunteer_profiles(full_name, avatar_url, headline, bio, location, skills, interests, pref_availability, pref_work_mode), application_answers(question_id, answer_text)').eq('gig_id', id).order('applied_at'),
+      supabase.rpc('applicants_done', { gig: id }),
+    ]);
+    if (found.error || people.error || !found.data) return setStatus('failed');
+    setGig(found.data);
+    setQuestions(asked.data ?? []);
+    setRows(people.data ?? []);
+    setDone(history.data ?? {});
+    setStatus('ready');
   }, [id]);
+  useEffect(() => { setStatus('loading'); void load(); }, [load, tries]);
 
-  const handleStatusUpdate = async (appId: string, newStatus: 'accepted' | 'declined') => {
-    try {
-      const { error } = await supabase
-        .from('applications')
-        .update({ status: newStatus })
-        .eq('id', appId);
-        
-      if (error) throw error;
-      
-      setApplicants(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a));
-      const one = applicants.find(a => a.id === appId);
-      const name = one?.volunteer_profiles?.full_name || 'This volunteer';
-      if (newStatus === 'accepted' && one?.volunteer_id) setJustAccepted({ id: one.volunteer_id, name });
-      if (newStatus === 'declined') toast.success(`${name} was declined. We’ve told them.`);
-    } catch (err: any) {
-      toast.error(plain(err, 'Failed to update status'));
+  // The people who fit best come first, then whoever applied first
+  const people = useMemo(() => rows.map((row) => {
+    const who = [row.volunteer_profiles].flat()[0] ?? {};
+    const wanted: string[] = (gig?.skills_required ?? []).map((one: string) => one.trim().toLowerCase());
+    const skills = inWords(who.skills ?? [], SKILLS);
+    const helps = skills.filter((one, i) => wanted.includes(one.toLowerCase()) || wanted.includes(String(who.skills[i]).toLowerCase()));
+    const weekend = gig?.date_start ? [0, 6].includes(new Date(new Date(gig.date_start).getTime() + 3600000).getUTCDay()) : null;
+    const before = done[row.volunteer_id] ?? null;
+    return {
+      row, who, before, helps, name: who.full_name?.trim() || 'Volunteer',
+      skills: [...helps, ...skills.filter((one) => !helps.includes(one))],
+      near: !!gig && !isRemoteGig(gig) && fitOf({ location: who.location }, { location: gig.location }).reasons.length > 0,
+      // Only when they told us. "Any day" is a yes for every day.
+      free: weekend === null || !who.pref_availability ? null : who.pref_availability === 'any' || (who.pref_availability === 'weekends') === weekend,
+      score: gig ? fitOf(who, gig).score + helps.length + (before ? 1 : 0) : 0,
+    };
+  }).sort((a, b) => b.score - a.score), [rows, gig, done]);
+
+  if (status === 'loading') return <LoadingScreen message="Opening applications" fullScreen={false} />;
+  if (status === 'failed') return <Stuck trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
+
+  const inGroup = (which: Group) => people.filter((one) => one.row.status === which);
+  const accepted = inGroup('accepted').length;
+  const places: number | null = gig.volunteers_needed;
+  const left = places === null ? null : Math.max(0, places - accepted);
+  const all = inGroup(group);
+  const FILTERS = ([['near', 'Near the gig'], ['free', 'Free that day'], ['before', 'Done a gig before']] as const)
+    .map(([key, label]) => ({ key, label, n: all.filter((one) => !!one[key]).length })).filter(({ n }) => n > 0 && n < all.length);
+  const shown = only ? all.filter((one) => !!one[only]) : all;
+  const chosen = picked.filter((one) => shown.some(({ row }) => row.id === one));
+  const nameOf = (one: string) => people.find(({ row }) => row.id === one)?.name ?? 'This person';
+
+  const answer = async (ids: string[], to: 'accepted' | 'declined') => {
+    if (busy) return;
+    setBusy(true);
+    const { data, error } = await supabase.from('applications').update({ status: to }).in('id', ids).eq('status', 'pending').select('id');
+    setBusy(false);
+    setAsk(null);
+    if (error) return void toast.error(plain(error, 'That didn’t save. Nobody was told anything. Try again.'));
+    const changed = (data ?? []).map((one) => one.id);
+    if (!changed.length) {
+      toast.error('Someone already answered, or they pulled out. Here’s the latest.');
+      return void load();
     }
+    setRows((was) => was.map((row) => (changed.includes(row.id) ? { ...row, status: to } : row)));
+    setPicked((was) => was.filter((one) => !changed.includes(one)));
+    const who = changed.length === 1 ? nameOf(changed[0]) : count(changed.length, 'person', 'people');
+    setTold(to === 'accepted' ? `We’ve told ${who}. They have 3 days to say yes.` : `We’ve told ${who}.`);
+  };
+  /** Accepting goes straight through unless it fills more places than there are */
+  const accept = (ids: string[]) => (left !== null && ids.length > left ? setAsk({ ids, to: 'accepted' }) : void answer(ids, 'accepted'));
+
+  const message = async (volunteer: string) => {
+    if (!user || busy) return;
+    setBusy(true);
+    const { data: old } = await supabase.from('conversations').select('id').or(`and(user1_id.eq.${user.id},user2_id.eq.${volunteer}),and(user1_id.eq.${volunteer},user2_id.eq.${user.id})`).limit(1);
+    const { data: fresh, error } = old?.length ? { data: old[0], error: null } : await supabase.from('conversations').insert({ user1_id: user.id, user2_id: volunteer, gig_id: id }).select('id').single();
+    setBusy(false);
+    if (error || !fresh) return void toast.error(plain(error, 'We couldn’t open the chat. Try again.'));
+    navigate(`/dashboard/messages?chat=${fresh.id}`);
   };
 
-  const handleMessageVolunteer = async (volunteerId: string) => {
-    if (!user) return;
-    setIsMessaging(volunteerId);
-    try {
-      // Check if conversation already exists. Two people share one chat
-      const { data: existing } = await supabase
-        .from('conversations')
-        .select('id')
-        .or(`and(user1_id.eq.${user.id},user2_id.eq.${volunteerId}),and(user1_id.eq.${volunteerId},user2_id.eq.${user.id})`)
-        .limit(1);
-
-      if (existing && existing.length > 0) {
-        navigate(`/dashboard/messages?chat=${existing[0].id}`);
-      } else {
-        // Create new conversation
-        const { data: chat, error } = await supabase
-          .from('conversations')
-          .insert({
-            user1_id: user.id,
-            user2_id: volunteerId,
-            gig_id: id
-          })
-          .select('id')
-          .single();
-        
-        if (error) throw error;
-        navigate(`/dashboard/messages?chat=${chat.id}`);
-      }
-    } catch (err: any) {
-      if (err.message && err.message.includes('Rate limit')) {
-        toast.error("You have reached your daily limit for new conversations.");
-      } else {
-        toast.error("Failed to start conversation.");
-      }
-    } finally {
-      setIsMessaging(null);
-    }
-  };
-  
-  const filtered = applicants.filter(a => a.status === activeFilter);
-  
-  const counts = {
-    pending: applicants.filter(a => a.status === 'pending').length,
-    accepted: applicants.filter(a => a.status === 'accepted').length,
-    declined: applicants.filter(a => a.status === 'declined').length,
-  };
-
-  if (loading) return <LoadingScreen message="Loading applicants..." fullScreen={false} />;
+  const over = ask?.to === 'accepted' ? accepted + ask.ids.length : 0;
 
   return (
-    <>
-      {/* ── SIDEBAR ── */}
-      <aside className="context-col">
-        {/* Gig summary */}
-        <div className="dash-card">
-          <div className="dash-card-padding">
-            <span className="tag status" style={{ backgroundColor: '#C9FAE3', color: '#0B5A38', marginBottom: '14px', display: 'inline-block' }}>Active</span>
-            <h2 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)', marginBottom: '4px' }}>{gig?.title || 'Gig Details'}</h2>
-            <p style={{ fontSize: '13px', color: 'var(--body)', marginBottom: '20px' }}>{gig?.organizations?.name}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {[
-                { label: 'Total Applicants', value: `${applicants.length}` },
-                { label: 'Accepted', value: `${counts.accepted}` },
-                { label: 'Pending Review', value: `${counts.pending}` },
-              ].map(r => (
-                <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                  <span style={{ color: 'var(--muted)', fontWeight: 500 }}>{r.label}</span>
-                  <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{r.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+    <div className="gp ap">
+      <Back to={here}>Back to the gig</Back>
+      <header className="gp-head">
+        <h1>Who wants to help</h1>
+        <p>{gig.title}. {places === null ? `${count(accepted, 'person', 'people')} accepted` : accepted > places ? `${accepted} people for ${count(places, 'place')}` : `${accepted} of ${count(places, 'place')} filled`}.</p>
+      </header>
 
-        {/* Filters */}
-        <div className="dash-card">
-          <div className="dash-card-padding">
-            <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Filter Applicants</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {(['pending', 'accepted', 'declined'] as Filter[]).map(t => (
-                <button
-                  key={t}
-                  onClick={() => setActiveFilter(t)}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    width: '100%', padding: '9px 12px', borderRadius: '8px', border: 'none',
-                    backgroundColor: activeFilter === t ? 'var(--purple-50)' : 'transparent',
-                    color: activeFilter === t ? 'var(--purple-600)' : 'var(--body)',
-                    fontWeight: activeFilter === t ? 700 : 500, fontSize: '14px', cursor: 'pointer',
-                    transition: 'all 0.15s ease', textTransform: 'capitalize',
-                  }}
-                >
-                  <span>{t}</span>
-                  <span style={{ fontSize: '12px', fontWeight: 600, backgroundColor: activeFilter === t ? 'var(--purple-200)' : 'var(--paper)', color: activeFilter === t ? 'var(--purple-900)' : 'var(--muted)', padding: '2px 8px', borderRadius: '99px' }}>
-                    {counts[t]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <Link to={`/dashboard/org/gigs/${id}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, padding: '8px 0' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          Back to Gig Details
-        </Link>
-      </aside>
-
-      {/* ── MAIN CONTENT ── */}
-      <div className="main-content">
-        {justAccepted && (
-          <div className="skin-note" role="status" style={{ maxWidth: 'none' }}>
-            <span>We’ve told {justAccepted.name}. They have 3 days to say yes, then you’ll see them on your gig page.</span>
-            <span className="links">
-              <button type="button" onClick={() => handleMessageVolunteer(justAccepted.id)} disabled={isMessaging === justAccepted.id}>Message {justAccepted.name.split(' ')[0]}</button>
-              <button type="button" onClick={() => navigate(`/dashboard/org/gigs/${id}`)}>Open gig page</button>
-            </span>
-          </div>
-        )}
-        <div className="dash-card">
-          <div className="dash-card-header">
-            <h2 className="dash-card-title">Review Applicants</h2>
-            <span style={{ fontSize: '14px', color: 'var(--muted)', fontWeight: 500 }}>{filtered.length} {activeFilter}</span>
-          </div>
-
-          {filtered.length === 0 ? (
-            <div style={{ padding: '48px 24px', textAlign: 'center' }}>
-              <div style={{ fontSize: '40px', marginBottom: '12px' }}>👥</div>
-              <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)', marginBottom: '6px' }}>No {activeFilter} applicants</div>
-            </div>
-          ) : (
-            filtered.map(a => {
-              const profile = a.volunteer_profiles || {};
-              const name = profile.full_name || 'Unknown Volunteer';
-              const avatarInitials = name.substring(0, 2).toUpperCase();
-              
-              return (
-                <div key={a.id} className="gig-media-card" style={{ alignItems: 'flex-start' }}>
-                  <div style={{ width: '64px', minWidth: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: '20px', paddingTop: '20px' }}>
-                    {profile.avatar_url ? (
-                       <img src={profile.avatar_url} alt={name} style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }} />
-                    ) : (
-                       <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--purple-600)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '16px', fontFamily: 'var(--display)' }}>{avatarInitials}</div>
-                    )}
-                  </div>
-                  <div className="gig-media-body" style={{ padding: '20px 20px 16px 16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                      <div>
-                        <h3 className="gig-media-title" style={{ fontSize: '18px', marginBottom: '4px' }}>
-                          <Link to={`/dashboard/org/volunteers/${a.volunteer_id}`} style={{ color: 'var(--ink)', textDecoration: 'none' }}>{name}</Link>
-                        </h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: 'var(--body)' }}>
-                          <span>Applied {new Date(a.applied_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</span>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className="tag status" style={{ backgroundColor: statusStyle[a.status]?.bg || '#D6E8DF', color: statusStyle[a.status]?.color || '#0B1238', fontSize: '13px', padding: '6px 12px' }}>{statusStyle[a.status]?.label || a.status}</span>
-                        <Link to={`/dashboard/org/volunteers/${a.volunteer_id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', backgroundColor: 'var(--purple-50)', color: 'var(--purple-700)', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none', border: '1px solid var(--purple-200)', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--purple-100)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--purple-50)'}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                          Open Profile
-                        </Link>
-                      </div>
-                    </div>
-                    
-                    <div style={{ border: '1px solid #D6E8DF', borderRadius: '12px', overflow: 'hidden', marginBottom: '20px' }}>
-                      <div style={{ backgroundColor: '#F3FBF7', padding: '12px 16px', borderBottom: '1px solid #D6E8DF', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        Candidate Evidence
-                      </div>
-                      <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        {a.pitch && (
-                          <div>
-                            <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px' }}>Cover Letter / Pitch</h4>
-                            <p style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-line' }}>{a.pitch}</p>
-                          </div>
-                        )}
-
-                        {a.application_answers && a.application_answers.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: a.pitch ? '16px' : '0', borderTop: a.pitch ? '1px dashed #D6E8DF' : 'none' }}>
-                            {a.application_answers.map((ans: any) => {
-                              const q = gigQuestions.find(q => q.id === ans.question_id);
-                              if (!q) return null;
-                              return (
-                                <div key={ans.question_id}>
-                                  <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px' }}>{q.question_text}</h4>
-                                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: 0 }}>{ans.answer_text || <span style={{ color: 'var(--muted)', fontStyle: 'italic' }}>No answer</span>}</p>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {(a.cv_url || a.resume_url || a.linkedin_url || a.portfolio_url) && (
-                          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '16px' : '0', borderTop: (a.pitch || (a.application_answers && a.application_answers.length > 0)) ? '1px dashed #D6E8DF' : 'none' }}>
-                            {(a.cv_url || a.resume_url) && a.status !== 'withdrawn' && (
-                              <CvLink address={a.resume_url || a.cv_url} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--purple-700)', backgroundColor: 'var(--purple-50)', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid var(--purple-200)' }}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                Open their CV
-                              </CvLink>
-                            )}
-                            {a.linkedin_url && (
-                              <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: '#0B1238', backgroundColor: '#E2FCF0', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid #E2FCF0' }}>
-                                LinkedIn
-                              </a>
-                            )}
-                            {a.portfolio_url && (
-                              <a href={a.portfolio_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--teal-800)', backgroundColor: 'var(--teal-50)', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', border: '1px solid var(--teal-200)' }}>
-                                Portfolio
-                              </a>
-                            )}
-                          </div>
-                        )}
-                        {!a.pitch && !(a.application_answers && a.application_answers.length > 0) && !(a.cv_url || a.resume_url || a.linkedin_url || a.portfolio_url) && (
-                          <div style={{ fontSize: '13px', color: 'var(--muted)', fontStyle: 'italic' }}>No additional evidence provided.</div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {profile.interests && profile.interests.length > 0 && (
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '20px' }}>
-                        {profile.interests.map((sk: string) => <span key={sk} className="tag skilled">{sk}</span>)}
-                      </div>
-                    )}
-
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px dashed #D6E8DF' }}>
-                      {a.status === 'pending' && (
-                        <>
-                          <button onClick={() => handleStatusUpdate(a.id, 'accepted')} style={{ backgroundColor: 'var(--teal-600)', color: 'white', border: 'none', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--teal-700)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--teal-600)'}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            Accept Applicant
-                          </button>
-                          <button onClick={() => handleStatusUpdate(a.id, 'declined')} style={{ background: 'var(--white)', border: '1.5px solid #D6E8DF', color: 'var(--ink)', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>Decline</button>
-                        </>
-                      )}
-                      {a.status === 'accepted' && (
-                        <button 
-                          onClick={() => handleMessageVolunteer(a.volunteer_id)}
-                          disabled={isMessaging === a.volunteer_id}
-                          style={{ background: 'var(--purple-600)', border: 'none', color: '#fff', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', opacity: isMessaging === a.volunteer_id ? 0.7 : 1, transition: 'all 0.2s' }} onMouseOver={e => { if (isMessaging !== a.volunteer_id) e.currentTarget.style.backgroundColor = 'var(--purple-700)' }} onMouseOut={e => { if (isMessaging !== a.volunteer_id) e.currentTarget.style.backgroundColor = 'var(--purple-600)' }}
-                        >
-                          {isMessaging === a.volunteer_id ? 'Starting...' : 'Message Volunteer'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+      <div className="ap-tabs" role="group" aria-label="Which applications">
+        {GROUPS.map(([key, label]) => <button key={key} type="button" aria-pressed={group === key} onClick={() => { setGroup(key); setOnly(null); setPicked([]); }}>{label}<span>{inGroup(key).length}</span></button>)}
       </div>
-    </>
+
+      {told && <p className="ap-told" role="status"><Check size={19} strokeWidth={3} aria-hidden="true" />{told}</p>}
+      {group === 'pending' && left === 0 && all.length > 0 && <p className="ap-full">All {count(places!, 'place')} are filled. You can still take a few more, in case someone doesn’t come.</p>}
+
+      {(FILTERS.length > 0 || (group === 'pending' && shown.length > 1)) && (
+        <div className="ap-bar">
+          {FILTERS.map(({ key, label, n }) => <button key={key} type="button" className="ap-only" aria-pressed={only === key} onClick={() => setOnly(only === key ? null : key)}>{label}<span>{n}</span></button>)}
+          {group === 'pending' && shown.length > 1 && <button type="button" className="gp-link ap-all" onClick={() => setPicked(chosen.length === shown.length ? [] : shown.map(({ row }) => row.id))}>{chosen.length === shown.length ? 'Untick everyone' : `Tick all ${shown.length}`}</button>}
+        </div>
+      )}
+
+      {!shown.length && (
+        <section className="gp-card ap-none">
+          <h2>{group === 'pending' ? (rows.length ? 'You’ve answered everyone' : 'Nobody has applied yet') : group === 'accepted' ? 'Nobody accepted yet' : 'Nobody declined'}</h2>
+          <p className="gp-soft">{group === 'pending' && !rows.length ? 'Share the gig so more people see it. We’ll email you when someone applies.' : 'New applications show under Waiting.'}</p>
+          <div><Link className="gp-btn small light" to={here}>Open the gig</Link></div>
+        </section>
+      )}
+
+      <ul className="ap-list">
+        {shown.map(({ row, who, name, near, free, before, skills, helps }) => {
+          const answers = (row.application_answers ?? []).map((one: any) => ({ ...one, asked: questions.find((q) => q.id === one.question_id)?.question_text })).filter((one: any) => one.asked);
+          const cv = row.status !== 'withdrawn' && (row.resume_url || row.cv_url);
+          const days = who.pref_availability === 'any' ? 'Free any day' : who.pref_availability ? `Free on ${inWords([who.pref_availability], DAYS)[0]?.toLowerCase()}` : '';
+          const more = answers.length > 0 || cv || row.linkedin_url || row.portfolio_url || who.bio || (row.pitch ?? '').length > 150;
+          const ticked = picked.includes(row.id);
+          return (
+            <li key={row.id} className={`ap-one${ticked ? ' on' : ''}`}>
+              <div className="ap-who">
+                {row.status === 'pending' && shown.length > 1 && <label className="ap-tick"><input type="checkbox" checked={ticked} onChange={() => setPicked(ticked ? picked.filter((one) => one !== row.id) : [...picked, row.id])} /><span className="sr-only">Choose {name}</span></label>}
+                <Face name={name} picture={who.avatar_url} />
+                <div>
+                  <h2><Link to={`/dashboard/org/volunteers/${row.volunteer_id}`}>{name}</Link></h2>
+                  <p>{who.headline?.trim() || `Applied ${sayDay(row.applied_at)}`}</p>
+                </div>
+              </div>
+              <ul className="ap-facts">
+                <li className={near ? 'yes' : ''}><MapPin size={17} aria-hidden="true" />{who.location?.trim() || 'Town not given'}</li>
+                <li className={free ? 'yes' : free === false ? 'no' : ''}><CalendarDays size={17} aria-hidden="true" />{days || 'Free days not given'}{free === false && ', and this gig isn’t'}</li>
+                <li className={before ? 'yes' : ''}><Award size={17} aria-hidden="true" />{before ? `${count(before.gigs, 'gig')} finished on Ralvo${before.hours ? `, ${count(before.hours, 'hour')}` : ''}` : 'This would be their first gig'}</li>
+              </ul>
+              {skills.length > 0 && <p className="ap-skills"><b>Can help with</b> {skills.slice(0, 5).map((one, i) => <React.Fragment key={one}>{i > 0 && ', '}{helps.includes(one) ? <mark>{one}</mark> : one}</React.Fragment>)}{skills.length > 5 && ` and ${skills.length - 5} more`}</p>}
+              {row.pitch?.trim() && <p className="ap-said">“{row.pitch.trim().length > 150 ? `${row.pitch.trim().slice(0, 140).replace(/\s\S*$/, '')}…` : row.pitch.trim()}”</p>}
+              {more && (
+                <details>
+                  <summary>Everything they sent</summary>
+                  <div className="ap-more">
+                    {(row.pitch ?? '').trim().length > 150 && <div><h3>Why they want to come</h3><p className="gp-long">{row.pitch}</p></div>}
+                    {answers.map((one: any) => <div key={one.question_id}><h3>{one.asked}</h3><p className="gp-long">{one.answer_text || 'No answer'}</p></div>)}
+                    {who.bio && <div><h3>About them</h3><p className="gp-long">{who.bio}</p></div>}
+                    <div className="ap-links">
+                      {cv && <CvLink address={cv} className="gp-btn small light" style={{ background: '#fff', padding: '10px 20px', font: '700 15px/1.25 var(--sans)' }}>Open their CV</CvLink>}
+                      {row.linkedin_url && <a className="gp-btn small light" href={safe(row.linkedin_url)} target="_blank" rel="noopener noreferrer nofollow">LinkedIn</a>}
+                      {row.portfolio_url && <a className="gp-btn small light" href={safe(row.portfolio_url)} target="_blank" rel="noopener noreferrer nofollow">Their work</a>}
+                    </div>
+                  </div>
+                </details>
+              )}
+              <div className="ap-act">
+                {row.status === 'pending' && <><button type="button" className="gp-btn small" disabled={busy} onClick={() => accept([row.id])}>Accept</button><button type="button" className="gp-btn small light" disabled={busy} onClick={() => setAsk({ ids: [row.id], to: 'declined' })}>Decline</button></>}
+                {row.status === 'accepted' && <><button type="button" className="gp-btn small light" disabled={busy} onClick={() => void message(row.volunteer_id)}>Message</button><Link className="gp-btn small light" to={`${here}/volunteers/${row.id}`}>Open their place</Link></>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {chosen.length > 0 && (
+        <div className="ap-go" role="region" aria-label="People you ticked">
+          <button type="button" className="gp-btn mint" disabled={busy} onClick={() => accept(chosen)}>{busy ? 'Saving' : `Accept ${chosen.length}`}</button>
+          <button type="button" className="gp-btn light" disabled={busy} onClick={() => setAsk({ ids: chosen, to: 'declined' })}>Decline {chosen.length}</button>
+        </div>
+      )}
+
+      <ConfirmModal
+        isOpen={!!ask}
+        title={!ask ? '' : ask.to === 'declined' ? `Decline ${ask.ids.length === 1 ? nameOf(ask.ids[0]) : `${ask.ids.length} people`}?` : `That’s ${over} people for ${count(places ?? 0, 'place')}`}
+        message={!ask ? '' : ask.to === 'declined' ? 'We’ll email them now, and you can’t undo it.' : `You asked for ${places} and you’ve accepted ${accepted}. Take extra people only if there’s work for all of them, or you expect some not to come.`}
+        confirmText={ask?.to === 'declined' ? 'Yes, decline' : ask?.ids.length === 1 ? 'Accept anyway' : `Accept all ${ask?.ids.length ?? ''}`}
+        cancelText="Go back"
+        isProcessing={busy}
+        calm={ask?.to === 'accepted'}
+        onCancel={() => setAsk(null)}
+        onConfirm={() => ask && void answer(ask.ids, ask.to)}
+      />
+    </div>
   );
 };
 

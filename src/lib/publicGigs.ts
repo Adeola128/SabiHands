@@ -1,4 +1,4 @@
-import { isOver } from './gigs';
+import { isOver, nextOfEach } from './gigs';
 import { supabase } from './supabase';
 
 export interface PublicGig {
@@ -25,7 +25,7 @@ export const getLatestGigs = async (limit = 3): Promise<PublicGig[]> => {
     .limit(100);
 
   if (error) throw error;
-  return ((data ?? []) as unknown as PublicGig[]).filter((gig) => !isOver(gig)).slice(0, limit);
+  return nextOfEach(((data ?? []) as unknown as PublicGig[]).filter((gig) => !isOver(gig))).slice(0, limit);
 };
 
 export const isRemote = (gig: PublicGig) => gig.location?.trim().toLowerCase() === 'remote';

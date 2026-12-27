@@ -11,6 +11,8 @@ interface ConfirmModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   isProcessing?: boolean;
+  /** For a yes that takes nothing away */
+  calm?: boolean;
 }
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -21,7 +23,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelText = 'Cancel',
   onConfirm,
   onCancel,
-  isProcessing = false
+  isProcessing = false,
+  calm = false
 }) => {
   return (
     <AnimatePresence>
@@ -64,7 +67,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 {cancelText}
               </button>
               <button 
-                className="modal-btn confirm" 
+                className={`modal-btn confirm${calm ? ' calm' : ''}`} 
                 onClick={onConfirm} 
                 disabled={isProcessing}
               >

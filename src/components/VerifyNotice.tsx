@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 interface VerifyNoticeProps {
-  org: { verification_status?: string; cac_number?: string | null; rejection_reason?: string | null };
+  org: { verification_status?: string; cac_number?: string | null; rejection_reason?: string | null; proof?: unknown };
   title?: string;
   text?: string;
 }
@@ -17,7 +17,7 @@ const VerifyNotice: React.FC<VerifyNoticeProps> = ({ org, title, text }) => {
     ? org.rejection_reason || 'Check your details and send them again.'
     : hasCac
       ? 'We have your CAC number and we’re checking it. We’ll email you when it’s done.'
-      : 'A CAC number helps us check faster.';
+      : org.proof ? 'We have your letter. We’ll read it and call you.' : 'Send your CAC number, or a letter if you don’t have one.';
 
   return (
     <div role="status" className="skin-verify">
@@ -25,8 +25,8 @@ const VerifyNotice: React.FC<VerifyNoticeProps> = ({ org, title, text }) => {
         <strong>{heading}</strong>
         <span>{!rejected && text ? `${text} ${next}` : !rejected ? `You can write your gig now and publish it once we’ve verified you. ${next}` : next}</span>
       </div>
-      {(rejected || !hasCac) && (
-        <Link to="/dashboard/org/settings?tab=verification" className="gig-action">{rejected ? 'Update your details' : 'Add your CAC number'}</Link>
+      {(rejected || (!hasCac && !org.proof)) && (
+        <Link to="/dashboard/org/settings?tab=verification" className="gig-action">{rejected ? 'Update your details' : 'Get checked'}</Link>
       )}
     </div>
   );

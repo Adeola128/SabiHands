@@ -7,6 +7,7 @@ import { AuthShell } from '../../redesign/AuthShell';
 import { Field, Problem, Send } from '../../redesign/fields';
 import { focusFirstProblem } from '../../redesign/helpers';
 import { checkOrgName } from '../../redesign/validation';
+import { checkCac } from '../../lib/cac';
 import { plain } from '../../lib/plain';
 import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
@@ -36,6 +37,7 @@ const OrganizationOnboarding: React.FC = () => {
   const needs = usePick(NEEDS);
   const heard = usePick(HEARD, [], true);
   const [sent, setSent] = useState(false);
+  const [sentCac, setSentCac] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -129,6 +131,10 @@ const OrganizationOnboarding: React.FC = () => {
       setSent(true);
       if (focusFirstProblem(event.currentTarget, { name: checkOrgName(name) })) return;
     }
+    if (step === 2) {
+      setSentCac(true);
+      if (focusFirstProblem(event.currentTarget, { cac: checkCac(cac) })) return;
+    }
     if (step < STEPS) setStep(step + 1);
     else void finish();
   };
@@ -171,7 +177,8 @@ const OrganizationOnboarding: React.FC = () => {
             <h1>Tell us who you are</h1>
             <p className="r-sub">We check every organisation before it can post a gig.</p>
             <Pick label="Organisation type" pick={type} ask="What kind of organisation are you?" placeholder="Cooperative" />
-            <Field id="cac" label="CAC registration number" hint="You can add this later" placeholder="RC1234567" value={cac} onChange={setCac} />
+            <Field id="cac" label="CAC registration number" hint="Leave it empty if you don’t have one" placeholder="RC1234567" value={cac} onChange={setCac} check={cac.trim() ? checkCac : undefined} sent={sentCac} />
+            <p className="r-sub">No CAC number? Many groups don’t have one. After this, you can send us a letter instead.</p>
           </>
         )}
         {step === 3 && (

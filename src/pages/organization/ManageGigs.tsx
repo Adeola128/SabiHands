@@ -7,8 +7,10 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
 import EmptyState from '../../components/EmptyState';
+import ConfirmModal from '../../components/ConfirmModal';
+import { gigDate, isOver } from '../../lib/gigs';
 
-type Tab = 'all' | 'published' | 'draft' | 'completed';
+type Tab = 'all' | 'published' | 'draft' | 'completed' | 'closed';
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
   published: { bg: '#C9FAE3', color: '#0B5A38', label: 'Active' },
@@ -22,6 +24,7 @@ const ManageGigs: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('all');
   const [gigs, setGigs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [asking, setAsking] = useState<any>(null);
 
   useEffect(() => {
     const fetchGigs = async () => {
@@ -42,19 +45,23 @@ const ManageGigs: React.FC = () => {
         .from('gigs')
         .select(`
           *,
-          applications (id)
+          applications (id, status),
+          certificates (id)
         `)
         .eq('organization_id', orgData.id)
         .order('date_start', { ascending: false });
 
       if (data) {
         const parsedGigs = data.map(g => {
-          if (g.status === 'published' && g.date_end && new Date(g.date_end) < new Date()) {
+          if (g.status === 'published' && isOver(g)) {
             return { ...g, status: 'completed' };
           }
           return g;
         });
-        setGigs(parsedGigs);
+        // What's coming next is on top, then what's over, the latest first
+        const when = (g: any) => (g.date_start ? Date.parse(g.date_start) : Infinity);
+        const open = (g: any) => ['published', 'draft'].includes(g.status);
+        setGigs(parsedGigs.sort((a, b) => Number(open(b)) - Number(open(a)) || (open(a) ? when(a) - when(b) : when(b) - when(a))));
       }
       setLoading(false);
     };
@@ -63,8 +70,6 @@ const ManageGigs: React.FC = () => {
   }, [user]);
 
   const handleCloseGig = async (gigId: string) => {
-    if (!window.confirm("Are you sure you want to close this gig? It will no longer accept applications.")) return;
-    
     setLoading(true);
     const { error } = await supabase
       .from('gigs')
@@ -81,8 +86,6 @@ const ManageGigs: React.FC = () => {
   };
 
   const handleDeleteGig = async (gigId: string) => {
-    if (!window.confirm("Are you sure you want to delete this draft gig?")) return;
-    
     setLoading(true);
     const { error } = await supabase
       .from('gigs')
@@ -104,7 +107,8 @@ const ManageGigs: React.FC = () => {
     all: gigs.length, 
     published: gigs.filter(g => g.status === 'published').length, 
     draft: gigs.filter(g => g.status === 'draft').length, 
-    completed: gigs.filter(g => g.status === 'completed').length 
+    completed: gigs.filter(g => g.status === 'completed').length,
+    closed: gigs.filter(g => g.status === 'closed').length
   };
 
   return (
@@ -115,7 +119,7 @@ const ManageGigs: React.FC = () => {
           <div className="dash-card-padding">
             <h2 className="dash-card-title" style={{ fontSize: '15px', marginBottom: '16px' }}>Filter by Status</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {(['all', 'published', 'draft', 'completed'] as Tab[]).map(t => (
+              {(['all', 'published', 'draft', 'completed', 'closed'] as Tab[]).map(t => (
                 <button
                   key={t}
                   onClick={() => setActiveTab(t)}
@@ -155,7 +159,7 @@ const ManageGigs: React.FC = () => {
                 { label: 'Total Posted', value: counts.all },
                 { label: 'Active', value: counts.published },
                 { label: 'Total Applicants', value: gigs.reduce((acc, g) => acc + (g.applications?.length || 0), 0) },
-                { label: 'Certs Issued', value: '-' },
+                { label: 'Certificates', value: gigs.reduce((acc, g) => acc + (g.certificates?.length || 0), 0) },
               ].map(s => (
                 <div key={s.label} style={{ backgroundColor: 'var(--paper)', borderRadius: '10px', padding: '12px', textAlign: 'center' }}>
                   <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--display)' }}>{s.value}</div>
@@ -166,6 +170,15 @@ const ManageGigs: React.FC = () => {
           </div>
         </div>
       </aside>
+
+      <ConfirmModal
+        isOpen={!!asking}
+        title={asking?.status === 'draft' ? 'Delete this draft?' : 'Stop new applications?'}
+        message={asking?.status === 'draft' ? 'You can’t get it back.' : 'Nobody new can apply. People you already accepted carry on as before.'}
+        confirmText={asking?.status === 'draft' ? 'Delete it' : 'Stop applications'}
+        onCancel={() => setAsking(null)}
+        onConfirm={() => { const gig = asking; setAsking(null); void (gig.status === 'draft' ? handleDeleteGig(gig.id) : handleCloseGig(gig.id)); }}
+      />
 
       {/* ── MAIN CONTENT ── */}
       <div className="main-content first">
@@ -193,7 +206,7 @@ const ManageGigs: React.FC = () => {
                     <div>
                       <h3 className="gig-media-title">{gig.title}</h3>
                       <div className="gig-media-org" style={{ gap: '12px', flexWrap: 'wrap' }}>
-                        <span className="tag category" style={{ textTransform: 'capitalize' }}>{gig.type}</span>
+                        <span className="tag category" >{gig.type === 'skilled' ? 'Work they send' : 'In person'}</span>
                         <span style={{ fontSize: '13px', color: 'var(--body)' }}>
                           <strong style={{ color: 'var(--ink)' }}>{gig.applications?.length || 0}</strong> applicant{(gig.applications?.length || 0) !== 1 ? 's' : ''}
                         </span>
@@ -203,12 +216,12 @@ const ManageGigs: React.FC = () => {
                       <span className="tag status" style={{ backgroundColor: statusStyle[gig.status]?.bg || '#D6E8DF', color: statusStyle[gig.status]?.color || 'var(--body)' }}>
                         {statusStyle[gig.status]?.label || gig.status}
                       </span>
-                      <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '6px' }}>Created {new Date(gig.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos" })}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '6px' }}>{gigDate(gig.date_start)}</div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    {gig.status === 'published' && (
-                      <Link to={`/dashboard/org/gigs/${gig.id}/applicants`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Review Applicants</Link>
+                    {gig.applications?.some((one: any) => one.status === 'pending') && (
+                      <Link to={`/dashboard/org/gigs/${gig.id}/applicants`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Review applicants</Link>
                     )}
                     {gig.status === 'completed' && (
                       <Link to={`/dashboard/org/gigs/${gig.id}/certificates`} className="gig-action" style={{ textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Issue Certificates</Link>
@@ -216,10 +229,11 @@ const ManageGigs: React.FC = () => {
                     <Link to={gig.status === 'draft' ? `/dashboard/org/gigs/new?draft=${gig.id}` : `/dashboard/org/gigs/${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>
                       {gig.status === 'draft' ? 'Continue Editing' : 'View Details'}
                     </Link>
+                    {gig.status !== 'draft' && gig.status !== 'rejected' && <Link to={`/dashboard/org/gigs/new?again=${gig.id}`} className="gig-action" style={{ background: 'none', border: '1.5px solid #D6E8DF', color: 'var(--body)', textDecoration: 'none', fontSize: '13px', padding: '8px 16px' }}>Post it again</Link>}
                     {gig.status !== 'completed' && gig.status !== 'closed' && (
                       <button 
                         className="gig-action" 
-                        onClick={() => gig.status === 'draft' ? handleDeleteGig(gig.id) : handleCloseGig(gig.id)}
+                        onClick={() => setAsking(gig)}
                         style={{ background: 'none', border: '1.5px solid #fecaca', color: '#dc2626', fontSize: '13px', padding: '8px 16px', cursor: 'pointer' }}
                       >
                         {gig.status === 'draft' ? 'Delete' : 'Close Gig'}

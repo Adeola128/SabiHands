@@ -6,7 +6,7 @@ import { Tick } from '../redesign/parts';
 import '../redesign/pages.css';
 
 const STEPS = [
-  ['Get verified', 'Tell us who you are and add your CAC number. We check every organisation.'],
+  ['Get verified', 'Add your CAC number. No CAC? Send a letter from someone who knows your group, and we’ll call you.'],
   ['Post the gig', 'Say what you need, where, when and for how long.'],
   ['Choose your team', 'See who applied, their skills and the gigs they have finished.'],
   ['Confirm who came', 'Mark attendance. Your volunteers get certificates with your name on them.'],
@@ -28,9 +28,6 @@ const ForOrganizations: React.FC = () => (
           <div className="r-cta">
             <Link className="r-bt r-mt" to="/signup?role=org">
               Post a gig
-            </Link>
-            <Link className="r-bt r-ln" to="/membership">
-              See prices
             </Link>
           </div>
         </div>
@@ -78,7 +75,7 @@ const ForOrganizations: React.FC = () => (
       </div>
     </section>
 
-    <Closing tone="mint" title="Two gigs a month, free." text="Start on the Community plan. Move to Pro when you need more." to="/signup?role=org" label="Register your organisation" />
+    <Closing tone="mint" title="It’s free." text="Post gigs, choose your people and give certificates. You don’t pay us." to="/signup?role=org" label="Register your organisation" />
   </div>
 );
 

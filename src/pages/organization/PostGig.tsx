@@ -7,7 +7,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadImage } from '../../lib/uploadImage';
 import { toast } from 'react-hot-toast';
-import { briefFields, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
+import { briefFields, dateProblem, extraGigFields, gigClock, gigDate, isMissingColumn, repeatDates } from '../../lib/gigs';
+import type { Repeat } from '../../lib/gigs';
+import { dayValue } from '../../lib/place';
 import { generateSlug } from '../../utils/slug';
 import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
 import { CATEGORIES } from '../../lib/choices';
@@ -27,6 +29,16 @@ const BLANK: GigForm = {
   coverImage: coverForCategory(''), coverPicked: false,
   requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
   submissionFormats: ['text'], submissionNotes: '', doneWhen: [], briefFiles: [],
+  withChildren: false, repeat: 'no', times: '4',
+};
+const REPEATS: [Repeat, string][] = [['no', 'Just once'], ['week', 'Every week'], ['two', 'Every 2 weeks'], ['month', 'Every month']];
+
+/** What the folded part says, so nobody has to open it to know */
+const asks = (form: GigForm, questions: number) => {
+  const list = ([['requireResume', 'CV'], ['requireLinkedin', 'LinkedIn'], ['requirePortfolio', 'portfolio'], ['requirePitch', 'why they want to come']] as const).filter(([key]) => form[key] !== 'off').map(([key, label]) => `${label}${form[key] === 'required' ? ' (needed)' : ''}`);
+  if (questions) list.push(`${questions} ${questions === 1 ? 'question' : 'questions'} of yours`);
+  const text = list.join(', ') || 'Only their profile';
+  return text[0].toUpperCase() + text.slice(1);
 };
 
 const PostGig: React.FC = () => {
@@ -42,10 +54,14 @@ const PostGig: React.FC = () => {
   const category = useOwnChoice(form.category, CATEGORIES);
   const [params] = useSearchParams();
   const [draftId, setDraftId] = useState<string | null>(params.get('draft'));
+  /** Posting a gig again: everything is copied but the date */
+  const again = params.get('draft') ? null : params.get('again');
+  const keepAs = draftId ?? (again ? `again-${again}` : null);
+  const [copied, setCopied] = useState('');
   const [ready, setReady] = useState(false);
   const [kept, setKept] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
-  const [org, setOrg] = useState<{ id: string; name: string; verification_status: string; cac_number: string | null } | null>(null);
+  const [org, setOrg] = useState<{ id: string; name: string; verification_status: string; cac_number: string | null; proof?: unknown } | null>(null);
   const [customQuestions, setCustomQuestions] = useState<GigQuestion[]>([]);
   const finished = useRef(false);
   const verified = org ? org.verification_status === 'verified' : null;
@@ -60,12 +76,23 @@ const PostGig: React.FC = () => {
   useEffect(() => {
     if (!user) return;
     const open = async () => {
-      const here = readKeptGig(user.id, draftId);
+      const here = readKeptGig(user.id, keepAs);
       if (here) {
         setForm({ ...BLANK, ...here.form });
         setCustomQuestions(here.questions);
         setStep(here.step as Step);
         setKept(true);
+      } else if (again) {
+        const [{ data: row }, { data: questions }] = await Promise.all([
+          supabase.from('gigs').select('*').eq('id', again).maybeSingle(),
+          supabase.from('gig_questions').select('*').eq('gig_id', again),
+        ]);
+        if (row) {
+          setForm({ ...BLANK, ...fromGigRow(row), date: '' });
+          setCustomQuestions((questions ?? []).map((q: any) => ({ id: q.id, text: q.question_text, required: q.is_required })));
+          setCopied(row.title);
+          setStep(2);
+        }
       } else if (draftId) {
         const [{ data: row }, { data: questions }] = await Promise.all([
           supabase.from('gigs').select('*').eq('id', draftId).eq('status', 'draft').maybeSingle(),
@@ -89,19 +116,25 @@ const PostGig: React.FC = () => {
   // Keep every change on this phone, so a refresh or a dropped connection loses nothing
   useEffect(() => {
     if (!user || !ready || finished.current) return;
-    if (hasContent(form)) keepGig(user.id, draftId, { form, questions: customQuestions, step });
-  }, [user, ready, form, customQuestions, step, draftId]);
+    if (hasContent(form)) keepGig(user.id, keepAs, { form, questions: customQuestions, step });
+  }, [user, ready, form, customQuestions, step, keepAs]);
 
   const update = (field: string, value: string | boolean | string[]) => setForm(prev => {
     const next = { ...prev, [field]: value };
     if (field === 'coverImage') next.coverPicked = true;
     if (field === 'category' && !prev.coverPicked) next.coverImage = coverForCategory(value as string);
+    // Someone packing food boxes doesn't need a CV. Only change what nobody chose.
+    if (field === 'type' && value !== prev.type) for (const ask of ['requireResume', 'requireLinkedin', 'requirePortfolio'] as const) {
+      if (value === 'physical' && prev[ask] === 'optional') next[ask] = 'off';
+      if (value === 'skilled' && prev[ask] === 'off') next[ask] = 'optional';
+    }
     return next;
   });
 
   const startAgain = () => {
-    if (user) clearKeptGig(user.id, draftId);
+    if (user) clearKeptGig(user.id, keepAs);
     setForm(BLANK);
+    setCopied('');
     setCustomQuestions([]);
     setStep(1);
     setKept(false);
@@ -110,6 +143,7 @@ const PostGig: React.FC = () => {
   const goTo = (next: Step) => {
     setStep(next);
     setKept(false);
+    setCopied('');
     document.querySelector('.post-gig-main')?.scrollIntoView({ block: 'start' });
   };
 
@@ -117,8 +151,11 @@ const PostGig: React.FC = () => {
   const save = async (status: 'draft' | 'published') => {
     if (!org) throw new Error('We couldn’t find your organisation. Check your connection and try again.');
 
-    let dateStart = null;
-    let dateEnd = null;
+    const wrongDate = status === 'published' ? dateProblem(form) : '';
+    if (wrongDate) throw new Error(wrongDate);
+
+    let dateStart: string | null = null;
+    let dateEnd: string | null = null;
     if (form.date) {
       const start = new Date(`${form.date}T${form.time || '09:00'}:00`);
       dateStart = start.toISOString();
@@ -144,6 +181,11 @@ const PostGig: React.FC = () => {
       submission_formats: form.submissionFormats,
       submission_notes: form.submissionNotes,
     };
+
+    // A repeating gig is one gig for each date, so people can join the days they're free
+    const dates = status === 'published' && dateStart && form.type === 'physical' ? repeatDates(new Date(dateStart), form.repeat ?? 'no', parseInt(form.times ?? '1')) : [];
+    const series = dates.length > 1 ? draftId ?? crypto.randomUUID() : null;
+    if (series) Object.assign(gigFields, { series_id: series, ...(!draftId && { id: series }) });
 
     // The web address comes from the title, so a draft gets its final one when it goes live
     if (!draftId || status === 'published') {
@@ -175,9 +217,18 @@ const PostGig: React.FC = () => {
     if (saveError || !gig) throw saveError ?? new Error('The gig wasn’t saved.');
     if (!draftId) await writeQuestions(gig.id);
 
+    if (series && dateStart) {
+      const length = dateEnd ? new Date(dateEnd).getTime() - new Date(dateStart).getTime() : 0;
+      const { id: _first, ...same } = { ...gigFields, ...extraGigFields(form), ...briefFields(form) } as Record<string, unknown>;
+      const later = dates.slice(1).map((day) => ({ ...same, date_start: day.toISOString(), date_end: length ? new Date(day.getTime() + length).toISOString() : null, slug: `${gigFields.slug}-${day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).replace(/\s/g, '-').toLowerCase()}-${series.slice(0, 4)}` }));
+      const { data: rest, error: restError } = await supabase.from('gigs').insert(later).select('id');
+      if (restError) toast.error(`Only the first date is live. Open it and choose “Post it again” for the others.`);
+      else if (customQuestions.length) await supabase.from('gig_questions').insert((rest ?? []).flatMap((one) => customQuestions.map((q) => ({ gig_id: one.id, question_text: q.text, is_required: q.required }))));
+    }
+
     finished.current = true;
     if (user) {
-      clearKeptGig(user.id, draftId);
+      clearKeptGig(user.id, keepAs);
       clearKeptGig(user.id, null);
     }
     return gig.id as string;
@@ -201,7 +252,8 @@ const PostGig: React.FC = () => {
     setError(null);
     try {
       await save('published');
-      toast.success('Your gig is live!');
+      const many = form.type === 'physical' && form.repeat !== 'no' ? parseInt(form.times ?? '1') : 1;
+      toast.success(many > 1 ? `Your gig is live on ${many} dates!` : 'Your gig is live!');
       navigate('/dashboard/org/gigs');
     } catch (err: any) {
       setError(asError(err, 'We couldn’t publish your gig.'));
@@ -222,7 +274,7 @@ const PostGig: React.FC = () => {
     <div className="post-gig-container">
       
       {/* ── LEFT SIDEBAR (STICKY) ── */}
-      <div className="post-gig-sidebar">
+      <div className="post-gig-sidebar pg-side">
         <div style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--white)', borderRight: '1px solid #D6E8DF' }} />
         
         <div style={{ position: 'relative', padding: '40px 32px', flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -232,10 +284,12 @@ const PostGig: React.FC = () => {
           </Link>
 
           <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px', lineHeight: 1.2 }}>Create a New Gig</h1>
-          <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '48px', lineHeight: 1.6 }}>Find the perfect volunteers to help your organisation scale its impact.</p>
+          <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '48px', lineHeight: 1.6 }}>Say what you need. It takes about 3 minutes.</p>
+
+          <p className="pg-mini">Step {steps.findIndex((s) => s.n === step) + 1} of {steps.length}<i aria-hidden="true">{steps.map((s) => <b key={s.n} className={s.n <= step ? 'on' : ''} />)}</i></p>
 
           {/* Vertical Stepper */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+          <div className="pg-steps" style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
             {steps.map((s, i) => (
               <div key={s.n} style={{ display: 'flex', gap: '16px', position: 'relative', paddingBottom: i < steps.length - 1 ? '32px' : '0' }}>
                 {i < steps.length - 1 && (
@@ -279,6 +333,7 @@ const PostGig: React.FC = () => {
             <button type="button" onClick={startAgain}>Start again</button>
           </div>
         )}
+        {copied && <div className="skin-note" role="status"><span>We copied “{copied}”. Choose the new date and check the rest.</span></div>}
         <AnimatePresence mode="wait">
           
           {/* STEP 1: Basic Info */}
@@ -289,7 +344,7 @@ const PostGig: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Title <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <input value={form.title} onChange={e => update('title', e.target.value)} placeholder="e.g. Content Writer for Monthly Newsletter" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
+                  <input value={form.title} onChange={e => update('title', e.target.value)} placeholder="Pack food boxes for families" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                 </div>
 
                 <div>
@@ -300,8 +355,8 @@ const PostGig: React.FC = () => {
                       <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'skilled' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
                       </div>
-                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>Skilled Volunteer</div>
-                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Requires specific professional expertise or soft skills.</div>
+                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>Work people send you</div>
+                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Design, writing, data and other work. They do it alone and send it on Ralvo.</div>
                       {form.type === 'skilled' && <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--purple-600)' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
                     </button>
 
@@ -309,8 +364,8 @@ const PostGig: React.FC = () => {
                       <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'physical' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'physical' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                       </div>
-                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>Physical Volunteer</div>
-                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Hands-on, in-person tasks like packing or event setup.</div>
+                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>People who come</div>
+                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Packing, teaching, events. They check in when they arrive.</div>
                       {form.type === 'physical' && <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--purple-600)' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
                     </button>
 
@@ -327,8 +382,8 @@ const PostGig: React.FC = () => {
                   <OwnChoice own={category} label="What is it about?" placeholder="Road safety" onChange={value => update('category', value)} />
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Cover Image</label>
+                <details className="pg-fold pg-cover">
+                  <summary><img src={form.coverImage} alt="" /><span><b>Picture</b><small>{form.coverPicked ? 'You chose this one' : 'We picked one that fits. Tap to change it'}</small></span></summary>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '12px' }}>
                     {COVERS.map(cover => (
                       <button type="button" key={cover} onClick={() => update('coverImage', cover)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid ${form.coverImage === cover ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.coverImage === cover ? '0 4px 12px rgba(11, 18, 56, 0.2)' : '0 0 0 1px #D6E8DF', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
@@ -364,7 +419,7 @@ const PostGig: React.FC = () => {
                       }} disabled={uploadingCover} />
                     </label>
                   </div>
-                </div>
+                </details>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Description <span style={{color: 'var(--purple-600)'}}>*</span></label>
@@ -403,20 +458,34 @@ const PostGig: React.FC = () => {
                   <div className="post-gig-logistics-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                     <div style={{ gridColumn: '1 / -1' }}>
                       <p style={{ fontSize: '13px', color: 'var(--muted)', margin: '0 0 4px 0', lineHeight: 1.5 }}>
-                        <strong>Tip:</strong> Set the deadline a few days before you actually need the deliverables to create a buffer. 
-                        The gig will automatically close after this date.
+                        {form.type === 'skilled' ? 'Choose a day a little before you really need the work. The gig closes after it.' : 'The gig closes by itself when it’s over.'}
                       </p>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date / Deadline</label>
-                      <input type="date" value={form.date} onChange={e => update('date', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
+                      <label htmlFor="gig-date" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{form.type === 'skilled' ? 'Work due' : 'Day'}</label>
+                      <input id="gig-date" type="date" min={dayValue(0)} value={form.date} onChange={e => update('date', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
                     </div>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Time</label>
-                      <input type="time" value={form.time} onChange={e => update('time', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
+                      <input type="time" aria-label="Time" value={form.time} onChange={e => update('time', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
                     </div>
                   </div>
+                  {form.type === 'physical' && (
+                    <div className="pg-repeat">
+                      <label htmlFor="gig-repeat">Does it repeat?</label>
+                      <div>
+                        <select id="gig-repeat" value={form.repeat} onChange={(e) => update('repeat', e.target.value)}>{REPEATS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                        {form.repeat !== 'no' && <select aria-label="How many dates" value={form.times} onChange={(e) => update('times', e.target.value)}>{Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n} times</option>)}</select>}
+                      </div>
+                      {form.repeat !== 'no' && form.date && <p>{repeatDates(new Date(`${form.date}T12:00:00`), form.repeat ?? 'no', parseInt(form.times ?? '1')).map((day) => day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })).join(', ')}. Volunteers choose the dates they can come.</p>}
+                    </div>
+                  )}
                 </div>
+
+                <label className={`pg-tick${form.withChildren ? ' on' : ''}`}>
+                  <input type="checkbox" checked={!!form.withChildren} onChange={(e) => update('withChildren', e.target.checked)} />
+                  <span><b>Volunteers will be with children</b><small>Only people who say they’re 18 or older can apply. Someone from your team must stay with them the whole time, and check their ID on the day.</small></span>
+                </label>
 
                 <div className="post-gig-logistics-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                   <div>
@@ -454,7 +523,7 @@ const PostGig: React.FC = () => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Volunteers Needed</label>
-                    <p style={{ fontSize: '11px', color: 'var(--muted)', margin: '0 0 8px 0', lineHeight: 1.4 }}>The gig will not automatically close when this number is reached, allowing you to choose the best fits.</p>
+                    <p style={{ fontSize: '14px', color: '#4b5273', margin: '0 0 8px 0', lineHeight: 1.4 }}>You choose who comes, and you can take a few extra.</p>
                     <input type="number" min="1" value={form.volunteers} onChange={e => update('volunteers', e.target.value)} placeholder="e.g. 5" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                   </div>
                 </div>
@@ -485,7 +554,7 @@ const PostGig: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Skills Required (Optional)</label>
-                  <input value={form.skills} onChange={e => update('skills', e.target.value)} placeholder="e.g. React, Node.js, Figma (comma separated)" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
+                  <input value={form.skills} onChange={e => update('skills', e.target.value)} placeholder="Teaching, first aid, driving" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
                   {form.skills && (
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
                       {form.skills.split(',').filter(s => s.trim()).map((sk, i) => (
@@ -495,13 +564,8 @@ const PostGig: React.FC = () => {
                   )}
                 </div>
 
-                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #D6E8DF', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    Application Requirements
-                  </h3>
-                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: '-12px 0 0 0', paddingBottom: '12px', borderBottom: '1px solid #D6E8DF' }}>Toggle the fields you want volunteers to include in their application.</p>
-                  
+                <details className="pg-fold">
+                  <summary><span><b>What people send you</b><small>{asks(form, customQuestions.length)}</small></span></summary>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                     {/* Standard Fields */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -605,7 +669,7 @@ const PostGig: React.FC = () => {
                       )}
                     </div>
                   </div>
-                </div>
+                </details>
 
                 <div className="post-gig-action-bar">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
@@ -614,15 +678,17 @@ const PostGig: React.FC = () => {
                     </button>
                     <button onClick={() => {
                       if (form.type === 'physical' && form.remote) {
-                        toast.error('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
+                        toast.error('People can’t come to a remote gig. Turn off “Remote Gig”, or go back and choose “Work people send you”.');
                         return;
                       }
                       if (!form.remote && !form.location.trim()) {
                         toast.error('Please enter a location for this gig.');
                         return;
                       }
-                      if (!form.date) {
-                        toast.error('Please provide a date/deadline.');
+                      const wrongDate = dateProblem(form);
+                      if (wrongDate) {
+                        toast.error(wrongDate);
+                        document.getElementById('gig-date')?.focus();
                         return;
                       }
                       if (!form.duration) {
@@ -737,7 +803,7 @@ const PostGig: React.FC = () => {
                       </div>
                       
                       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-                        <span className="tag skilled" style={{ backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--teal-50)', color: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--teal-700)' }}>{form.type === 'skilled' ? 'Skilled' : 'Physical'}</span>
+                        <span className="tag skilled" style={{ backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--teal-50)', color: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--teal-700)' }}>{form.type === 'skilled' ? 'Send work' : 'Come in person'}</span>
                         {form.category && <span className="tag category">{form.category}</span>}
                         {form.remote && <span className="tag physical">Remote</span>}
                       </div>

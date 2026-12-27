@@ -5,12 +5,12 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
 import LoadingScreen from '../../components/LoadingScreen';
+import QrCode from '../../components/QrCode';
 import './VolunteerPages.css';
 // @ts-ignore
 
 const CertificateDetail: React.FC = () => {
-  const { id } = useParams(); // This is the verification_code
-  const certIdDisplay = id ? id.toUpperCase() : '';
+  const { id } = useParams(); // The certificate's id or its code. Only the code is ever shown.
   const [cert, setCert] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -90,6 +90,7 @@ const CertificateDetail: React.FC = () => {
           code: data.verification_code,
           cancelled: !!data.revoked_at
         });
+        setFetchError(null);
       }
       setLoading(false);
     };
@@ -118,7 +119,7 @@ const CertificateDetail: React.FC = () => {
             <h2 className="dash-card-title" style={{ fontSize: '16px', marginBottom: '16px' }}>Certificate Info</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {[
-                { label: 'Certificate ID', value: certIdDisplay, mono: true },
+                { label: 'Code', value: cert.code, mono: true },
                 { label: 'Issued to', value: cert.name },
                 { label: 'Organisation', value: cert.org },
                 { label: 'Issue Date', value: cert.date },
@@ -222,7 +223,7 @@ const CertificateDetail: React.FC = () => {
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.851cqw' }}>
-                 <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.ralvo.com.ng/verify/${cert.code}`} alt="QR code" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} style={{ width: '8.511cqw', height: '8.511cqw' }} />
+                 <QrCode text={`https://www.ralvo.com.ng/verify/${cert.code}`} label="Scan to check this certificate" style={{ width: '9.6cqw', height: '9.6cqw' }} />
               </div>
             </div>
 
@@ -261,8 +262,8 @@ const CertificateDetail: React.FC = () => {
               </div>
               
               <div style={{ flex: 1, textAlign: 'right' }}>
-                <div style={{ fontSize: '1.872cqw', fontWeight: 700, color: 'var(--ink)' }}>{certIdDisplay}</div>
-                <div style={{ fontSize: '1.532cqw', color: '#0B1238' }}>Certificate ID</div>
+                <div style={{ fontSize: '1.872cqw', fontWeight: 700, color: 'var(--ink)' }}>{cert.code}</div>
+                <div style={{ fontSize: '1.532cqw', color: '#0B1238' }}>Code to check it</div>
               </div>
             </div>
           </div>

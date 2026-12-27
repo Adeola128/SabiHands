@@ -46,7 +46,9 @@ describe('An organisation’s next step', () => {
   });
   it('asks for what is missing before the first gig', () => {
     expect(org({ org: { verification_status: 'rejected', rejection_reason: 'The number is wrong.' } }).text).toBe('The number is wrong.');
-    expect(org({ org: { verification_status: 'pending' } }).button).toBe('Add your CAC number');
+    expect(org({ org: { verification_status: 'pending' } }).button).toBe('Get checked');
+    expect(org({ org: { verification_status: 'pending', proof: { leader: 'Ada' } } }).title).toBe('Write your first gig now');
+    expect(org({ here: [{ gig_id: 'g', gig: 'Food boxes', names: ['Sade Bello'] }], applicants: { count: 3, first: { gig_id: 'g' } } }).title).toBe('Sade Bello checked in');
     expect(org({ org: { verification_status: 'pending', cac_number: 'RC1' } }).title).toBe('Write your first gig now');
     expect(org({ everPosted: false }).title).toBe('Post your first gig');
     expect(org().title).toBe('Need people again?');

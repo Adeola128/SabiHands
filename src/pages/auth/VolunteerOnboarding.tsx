@@ -14,7 +14,7 @@ import { CAUSES, DAYS, DOING, GOALS, HEARD, MODES, SKILLS, inWords, joinPlace, s
 import { keepJoining } from '../../lib/joining';
 import { SoFar, SoFarLine } from '../../components/SoFar';
 import { fitOf, isPicked } from '../../lib/fit';
-import { isOver } from '../../lib/gigs';
+import { isOver, nextOfEach } from '../../lib/gigs';
 import { coverFor } from '../../redesign/helpers';
 import './Signup.css'; // Shared: other pages still use some of these classes
 
@@ -81,7 +81,7 @@ const VolunteerOnboarding: React.FC = () => {
     if (!userId) return;
     let old = false;
     void supabase.from('gigs').select('*, organizations(name)').eq('status', 'published').order('created_at', { ascending: false }).limit(100).then(({ data }) => {
-      if (!old && data) setGigs(data.filter((gig) => gig.title?.trim() && !isOver(gig)));
+      if (!old && data) setGigs(nextOfEach(data.filter((gig) => gig.title?.trim() && !isOver(gig))));
     });
     return () => { old = true; };
   }, [userId]);

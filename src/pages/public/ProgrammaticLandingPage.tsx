@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, useParams, Link } from 'react-router-dom';
-import { isOver } from '../../lib/gigs';
+import { isOver, nextOfEach } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { Closing, Crumbs } from '../../redesign/PageParts';
 import { GigTile } from '../../redesign/GigTile';
@@ -115,7 +115,7 @@ const ProgrammaticLandingPage: React.FC<ProgrammaticLandingPageProps> = ({ type 
           });
         }
         
-        setGigs(filteredGigs);
+        setGigs(nextOfEach(filteredGigs));
       } catch (err) {
         console.error("Error fetching programmatic gigs:", err);
         setFailed(true);

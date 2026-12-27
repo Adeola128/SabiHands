@@ -10,6 +10,9 @@ import { ORG_TYPES } from '../../lib/choices';
 import { OWN, OwnChoice, useOwnChoice } from '../../components/OwnChoice';
 import { NIGERIA_STATES } from '../../utils/constants';
 import { myOrganisation } from '../../lib/myOrg';
+import GroupProof from '../../components/GroupProof';
+import type { Proof } from '../../components/GroupProof';
+import { checkCac } from '../../lib/cac';
 import LoadingScreen from '../../components/LoadingScreen';
 
 const OrgSettings: React.FC = () => {
@@ -22,6 +25,7 @@ const OrgSettings: React.FC = () => {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [message, setMessage] = useState('');
   const [wrong, setWrong] = useState(false);
+  const [why, setWhy] = useState('');
 
   // Form State
   const [org, setOrg] = useState({
@@ -61,6 +65,8 @@ const OrgSettings: React.FC = () => {
         };
         setOrg(now);
         setSaved(now);
+        setProof(data.proof ?? null);
+        setWhy(data.rejection_reason || '');
       } else {
         // Create if missing from metadata
         const metadata = user.user_metadata || {};
@@ -87,6 +93,12 @@ const OrgSettings: React.FC = () => {
   const changed = !!saved && JSON.stringify(saved) !== JSON.stringify(org);
   const forget = useDraft(saved && user ? `org:${user.id}` : null, changed ? org : null, (kept) => setOrg((now) => ({ ...now, ...kept })));
 
+  const [proof, setProof] = useState<Proof | null>(null);
+  /** How they want to be checked. A letter is for groups that aren't registered. */
+  const [how, setHow] = useState<'cac' | 'letter' | null>(null);
+  const way = how ?? (proof && !org.cac_number ? 'letter' : 'cac');
+  const verified = org.verification_status === 'verified';
+
   const kind = useOwnChoice(org.org_type, [...ORG_TYPES.map(one => one.value), 'Non-Profit']);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -96,6 +108,12 @@ const OrgSettings: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    const notCac = org.cac_number !== saved?.cac_number ? checkCac(org.cac_number) : '';
+    if (notCac) {
+      setMessage(notCac);
+      setWrong(true);
+      return;
+    }
     setSaving(true);
     setMessage('');
     setWrong(false);
@@ -124,7 +142,11 @@ const OrgSettings: React.FC = () => {
     } else {
       setSaved(org);
       forget();
-      setMessage('Saved');
+      setMessage(activeTab === 'verification' && org.cac_number.trim() && !verified ? 'We have your CAC number. We’ll check it and email you.' : 'Saved');
+      if (org.verification_status === 'rejected' && org.cac_number !== saved?.cac_number) {
+        setOrg((was) => ({ ...was, verification_status: 'pending' }));
+        setSaved({ ...org, verification_status: 'pending' });
+      }
     }
     setSaving(false);
   };
@@ -143,7 +165,7 @@ const OrgSettings: React.FC = () => {
               {[
                 { id: 'profile', label: 'Organisation Profile', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
                 { id: 'contact', label: 'Contact Details', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> },
-                { id: 'verification', label: 'Verification (CAC)', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
+                { id: 'verification', label: 'Get checked', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
               ].map(t => (
                 <button
                   key={t.id}
@@ -173,7 +195,7 @@ const OrgSettings: React.FC = () => {
             <h2 className="dash-card-title">
               {activeTab === 'profile' && 'Organisation Profile'}
               {activeTab === 'contact' && 'Contact Details'}
-              {activeTab === 'verification' && 'Verification & Trust'}
+              {activeTab === 'verification' && 'Get checked by Ralvo'}
             </h2>
           </div>
 
@@ -316,7 +338,7 @@ const OrgSettings: React.FC = () => {
 
               {activeTab === 'verification' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  {org.verification_status === 'verified' ? (
+                  {verified ? (
                     <div style={{ padding: '16px', backgroundColor: 'var(--teal-50)', borderRadius: '12px', display: 'flex', alignItems: 'flex-start', gap: '16px', border: '1px solid var(--teal-200)' }}>
                       <div style={{ color: 'var(--teal-600)', marginTop: '2px' }}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -332,26 +354,35 @@ const OrgSettings: React.FC = () => {
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>Not verified yet</h3>
-                        <p style={{ fontSize: '13px', color: '#92400E', margin: 0, opacity: 0.8 }}>Send us your CAC number so we can check you. You can publish gigs after that.</p>
+                        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: '0 0 4px' }}>{org.verification_status === 'rejected' ? 'We couldn’t check you yet' : 'We haven’t checked you yet'}</h3>
+                        <p style={{ fontSize: '13px', color: '#92400E', margin: 0, opacity: 0.8 }}>{org.verification_status === 'rejected' && why ? `${why} Fix it here and send it again.` : 'We check everyone before their gigs go out. Choose the way that fits you.'}</p>
                       </div>
                     </div>
                   )}
 
-                  <div className="premium-form-group">
-                    <label className="premium-label">CAC Registration Number</label>
-                    <input name="cac_number" className="premium-input" value={org.cac_number} onChange={handleChange} placeholder="e.g. RC 1234567" />
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                    <button type="submit" className="btn-primary" disabled={saving}>
-                      {saving ? 'Saving...' : 'Save & Request Verification'}
-                    </button>
-                  </div>
+                  {!verified && (
+                    <div className="gp-picks" role="radiogroup" aria-label="How should we check you?">
+                      {([['cac', 'We have a CAC number', 'NGOs, companies and registered groups'], ['letter', 'We don’t have one', 'Clubs, CDS groups and community groups. Send a letter instead']] as const).map(([value, label, hint]) => (
+                        <label key={value} className={`gp-pick${way === value ? ' on' : ''}`} style={{ position: 'relative' }}><input type="radio" name="how" checked={way === value} onChange={() => { setHow(value); setMessage(''); }} /><span style={{ display: 'grid' }}>{label}<small>{hint}</small></span></label>
+                      ))}
+                    </div>
+                  )}
+                  {(verified || way === 'cac') && (
+                    <>
+                      <div className="premium-form-group">
+                        <label className="premium-label" htmlFor="cac_number">CAC number</label>
+                        <input id="cac_number" name="cac_number" className="premium-input" value={org.cac_number} onChange={handleChange} placeholder="RC 1234567" />
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving...' : verified ? 'Save' : 'Send it to Ralvo'}</button>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 
             </form>
+            {activeTab === 'verification' && !verified && way === 'letter' && user && <div style={{ marginTop: 20 }}><GroupProof key={proof?.sent_at ?? 'new'} userId={user.id} name={org.name} proof={proof} onSent={(sent) => { setProof(sent); setOrg((was) => ({ ...was, verification_status: 'pending' })); setSaved((was) => was && { ...was, verification_status: 'pending' }); }} /></div>}
             {changed && <Unsaved form="org-form" saving={saving} undo={() => saved && setOrg(saved)} />}
           </div>
         </div>

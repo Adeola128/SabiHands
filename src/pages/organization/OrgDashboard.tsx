@@ -37,7 +37,7 @@ const OrgDashboard: React.FC = () => {
         supabase.from('gigs').select('*').eq('organization_id', orgData.id).order('created_at', { ascending: false }).limit(200),
         mine(supabase.from('applications').select('*, volunteer_profiles(full_name), gigs!inner(title, organization_id)', { count: 'exact' })).eq('status', 'pending').order('applied_at', { ascending: true }).limit(5),
         mine(supabase.from('submissions').select('*, applications(volunteer_profiles(full_name)), gigs!inner(title, organization_id)', { count: 'exact' })).eq('status', 'pending').order('submitted_at', { ascending: true }).limit(5),
-        mine(supabase.from('applications').select('volunteer_id, gig_id, attendance (id), gigs!inner(organization_id)')).eq('status', 'accepted'),
+        mine(supabase.from('applications').select('volunteer_id, gig_id, checked_in_at, volunteer_profiles(full_name), attendance (id, attended), gigs!inner(organization_id)')).eq('status', 'accepted'),
         mine(supabase.from('certificates').select('id, gigs!inner(organization_id)', { count: 'exact', head: true })),
         supabase.from('organization_members').select('*', { count: 'exact', head: true }).eq('organization_id', orgData.id),
       ]);
@@ -55,8 +55,11 @@ const OrgDashboard: React.FC = () => {
         return team.length > 0 && team.every((one) => ![one.attendance ?? []].flat().length);
       };
       const activeGigsCount = open.length, pendingAppsCount = waiting.count, pendingSubsCount = sent.count, certsCount = certs.count, teamCount = team.count;
+      // Checked in, and nobody has said yes or no yet. The busiest gig first.
+      const hereNow = gigs.filter((gig) => !gig.cancelled_at).map((gig) => ({ gig_id: gig.id, gig: gig.title, names: acceptedApps.filter((one) => one.gig_id === gig.id && one.checked_in_at && ![one.attendance ?? []].flat().length).map((one) => [one.volunteer_profiles].flat()[0]?.full_name || 'A volunteer') })).filter((one) => one.names.length).sort((a, b) => b.names.length - a.names.length);
       setStep(orgStep({
         org: orgData,
+        here: hereNow,
         work: pendingSubsData.map((one) => ({ gig_id: one.gig_id, application_id: one.application_id, gig: one.gigs?.title, name: one.applications?.volunteer_profiles?.full_name })),
         applicants: { count: waiting.count ?? 0, first: pendingAppsData[0] && { gig_id: pendingAppsData[0].gig_id, gig: pendingAppsData[0].gigs?.title, name: pendingAppsData[0].volunteer_profiles?.full_name } },
         unmarked: gigs.filter((gig) => gig.type !== 'skilled' && !gig.cancelled_at && ['published', 'active'].includes(gig.status) && isOver(gig) && nobodyMarked(gig)),

@@ -9,8 +9,8 @@ export const VOLUNTEERS: Answer[] = [
 ];
 
 export const ORGANISATIONS: Answer[] = [
-  ['How much does it cost to post a gig?', 'You can post up to 2 gigs a month for free on the Community plan. Sabi Pro costs ₦15,000 a month, with unlimited gigs and automatic certificates.'],
-  ['How do we get verified?', 'Register your organisation, then add your details and CAC documents. We check them before you can post.'],
+  ['How much does it cost to post a gig?', 'Nothing. Posting gigs, choosing volunteers and giving certificates are all free.'],
+  ['How do we get verified?', 'Register, then add your CAC number. No CAC? Send a letter from someone who knows your group, like a school, a church, a mosque or a local government office, and we’ll call you. We check everyone before they can post.'],
   ['How do I know a volunteer is reliable?', 'Open their profile. You can see the gigs they have finished, their certificates and what other organisations said about them.'],
 ];
 

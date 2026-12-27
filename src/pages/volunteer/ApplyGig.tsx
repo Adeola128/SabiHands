@@ -45,7 +45,7 @@ const ApplyGig: React.FC = () => {
         setGig(gigResult);
 
         const [profileResult, questionsResult] = await Promise.all([
-          supabase.from('volunteer_profiles').select('full_name').eq('user_id', user.id).single(),
+          supabase.from('volunteer_profiles').select('full_name, adult_at').eq('user_id', user.id).single(),
           supabase.from('gig_questions').select('*').eq('gig_id', gigResult.id)
         ]);
 
@@ -104,6 +104,8 @@ const ApplyGig: React.FC = () => {
   const [problem, setProblem] = useState<Error | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [askToAgree, setAskToAgree] = useState(false);
+  const [adult, setAdult] = useState(false);
+  const askAge = !!gig?.with_children && !profile?.adult_at;
   // What the organisation asked for and hasn't got yet, in the order it appears on the page
   const [tried, setTried] = useState(false);
   const org = gig?.organizations?.name || 'The organisation';
@@ -113,6 +115,7 @@ const ApplyGig: React.FC = () => {
   if (gig?.linkedin_requirement === 'required' && !linkedin.trim()) gaps['f-linkedin'] = `${org} asked for your LinkedIn link.`;
   if (gig?.resume_requirement === 'required' && !selectedFile) gaps['f-file'] = `${org} asked for your CV. Add it here.`;
   questions.forEach((q) => { if (q.is_required && !answers[q.id]?.trim()) gaps[`f-q-${q.id}`] = `${org} needs an answer to this.`; });
+  if (askAge && !adult) gaps['f-adult'] = 'This gig is with children, so it’s only for people who are 18 or older.';
   const missing = (field: string) => tried && gaps[field] ? <p id={`${field}-gap`} className="field-gap">{gaps[field]}</p> : null;
   const mark = (field: string) => (tried && gaps[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-gap` } : {});
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,6 +144,11 @@ const ApplyGig: React.FC = () => {
       if (selectedFile) {
         if (sentFile.current?.file !== selectedFile) sentFile.current = { file: selectedFile, url: await uploadCv(user.id, selectedFile) };
         cv_url = sentFile.current.url;
+      }
+
+      if (askAge) {
+        const { error: ageError } = await supabase.rpc('i_am_adult');
+        if (ageError) throw ageError;
       }
 
       if (!sentId.current) {
@@ -393,6 +401,16 @@ const ApplyGig: React.FC = () => {
                       </div>
                     ))}
                   </div>
+                )}
+
+                {askAge && (
+                  <>
+                    <div className={`consent${tried && !adult ? ' ask' : ''}`}>
+                      <input type="checkbox" id="f-adult" checked={adult} onChange={(e) => setAdult(e.target.checked)} {...mark('f-adult')} />
+                      <label htmlFor="f-adult">I’m 18 or older. This gig is with children, and {gig.organizations?.name || 'the organisation'} may ask to see my ID on the day.</label>
+                    </div>
+                    {missing('f-adult')}
+                  </>
                 )}
 
                 <div className={`consent${askToAgree ? ' ask' : ''}`}>

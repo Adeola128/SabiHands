@@ -39,6 +39,6 @@ describe('places', () => {
     expect(placesLeft(2, 5)).toBe('All places taken');
   });
   it('cleans the posting form', () => {
-    expect(extraGigFields({ category: '', skills: ' Design, , Writing ', volunteers: 'x' })).toEqual({ category: null, skills_required: ['Design', 'Writing'], volunteers_needed: null });
+    expect(extraGigFields({ category: '', skills: ' Design, , Writing ', volunteers: 'x' })).toEqual({ category: null, skills_required: ['Design', 'Writing'], volunteers_needed: null, with_children: false });
   });
 });

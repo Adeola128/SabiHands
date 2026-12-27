@@ -78,12 +78,46 @@ export const briefFields = (form: { type: string; doneWhen: string[]; briefFiles
   brief_files: form.type === 'skilled' ? form.briefFiles : [],
 });
 
+/** The day someone picked, checked before a gig goes live. Says what is wrong, or nothing when it's fine. */
+export const dateProblem = (form: { date: string; time: string; type: string }, now = new Date()): string => {
+  if (!form.date) return form.type === 'skilled' ? 'Choose the day the work is due.' : 'Choose the day of the gig.';
+  const today = lagosDay(now);
+  const day = Date.parse(`${form.date}T00:00:00Z`);
+  if (!(day >= today)) return `${gigDate(`${form.date}T12:00:00`)} has passed. Choose a day that is still coming.`;
+  if (day > today + 730 * 24 * HOUR) return 'That is more than 2 years away. Check the year.';
+  if (day === today && form.type !== 'skilled' && new Date(`${form.date}T${form.time || '09:00'}:00`) <= now) return `${form.time ? 'That time' : '9am'} has passed today. Choose a later time or another day.`;
+  return '';
+};
+
+export type Repeat = 'no' | 'week' | 'two' | 'month';
+/** Every date of a gig that repeats, the first one included. The 31st becomes the last day of a shorter month. */
+export const repeatDates = (first: Date, repeat: Repeat, times: number): Date[] =>
+  Array.from({ length: repeat === 'no' ? 1 : Math.min(12, Math.max(1, times || 1)) }, (_, i) => {
+    const next = new Date(first);
+    if (repeat === 'month') {
+      next.setDate(1);
+      next.setMonth(first.getMonth() + i);
+      next.setDate(Math.min(first.getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+    } else next.setDate(first.getDate() + i * (repeat === 'two' ? 14 : 7));
+    return next;
+  });
+
+/** Lists show a repeating gig once, on its next date, and say how many more dates there are. */
+export const nextOfEach = <T extends { id: string; series_id?: string | null; date_start?: string | null }>(gigs: T[]): (T & { more_dates?: number })[] => {
+  const when = (gig: T) => (gig.date_start ? Date.parse(gig.date_start) : Infinity);
+  const groups = new Map<string, T[]>();
+  gigs.forEach((gig) => { if (gig.series_id) groups.set(gig.series_id, [...(groups.get(gig.series_id) ?? []), gig]); });
+  const shown = new Map([...groups].map(([id, all]) => [id, all.reduce((a, b) => (when(b) < when(a) ? b : a))]));
+  return gigs.filter((gig) => !gig.series_id || shown.get(gig.series_id) === gig).map((gig) => (gig.series_id && groups.get(gig.series_id)!.length > 1 ? { ...gig, more_dates: groups.get(gig.series_id)!.length - 1 } : gig));
+};
+
 /** The answers from the posting form that the database can only save after the "make it real" migration. */
-export const extraGigFields = (form: { category: string; skills: string; volunteers: string }) => {
+export const extraGigFields = (form: { category: string; skills: string; volunteers: string; withChildren?: boolean }) => {
   const count = parseInt(form.volunteers, 10);
   return {
     category: form.category || null,
     skills_required: form.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
     volunteers_needed: count > 0 ? count : null,
+    with_children: !!form.withChildren,
   };
 };

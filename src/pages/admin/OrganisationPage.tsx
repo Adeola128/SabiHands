@@ -29,7 +29,7 @@ const OrganisationPage: React.FC = () => {
     return ok;
   };
   const checks: [string, boolean, string][] = [
-    ['CAC number', !!org.cac_number, org.cac_number ?? 'Not given'],
+    org.proof && !org.cac_number ? ['Letter, no CAC', true, `Sent ${day(org.proof.sent_at)}`] : ['CAC number', !!org.cac_number, org.cac_number || 'Not given'],
     ['Documents', org.documents > 0, org.documents ? many(org.documents, 'file') : 'None sent'],
     ['Website', !!org.website, org.website ?? 'Not given'],
     ['Phone', !!org.phone, org.phone ?? 'Not given'],
@@ -56,7 +56,12 @@ const OrganisationPage: React.FC = () => {
       ]} />
       <div className="hq-two wide">
         <div className="hq-stack">
-          <Card title="Check before you verify" text="Look the number up with Public Search on cac.gov.ng, and see that the name matches.">
+          {org.proof && (
+            <Card title="They sent a letter" text="Read it below, then call both people. Verify only when the leader and the person who wrote the letter both confirm.">
+              <Facts rows={[['Leader', `${org.proof.leader}, ${org.proof.role}`], ['Phone', <a href={`tel:${org.proof.phone.replace(/[^+\d]/g, '')}`}>{org.proof.phone}</a>], ['Letter from', org.proof.backer], ['Their page', org.proof.link && <a href={link(org.proof.link)} target="_blank" rel="noreferrer nofollow">{org.proof.link}</a>], ['Sent', day(org.proof.sent_at)]]} />
+            </Card>
+          )}
+          <Card title="Check before you verify" text={org.proof && !org.cac_number ? 'This group has no CAC number, so the letter and the calls are the check.' : 'Look the number up with Public Search on cac.gov.ng, and see that the name matches.'}>
             <ul className="hq-checks">{checks.map(([label, ok, text]) => (
               <li key={label} className={ok ? 'ok' : ''}>{ok ? <Check size={18} aria-label="Has it" /> : <X size={18} aria-label="Missing" />}<b>{label}</b><span>{text}</span></li>
             ))}</ul>
@@ -78,7 +83,7 @@ const OrganisationPage: React.FC = () => {
             <Facts rows={[
               ['Email', <a href={`mailto:${org.email}`}>{org.email}</a>], ['Phone', org.phone && <a href={`tel:${org.phone}`}>{org.phone}</a>],
               ['Website', org.website && <a href={link(org.website)} target="_blank" rel="noreferrer nofollow">{org.website}</a>], ['Place', org.location], ['Works on', org.focus_area], ['Needs', joined?.needs?.join(', ')], ['Heard about us from', joined?.heard], ['About', org.bio],
-              ['Joined', day(org.joined)], ['Verified', org.verified_at ? day(org.verified_at) : 'Not yet'], ['Last here', ago(org.last_seen)],
+              ['Joined', day(org.joined)], ['Verified', org.verified_at ? `${day(org.verified_at)}${org.checked_as === 'group' ? ', with a letter and a call' : org.checked_as === 'cac' ? ', with a CAC number' : ''}` : 'Not yet'], ['Last here', ago(org.last_seen)],
             ]} />
           </Card>
           <Card title="Team" text="People they’ve invited to help.">
@@ -88,7 +93,7 @@ const OrganisationPage: React.FC = () => {
         </div>
       </div>
       <Ask open={asking === 'verified'} title={`Verify ${org.name}?`} yes="Verify" onClose={() => setAsking(null)} onYes={set('verified', 'Verified')}>
-        <p>They get the Verified badge, an email, and can post gigs.{org.missing.length > 0 && <> Still missing: <b>{org.missing.join(', ')}</b>.</>}</p>
+        <p>{org.proof && !org.cac_number && <><b>Only do this after you’ve called both people.</b> Their page will say they were checked with a letter and a call. </>}They get the Verified badge, an email, and can post gigs.{org.missing.length > 0 && <> Still missing: <b>{org.missing.join(', ')}</b>.</>}</p>
       </Ask>
       <Ask open={asking === 'rejected'} title={`Send ${org.name} back?`} yes="Send back" danger onClose={() => setAsking(null)} onYes={set('rejected', 'Sent back')}
         reason={{ label: 'What do they need to fix?', hint: 'They’ll read this in their email.', needed: true }} />

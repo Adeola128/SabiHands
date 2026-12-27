@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useParams, Link, Navigate } from 'react-router-dom';
-import { isOver } from '../../lib/gigs';
+import { isOver, nextOfEach } from '../../lib/gigs';
 import { supabase } from '../../lib/supabase';
 import { CAUSES } from '../../lib/choices';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -36,7 +36,7 @@ const PublicOrganizationProfile: React.FC = () => {
     const fetchOrg = async () => {
       try {
         const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-        let query = supabase.from('organizations').select('id, user_id, name, org_type, verification_status, verified_at, bio, website, location, logo_url, cover_url, slug, focus_area');
+        let query = supabase.from('organizations').select('id, user_id, name, org_type, verification_status, verified_at, bio, website, location, logo_url, cover_url, slug, checked_as, focus_area');
         if (isUUID) {
           query = query.or(`id.eq.${id},user_id.eq.${id},slug.eq.${id}`);
         } else {
@@ -69,7 +69,7 @@ const PublicOrganizationProfile: React.FC = () => {
           .eq('status', 'published')
           .order('created_at', { ascending: false });
           
-        setGigs((gigsData || []).filter((gig) => !isOver(gig)));
+        setGigs(nextOfEach((gigsData || []).filter((gig) => !isOver(gig))));
         
         if (data.user_id) {
           const { data: reviewsData } = await supabase
@@ -198,7 +198,7 @@ const PublicOrganizationProfile: React.FC = () => {
             )}
             
             {org?.verification_status === 'verified' && (
-              <div className="profile-verified-badge" title="Verified NGO" style={{ position: 'absolute', bottom: '8px', right: '8px', width: '28px', height: '28px', backgroundColor: '#0B1238', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid white', zIndex: 6 }}>
+              <div className="profile-verified-badge" title={org.checked_as === 'group' ? 'Checked by Ralvo. A group without a CAC number' : 'Checked by Ralvo'} style={{ position: 'absolute', bottom: '8px', right: '8px', width: '28px', height: '28px', backgroundColor: '#0B1238', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid white', zIndex: 6 }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10" stroke="white" strokeWidth="2" fill="none"></polyline></svg>
               </div>
             )}

@@ -13,6 +13,7 @@ import { PLACE_FIELDS, callRule, needsWork, orgView, sayDay, toPlace } from '../
 import type { OrgGroup, OrgView, Place } from '../../lib/place';
 import { Back, Face, Files } from '../../components/gig/parts';
 import Wrong from '../../components/help/Wrong';
+import { MoreDates } from '../../components/gig/MoreDates';
 import { sendTo } from '../../components/gig/GigChat';
 
 const GROUPS: [OrgGroup, string][] = [['needs', 'Needs you'], ['working', 'Working on it'], ['finished', 'Finished']];
@@ -75,7 +76,7 @@ const OrgGigDetail: React.FC = () => {
   const waiting = places.filter((one) => one.status === 'pending');
   const people = places.filter((one) => one.status === 'accepted' || one.certificate || one.left_why || one.work).map((place) => ({ place, view: orgView(place) }));
   const open = accepted.filter((one) => !one.certificate);
-  const placesLine = gig.volunteers_needed ? `${accepted.length} of ${gig.volunteers_needed} places filled` : `${accepted.length} ${accepted.length === 1 ? 'volunteer' : 'volunteers'}`;
+  const placesLine = gig.volunteers_needed ? (accepted.length > gig.volunteers_needed ? `${accepted.length} people for ${gig.volunteers_needed} places` : `${accepted.length} of ${gig.volunteers_needed} places filled`) : `${accepted.length} ${accepted.length === 1 ? 'volunteer' : 'volunteers'}`;
   const stateLine = cancelled ? 'Cancelled' : gig.status === 'rejected' ? 'Taken down by Ralvo' : gig.status === 'draft' ? 'Draft, not posted yet' : live ? 'Open to new people' : ended ? 'Ended' : 'Closed to new people';
   const canCancel = !cancelled && gig.status !== 'draft' && gig.status !== 'rejected' && (open.length > 0 || waiting.length > 0 || live);
 
@@ -183,9 +184,11 @@ const OrgGigDetail: React.FC = () => {
               {!cancelled && gig.status !== 'rejected' && gig.status !== 'draft' && <Link to={`${here}/edit`}>Edit the gig and files<ChevronRight size={18} aria-hidden="true" /></Link>}
               {live && <button type="button" onClick={() => setClosing(true)}>Stop new applications<ChevronRight size={18} aria-hidden="true" /></button>}
               {gig.status === 'closed' && !cancelled && !ended && gig.organizations?.verification_status === 'verified' && <button type="button" disabled={!!busy} onClick={() => void run('open', async () => { const { error } = await supabase.from('gigs').update({ status: 'published' }).eq('id', id); if (error) throw new Error('That didn’t work. Try again.'); }, 'Open to new people again')}>Open it to more people<ChevronRight size={18} aria-hidden="true" /></button>}
+              {gig.status !== 'draft' && gig.status !== 'rejected' && <Link to={`/dashboard/org/gigs/new?again=${id}`}>Post it again<ChevronRight size={18} aria-hidden="true" /></Link>}
               {canCancel && <Link className="danger" to="?do=cancel">Cancel this gig<ChevronRight size={18} aria-hidden="true" /></Link>}
             </div>
             {live && <ShareGigButton gigId={gig.id} title={gig.title} buttonText="Share this gig" />}
+            <MoreDates gig={gig} to={(one) => `/dashboard/org/gigs/${one.id}`} />
           </section>
         </aside>
       </div>
