@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Copy, Download, Maximize2, Share2 } from 'lucide-react';
 import BigCertificate from '../../components/certificate/BigCertificate';
 import Certificate, { asDesign, certificateDay } from '../../components/certificate/Certificate';
+import { asColour } from '../../components/certificate/colours';
 import type { CertificateWords } from '../../components/certificate/Certificate';
 import { Back } from '../../components/gig/parts';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -43,6 +44,7 @@ const CertificateDetail: React.FC = () => {
   const gig = one<any>(cert.gigs);
   const org = one<any>(gig?.organizations);
   const design = asDesign(cert.design);
+  const colour = asColour(cert.colour);
   const words: CertificateWords = { name: cert.recipient_name || 'Volunteer', org: org?.name ?? 'Ralvo', logo: org?.logo_url, gig: gig?.title ?? 'Volunteer work', day: certificateDay(gig, cert.issued_at), hours: Number(one<any>(cert.attendance)?.hours ?? 0), code: cert.verification_code, signer: cert.signer, role: cert.signer_role };
   const link = `https://www.ralvo.com.ng/verify/${cert.verification_code}`;
   const linkedIn = `https://www.linkedin.com/profile/add?${new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: `Volunteer: ${words.gig}`, organizationName: 'Ralvo', certUrl: link, certId: cert.verification_code })}`;
@@ -55,7 +57,7 @@ const CertificateDetail: React.FC = () => {
       const [{ toJpeg }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf'), new Promise((go) => { setTimeout(go, 80); })]);
       const sheet = document.getElementById('certificate-sheet')!;
       await Promise.all([document.fonts.ready, ...[...sheet.querySelectorAll('img')].map((one) => one.decode().catch(() => undefined))]);
-      const picture = { pixelRatio: 2, quality: 0.93, backgroundColor: '#ffffff' };
+      const picture = { pixelRatio: 2, quality: 0.88, backgroundColor: '#ffffff' };
       // Safari leaves out fonts and pictures the first time, so the second one is the one we keep.
       await toJpeg(sheet, picture);
       const page = await toJpeg(sheet, picture);
@@ -77,7 +79,7 @@ const CertificateDetail: React.FC = () => {
       <Back to="/dashboard/volunteer/certificates">Your certificates</Back>
       <header className="og-top"><div><h1>{words.gig}</h1><p>{words.org}, {words.day}</p></div></header>
       <div className="cd">
-        <div className="cd-sheet" onClick={() => setBig(true)}><Certificate design={design} words={words} /></div>
+        <div className="cd-sheet" onClick={() => setBig(true)}><Certificate design={design} colour={colour} words={words} /></div>
         <div className="gp-stack">
           <button type="button" className="gp-btn mint" disabled={making} onClick={() => void download()}><Download size={20} aria-hidden="true" />{making ? 'Making your PDF' : 'Download PDF'}</button>
           <a className="gp-btn" href={linkedIn} target="_blank" rel="noreferrer">Add to LinkedIn</a>
@@ -93,8 +95,8 @@ const CertificateDetail: React.FC = () => {
           </section>
         </div>
       </div>
-      {making && <div className="cd-print" aria-hidden="true"><Certificate id="certificate-sheet" design={design} words={words} /></div>}
-      {big && <BigCertificate design={design} words={words} onClose={() => setBig(false)} />}
+      {making && <div className="cd-print" aria-hidden="true"><Certificate id="certificate-sheet" size="print" design={design} colour={colour} words={words} /></div>}
+      {big && <BigCertificate design={design} colour={colour} words={words} onClose={() => setBig(false)} />}
     </div>
   );
 };

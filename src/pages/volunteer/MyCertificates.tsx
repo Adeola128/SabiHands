@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Certificate, { asDesign, certificateDay } from '../../components/certificate/Certificate';
+import { asColour } from '../../components/certificate/colours';
 import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
 import { useAuth } from '../../contexts/AuthContext';
@@ -42,7 +43,7 @@ const MyCertificates: React.FC = () => {
             const org = one(gig?.organizations);
             return (
               <Link key={cert.id} className={`cd-one${cert.revoked_at ? ' off' : ''}`} to={`/dashboard/volunteer/certificates/${cert.verification_code}`}>
-                <div className="cd-sheet"><Certificate small design={asDesign(cert.design)} words={{ name: cert.recipient_name || 'Volunteer', org: org?.name ?? 'Ralvo', logo: org?.logo_url, gig: gig?.title ?? 'Volunteer work', day: certificateDay(gig, cert.issued_at), hours: Number(one(cert.attendance)?.hours ?? 0), code: cert.verification_code, signer: cert.signer, role: cert.signer_role }} /></div>
+                <div className="cd-sheet"><Certificate size="small" design={asDesign(cert.design)} colour={asColour(cert.colour)} words={{ name: cert.recipient_name || 'Volunteer', org: org?.name ?? 'Ralvo', logo: org?.logo_url, gig: gig?.title ?? 'Volunteer work', day: certificateDay(gig, cert.issued_at), hours: Number(one(cert.attendance)?.hours ?? 0), code: cert.verification_code, signer: cert.signer, role: cert.signer_role }} /></div>
                 <b>{gig?.title}</b><span>{cert.revoked_at ? 'Cancelled' : `${org?.name}, ${certificateDay(gig, cert.issued_at)}`}</span>
               </Link>
             );

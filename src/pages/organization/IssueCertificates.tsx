@@ -6,7 +6,8 @@ import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
 import { DESIGNS, asDesign, certificateDay } from '../../components/certificate/Certificate';
 import type { Design } from '../../components/certificate/Certificate';
-import DesignPicker from '../../components/certificate/DesignPicker';
+import { asColour, useLogoLook } from '../../components/certificate/colours';
+import DesignPicker, { colourName } from '../../components/certificate/DesignPicker';
 import { myOrganisation } from '../../lib/myOrg';
 import { Back, Face, Stars } from '../../components/gig/parts';
 import { useAuth } from '../../contexts/AuthContext';
@@ -37,7 +38,9 @@ const IssueCertificates: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [given, setGiven] = useState(0);
-  const [design, setDesign] = useState<Design>('adire');
+  const [design, setDesign] = useState<Design>('glow');
+  const [colour, setColour] = useState<string | null>(null);
+  const fromLogo = useLogoLook(gig?.organizations?.logo_url).colour;
   const [signer, setSigner] = useState('');
   const [role, setRole] = useState('');
   const [signing, setSigning] = useState(false);
@@ -61,7 +64,8 @@ const IssueCertificates: React.FC = () => {
       setLooking(ready[0]?.volunteer_id ?? '');
       setPeople(ready);
       // What they chose last time is already chosen
-      setDesign(mine?.certificate_design ? asDesign(mine.certificate_design) : 'adire');
+      setDesign(asDesign(mine?.certificate_design));
+      setColour(asColour(mine?.certificate_colour));
       setSigner(mine?.certificate_signer ?? '');
       setRole(mine?.certificate_signer_role ?? '');
       setGig(row);
@@ -111,6 +115,7 @@ const IssueCertificates: React.FC = () => {
       issued_at: new Date().toISOString(),
       recipient_name: names[app.volunteer_id].trim(),
       design,
+      colour,
       signer: signer.trim() || null,
       signer_role: (signer.trim() && role.trim()) || null,
     })));
@@ -119,7 +124,7 @@ const IssueCertificates: React.FC = () => {
       return setBusy(false);
     }
     // Ready for next time. If this fails, the certificates are still out, so they needn't hear about it.
-    void supabase.from('organizations').update({ certificate_design: design, certificate_signer: signer.trim() || null, certificate_signer_role: role.trim() || null }).eq('id', org.id).then(({ error: keepError }) => { if (keepError) console.error(keepError); });
+    void supabase.from('organizations').update({ certificate_design: design, certificate_colour: colour, certificate_signer: signer.trim() || null, certificate_signer_role: role.trim() || null }).eq('id', org.id).then(({ error: keepError }) => { if (keepError) console.error(keepError); });
     const rated = going.filter((app) => stars[app.volunteer_id]);
     if (rated.length) {
       const { error: rateError } = await supabase.from('reviews').insert(rated.map((app) => ({ reviewer_id: user!.id, reviewee_id: app.volunteer_id, gig_id: gig.id, rating: stars[app.volunteer_id], comment: words[app.volunteer_id]?.trim() || '' })));
@@ -185,8 +190,7 @@ const IssueCertificates: React.FC = () => {
             })}
           </div>
           <aside>
-            <div className="og-sec"><header><h2>Choose the design</h2></header><p className="gp-soft">The one in front is the one they get. We’ll remember it for next time.</p></div>
-            <DesignPicker design={design} onDesign={setDesign} words={{ name: names[shown.volunteer_id]?.trim() || 'Their name', org: org.name ?? '', logo: org.logo_url, gig: gig.title, day: certificateDay(gig), hours: hoursOf(shown), signer: signer.trim(), role: role.trim() }} />
+            <DesignPicker design={design} colour={colour} onDesign={setDesign} onColour={setColour} words={{ name: names[shown.volunteer_id]?.trim() || 'Their name', org: org.name ?? '', logo: org.logo_url, gig: gig.title, day: certificateDay(gig), hours: hoursOf(shown), signer: signer.trim(), role: role.trim() }} />
             <div className="cp-sign">
               {signing ? (
                 <>
@@ -208,7 +212,7 @@ const IssueCertificates: React.FC = () => {
           </aside>
         </div>
       )}
-      {people.length > 0 && <div className="og-go"><div role="status"><b>{certificates(going.length)}</b><small>{DESIGNS.find((one) => one.id === design)?.name} design</small></div><button type="button" className="gp-btn mint" disabled={busy || !going.length} onClick={() => void give()}>{busy ? 'Giving' : 'Give'}</button></div>}
+      {people.length > 0 && <div className="og-go"><div role="status"><b>{certificates(going.length)}</b><small>{DESIGNS.find((one) => one.id === design)?.name}, {colourName(colour, fromLogo).toLowerCase()}</small></div><button type="button" className="gp-btn mint" disabled={busy || !going.length} onClick={() => void give()}>{busy ? 'Giving' : 'Give'}</button></div>}
     </div>
   );
 };
