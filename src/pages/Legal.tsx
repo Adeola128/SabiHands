@@ -72,6 +72,7 @@ const Legal: React.FC<LegalProps> = ({ type }) => {
     <div className="rv r-pg">
       <Helmet>
         <title>{`${title} | Ralvo`}</title>
+        <meta name="description" content={isTerms ? "The rules for using Ralvo, for volunteers and organisations in Nigeria." : "What Ralvo keeps about you, who can see it, and how to change or delete it."} />
         <link rel="canonical" href={`https://www.ralvo.com.ng/${type}`} />
       </Helmet>
       <section className="r-top2">

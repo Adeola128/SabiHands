@@ -84,8 +84,76 @@
       "destination": "/api/sitemap-people"
     },
     {
-      "source": "/((?!assets/|email/|fonts/|images/).*)",
+      "source": "/volunteers",
+      "destination": "/written/volunteers.html"
+    },
+    {
+      "source": "/organizations",
+      "destination": "/written/organizations.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/written/about.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/written/faq.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/written/contact.html"
+    },
+    {
+      "source": "/verify",
+      "destination": "/written/verify.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/written/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/written/privacy.html"
+    },
+    {
+      "source": "/guides",
+      "destination": "/written/guides.html"
+    },
+    {
+      "source": "/guides/volunteer-in-nigeria-with-no-experience",
+      "destination": "/written/guides--volunteer-in-nigeria-with-no-experience.html"
+    },
+    {
+      "source": "/guides/verify-ngo",
+      "destination": "/written/guides--verify-ngo.html"
+    },
+    {
+      "source": "/volunteer-opportunities/nigeria",
+      "destination": "/written/volunteer-opportunities--nigeria.html"
+    },
+    {
+      "source": "/volunteer-opportunities/ngo/nigeria",
+      "destination": "/written/volunteer-opportunities--ngo--nigeria.html"
+    },
+    {
+      "source": "/volunteer-opportunities/remote",
+      "destination": "/written/volunteer-opportunities--remote.html"
+    },
+    {
+      "source": "/nysc-volunteer-opportunities",
+      "destination": "/written/nysc-volunteer-opportunities.html"
+    },
+    {
+      "source": "/:page(app\\.html|dashboard|login|signup|forgot-password|reset-password|verify-contact|onboarding|find-me|join-team|community|emails|hq|hq-login|verify|membership|opportunities|skills|locations|403|maintenance)",
       "destination": "/app.html"
+    },
+    {
+      "source": "/:page(app\\.html|dashboard|login|signup|forgot-password|reset-password|verify-contact|onboarding|find-me|join-team|community|emails|hq|hq-login|verify|membership|opportunities|skills|locations|403|maintenance)/:rest*",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/((?!api/|assets/|email/|fonts/|images/|written/).*)",
+      "destination": "/api/page?kind=none"
     }
   ],
   "headers": [

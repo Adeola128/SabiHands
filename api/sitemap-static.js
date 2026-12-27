@@ -9,6 +9,10 @@ export default async function handler(req, res) {
       { path: '/faq', priority: '0.8', changefreq: 'weekly' },
       { path: '/organizations', priority: '0.8', changefreq: 'weekly' },
       { path: '/volunteers', priority: '0.8', changefreq: 'weekly' },
+      { path: '/volunteer-opportunities/nigeria', priority: '0.9', changefreq: 'daily' },
+      { path: '/volunteer-opportunities/remote', priority: '0.8', changefreq: 'daily' },
+      { path: '/volunteer-opportunities/ngo/nigeria', priority: '0.8', changefreq: 'daily' },
+      { path: '/nysc-volunteer-opportunities', priority: '0.8', changefreq: 'daily' },
       { path: '/people', priority: '0.7', changefreq: 'daily' },
       { path: '/verify', priority: '0.5', changefreq: 'monthly' },
       { path: '/contact', priority: '0.5', changefreq: 'monthly' }
