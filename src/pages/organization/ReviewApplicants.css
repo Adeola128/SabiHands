@@ -41,5 +41,4 @@
 .ap-none { max-width: 560px; }
 .ap-go { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; max-width: 560px; margin: 16px auto 0; padding: 12px; border-radius: 22px; background: #0b1238; box-shadow: 0 14px 34px rgba(11, 18, 56, 0.35); }
 .ap-go .gp-btn { min-height: 50px; }
-@media (max-width: 992px) { .ap-go { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 @media (max-width: 640px) { .ap-one { padding: 16px; } .ap-tabs button { font-size: 14.5px; gap: 6px; } }

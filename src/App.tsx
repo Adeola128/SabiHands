@@ -263,10 +263,12 @@ const App: React.FC = () => {
       </Routes>
         </React.Suspense>
       <Toaster 
-        position="bottom-right"
+        position="top-center"
+        containerStyle={{ top: 'calc(84px + env(safe-area-inset-top))' }}
         toastOptions={{ 
           duration: 4000, 
-          style: { borderRadius: '12px', padding: '16px', color: 'var(--ink)' }
+          success: { iconTheme: { primary: '#2BFFA0', secondary: '#0B1238' } },
+          style: { borderRadius: '16px', padding: '14px 18px', background: '#0B1238', color: '#fff', fontWeight: 600, boxShadow: '0 14px 34px -10px rgba(11, 18, 56, 0.5)' }
         }} 
       />
         <NetBar />

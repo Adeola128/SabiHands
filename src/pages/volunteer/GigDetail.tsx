@@ -1,4 +1,5 @@
 import { coverFor } from '../../redesign/helpers';
+import './VolunteerPages.css';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -237,8 +238,8 @@ const GigDetail: React.FC = () => {
         >
           {/* Hero cover */}
           <div className="dash-card" style={{ marginBottom: '24px', overflow: 'hidden', padding: 0 }}>
-            <div style={{ height: '320px', backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center 8%', position: 'relative' }}>
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 40%, rgba(11, 18, 56, 0.7) 100%)' }} />
+            <div style={{ height: 'clamp(230px, 34vw, 320px)', backgroundImage: `url(${coverFor(gig.image_url, gig.id)})`, backgroundSize: 'cover', backgroundPosition: 'center 8%', position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 25%, rgba(11, 18, 56, 0.88) 100%)' }} />
               <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px' }}>
                 <div style={{ display: 'inline-block', padding: '5px 12px', backgroundColor: '#2BFFA0', color: '#0B1238', borderRadius: '99px', fontSize: '13px', fontWeight: 700, marginBottom: '12px' }}>
                   {postedAgo(gig.created_at)}
@@ -251,6 +252,7 @@ const GigDetail: React.FC = () => {
 
             {/* Tags row */}
             <div style={{ padding: '16px 24px', display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid #D6E8DF' }}>
+              {gig.date_start && <span className="tag physical" style={{ backgroundColor: '#0B1238', color: '#2BFFA0' }}>{gig.type === 'skilled' ? `Due ${gigDate(gig.date_start)}` : `${gigDate(gig.date_start)}, ${gigClock(gig.date_start)}`}</span>}
               <span className={`tag ${gig.type === 'skilled' ? 'skilled' : 'physical'}`}>{gig.type === 'skilled' ? 'Uses a skill' : 'Hands-on'}</span>
               {gig.category && <span className="tag category">{gig.category}</span>}
               <span className="tag physical" style={{ backgroundColor: '#F3FBF7', color: '#0B1238' }}>
@@ -283,6 +285,14 @@ const GigDetail: React.FC = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* On a phone the way in stays in reach */}
+      {!applied && !over && !full && (
+        <div className="apply-bar">
+          <div><b>{gig.date_start ? gigDate(gig.date_start) : 'Day to agree'}</b><span>{places || (remote ? 'Remote' : gig.location)}</span></div>
+          <Link to={`/dashboard/volunteer/gigs/${gig.id}/apply`}>Apply</Link>
+        </div>
+      )}
     </>
   );
 };

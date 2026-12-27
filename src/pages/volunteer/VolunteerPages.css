@@ -322,3 +322,13 @@
     margin: 0;
   }
 }
+
+.apply-bar { display: none; }
+@media (max-width: 992px) {
+  .apply-bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #d6e8df; box-shadow: 0 -10px 26px -16px rgba(11, 18, 56, 0.3); color: #0b1238; }
+  .apply-bar div { display: grid; min-width: 0; line-height: 1.35; }
+  .apply-bar b { font-size: 17px; }
+  .apply-bar span { color: #4b5273; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-skin .apply-bar a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 34px; border-radius: 17px; background: #2bffa0; color: #0b1238; font-size: 18px; font-weight: 800; text-decoration: none; }
+  .dashboard-main:has(.apply-bar) { padding-bottom: 110px; }
+}

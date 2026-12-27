@@ -1,673 +1,115 @@
-import React, { useState, useEffect } from 'react';
-import Wrong from '../../components/help/Wrong';
-import { asError, plain } from '../../lib/plain';
-import { supabase } from '../../lib/supabase';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '../../contexts/AuthContext';
-import { briefFields, dateProblem, extraGigFields, gigClock, gigDate, isMissingColumn } from '../../lib/gigs';
-import { uploadImage } from '../../lib/uploadImage';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { BriefFields } from '../../components/gig/BriefFields';
+import GigEditor from '../../components/gig/GigEditor';
+import type { EditorStep } from '../../components/gig/GigEditor';
+import Wrong from '../../components/help/Wrong';
 import LoadingScreen from '../../components/LoadingScreen';
-import { coverForCategory, GIG_COVERS as COVERS } from '../../lib/gigCovers';
-import { CATEGORIES } from '../../lib/choices';
-import { OWN, OwnChoice, useOwnChoice } from '../../components/OwnChoice';
-import './PostGig.css';
-
-type Step = 1 | 2 | 3;
-
+import Stuck from '../../components/Stuck';
+import { asError } from '../../lib/plain';
+import { supabase } from '../../lib/supabase';
+import { briefFields, extraGigFields } from '../../lib/gigs';
+import { fromGigRow } from '../../lib/gigDrafts';
+import type { GigForm, GigQuestion } from '../../lib/gigDrafts';
 
 const EditGig: React.FC = () => {
-  const { id } = useParams();
+  const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  
-  const [step, setStep] = useState<Step>(1);
-  const [isPublishing, setIsPublishing] = useState(false);
-  const [uploadingCover, setUploadingCover] = useState(false);
-  const [suggestingHours, setSuggestingHours] = useState(false);
+  const [form, setForm] = useState<GigForm | null>(null);
+  const [questions, setQuestions] = useState<GigQuestion[]>([]);
+  const [org, setOrg] = useState('');
+  const [oldDay, setOldDay] = useState('');
+  const [step, setStep] = useState<EditorStep>('check');
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [form, setForm] = useState({
-    title: '', type: 'skilled', category: '', description: '',
-    location: '', date: '', time: '', duration: '', volunteers: '', skills: '', remote: false,
-    coverImage: coverForCategory(''),
-    requireResume: 'optional', requireLinkedin: 'optional', requirePortfolio: 'optional', requirePitch: 'optional',
-    doneWhen: [] as string[], briefFiles: [] as string[], submissionNotes: '', withChildren: false,
-  });
-  const [firstDay, setFirstDay] = useState('');
-  const category = useOwnChoice(form.category, CATEGORIES);
-  
-  const [customQuestions, setCustomQuestions] = useState<{ id: string, text: string, required: boolean }[]>([]);
-  const [orgName, setOrgName] = useState('');
-  const [loadingGig, setLoadingGig] = useState(true);
 
   useEffect(() => {
-    const fetchGig = async () => {
-      if (!id) return;
-      try {
-        const { data: gigData, error: gigError } = await supabase.from('gigs').select('*, organizations(name)').eq('id', id).single();
-        if (gigError) throw gigError;
-        if (gigData.status === 'draft') {
-          navigate(`/dashboard/org/gigs/new?draft=${id}`, { replace: true });
-          return;
-        }
-        setOrgName((gigData as any).organizations?.name || '');
+    let old = false;
+    setFailed(false);
+    void (async () => {
+      const [{ data: gig, error: gigError }, { data: asked }] = await Promise.all([
+        supabase.from('gigs').select('*, organizations(name)').eq('id', id).maybeSingle(),
+        supabase.from('gig_questions').select('*').eq('gig_id', id),
+      ]);
+      if (old) return;
+      if (gigError || !gig) return setFailed(true);
+      if (gig.status === 'draft') return void navigate(`/dashboard/org/gigs/new?draft=${id}`, { replace: true });
+      const now = fromGigRow(gig) as GigForm;
+      // Older gigs kept their length only as an end time
+      if (!now.duration && gig.date_start && gig.date_end) now.duration = String(Math.round((Date.parse(gig.date_end) - Date.parse(gig.date_start)) / 3600000));
+      setOrg((gig as any).organizations?.name ?? '');
+      setOldDay(`${now.date} ${now.time}`);
+      setQuestions((asked ?? []).map((q) => ({ id: q.id, text: q.question_text, required: q.is_required })));
+      setForm(now);
+    })();
+    return () => { old = true; };
+  }, [id, tries, navigate]);
 
-        let dateStr = '';
-        let timeStr = '';
-        if (gigData.date_start) {
-          const d = new Date(gigData.date_start);
-          dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          timeStr = d.toTimeString().substring(0, 5);
-        }
-        
-        let durationStr = gigData.hours_required ? gigData.hours_required.toString() : '';
-        if (!durationStr && gigData.date_start && gigData.date_end) {
-          durationStr = Math.round((new Date(gigData.date_end).getTime() - new Date(gigData.date_start).getTime()) / (1000 * 60 * 60)).toString();
-        }
+  if (failed) return <Stuck trouble={navigator.onLine ? 'broken' : 'offline'} retry={() => setTries((n) => n + 1)} tries={tries} />;
+  if (!form) return <LoadingScreen message="Opening your gig" fullScreen={false} />;
 
-        setFirstDay(`${dateStr} ${timeStr}`);
-        setForm({
-          title: gigData.title || '',
-          type: gigData.type || 'skilled',
-          category: gigData.category || '',
-          description: gigData.description || '',
-          location: gigData.location === 'Remote' ? '' : gigData.location || '',
-          remote: gigData.location === 'Remote',
-          date: dateStr,
-          time: timeStr,
-          duration: durationStr,
-          volunteers: gigData.volunteers_needed ? gigData.volunteers_needed.toString() : '',
-          skills: gigData.skills_required ? gigData.skills_required.join(', ') : '',
-          coverImage: gigData.image_url || coverForCategory(gigData.category || ''),
-          requireResume: gigData.resume_requirement || 'optional',
-          requireLinkedin: gigData.linkedin_requirement || 'optional',
-          requirePortfolio: gigData.portfolio_requirement || 'optional',
-          requirePitch: gigData.pitch_requirement || 'optional',
-          doneWhen: gigData.done_when || [],
-          briefFiles: gigData.brief_files || [],
-          submissionNotes: gigData.submission_notes || '',
-          withChildren: !!gigData.with_children,
-        });
-
-        const { data: questionsData, error: qError } = await supabase.from('gig_questions').select('*').eq('gig_id', id);
-        if (questionsData && !qError) {
-          setCustomQuestions(questionsData.map(q => ({
-            id: q.id,
-            text: q.question_text,
-            required: q.is_required
-          })));
-        }
-      } catch (err: any) {
-        toast.error("Failed to load gig details.");
-      } finally {
-        setLoadingGig(false);
-      }
-    };
-    fetchGig();
-  }, [id]);
-
-  const update = (field: string, value: string | boolean | string[]) => setForm(prev => ({ ...prev, [field]: value }));
-
-  const handlePublish = async () => {
-    if (!user) return;
-    setIsPublishing(true);
+  const save = async () => {
+    setSaving(true);
     setError(null);
-
     try {
-      // 1. Get the organization ID for the current user
-      const { error: orgError } = await supabase
-        .from('organizations')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (orgError) throw new Error("Could not find organisation profile");
-
-      // 2. Parse date & time to a full timestamp
-      let dateStart = null;
-      let dateEnd = null;
-      if (form.date) {
-        const start = new Date(`${form.date}T${form.time || '09:00'}:00`);
-        dateStart = start.toISOString();
-        if (form.duration) {
-          const end = new Date(start.getTime() + (parseInt(form.duration) * 60 * 60 * 1000));
-          dateEnd = end.toISOString();
-        }
-      }
-
-      // 3. Update the gig
-      const gigFields = {
-        title: form.title,
+      const start = form.date ? new Date(`${form.date}T${form.time || '09:00'}:00`) : null;
+      const hours = parseInt(form.duration, 10) || 0;
+      const { error: gigError } = await supabase.from('gigs').update({
+        title: form.title.trim(),
         description: form.description,
         type: form.type,
         location: form.remote ? 'Remote' : form.location,
-        date_start: dateStart,
-        date_end: dateEnd,
-        hours_required: parseInt(form.duration) || 0,
+        date_start: start?.toISOString() ?? null,
+        date_end: start && hours ? new Date(start.getTime() + hours * 3600000).toISOString() : null,
+        hours_required: hours,
         resume_requirement: form.requireResume,
         linkedin_requirement: form.requireLinkedin,
         portfolio_requirement: form.requirePortfolio,
         pitch_requirement: form.requirePitch,
         image_url: form.coverImage,
+        submission_formats: form.submissionFormats,
         submission_notes: form.submissionNotes,
-      };
-      const save = (row: object) => supabase.from('gigs').update(row).eq('id', id).select().single();
-      let { error: updateError } = await save({ ...gigFields, ...extraGigFields(form), ...briefFields(form) });
-      if (isMissingColumn(updateError)) ({ error: updateError } = await save(gigFields));
+        ...extraGigFields(form),
+        ...briefFields(form),
+      }).eq('id', id).select('id').single();
+      if (gigError) throw gigError;
 
-      if (updateError) throw updateError;
-
-      // 4. Upsert custom questions
-      if (customQuestions.length > 0) {
-        const questionsToUpsert = customQuestions.map(q => ({
-          id: q.id,
-          gig_id: id,
-          question_text: q.text,
-          is_required: q.required
-        }));
-        const { error: questionsError } = await supabase.from('gig_questions').upsert(questionsToUpsert);
-        if (questionsError) throw questionsError;
-        
-        // Delete removed questions
-        const currentIds = customQuestions.map(q => q.id);
-        await supabase.from('gig_questions').delete().eq('gig_id', id).not('id', 'in', `(${currentIds.join(',')})`);
-      } else {
-        await supabase.from('gig_questions').delete().eq('gig_id', id);
+      // Questions people already answered keep their id, so their answers stay with them
+      const asked = questions.filter((q) => q.text.trim());
+      if (asked.length) {
+        const { error: askError } = await supabase.from('gig_questions').upsert(asked.map((q) => ({ id: q.id, gig_id: id, question_text: q.text, is_required: q.required })));
+        if (askError) throw askError;
       }
+      const old = supabase.from('gig_questions').delete().eq('gig_id', id);
+      const { error: oldError } = await (asked.length ? old.not('id', 'in', `(${asked.map((q) => q.id).join(',')})`) : old);
+      if (oldError) throw oldError;
 
-      // 5. Success, navigate to gig details
-      toast.success("Gig updated successfully!");
+      toast.success('Saved');
       navigate(`/dashboard/org/gigs/${id}`);
-    } catch (err: any) {
-      setError(asError(err, "Failed to update gig"));
-      setIsPublishing(false);
+    } catch (problem) {
+      setError(asError(problem, 'We couldn’t save your changes.'));
+      setSaving(false);
     }
   };
 
-  const steps = [
-    { n: 1, label: 'Basic Info', desc: 'Title, type, and description' },
-    { n: 2, label: 'Logistics', desc: 'When, where, and who' },
-    { n: 3, label: 'Review & Save', desc: 'Preview your changes' },
-  ];
-
-  if (loadingGig) return <LoadingScreen message="Loading gig..." />;
-
   return (
-    <div className="post-gig-container">
-      
-      {/* ── LEFT SIDEBAR (STICKY) ── */}
-      <div className="post-gig-sidebar">
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/images/redesign/ngo.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(11, 18, 56, 0.85) 0%, rgba(11, 18, 56, 0.98) 100%)' }} />
-        
-        <div style={{ position: 'relative', padding: '40px 32px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <Link to="/dashboard/org/gigs" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: '14px', fontWeight: 600, marginBottom: '48px', transition: 'color 0.2s' }} onMouseOver={e => e.currentTarget.style.color = '#fff'} onMouseOut={e => e.currentTarget.style.color = 'rgba(255,255,255,0.7)'}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            Cancel & Back
-          </Link>
-
-          <h1 style={{ fontSize: '28px', fontFamily: 'var(--display)', color: 'white', marginBottom: '8px', lineHeight: 1.2 }}>Edit Gig</h1>
-          <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.8)', marginBottom: '48px', lineHeight: 1.6 }}>Update the details of your gig and manage application requirements.</p>
-
-          {/* Vertical Stepper */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-            {steps.map((s, i) => (
-              <div key={s.n} style={{ display: 'flex', gap: '16px', position: 'relative', paddingBottom: i < steps.length - 1 ? '32px' : '0' }}>
-                {i < steps.length - 1 && (
-                  <div style={{ position: 'absolute', left: '15px', top: '32px', bottom: '8px', width: '2px', backgroundColor: step > s.n ? 'var(--teal-400)' : 'rgba(255,255,255,0.1)', zIndex: 0, transition: 'background-color 0.3s' }} />
-                )}
-                
-                <div style={{ width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, transition: 'all 0.3s', backgroundColor: step > s.n ? 'var(--teal-400)' : step === s.n ? '#2BFFA0' : 'transparent', color: step >= s.n ? '#0B1238' : 'rgba(255,255,255,0.4)', border: step < s.n ? '2px solid rgba(255,255,255,0.2)' : 'none', zIndex: 1, boxShadow: step === s.n ? '0 0 0 4px rgba(11, 18, 56, 0.2)' : 'none' }}>
-                  {step > s.n ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg> : s.n}
-                </div>
-                
-                <div style={{ paddingTop: '4px' }}>
-                  <div style={{ fontSize: '15px', fontWeight: 700, color: step >= s.n ? 'white' : 'rgba(255,255,255,0.5)', transition: 'color 0.3s', marginBottom: '4px' }}>{s.label}</div>
-                  <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', transition: 'color 0.3s' }}>{s.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Dynamic Helper Tips */}
-          <div style={{ marginTop: 'auto', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--teal-200)', marginBottom: '8px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              Quick Tip
-            </div>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.5 }}>
-              {step === 1 && "Say the work in the title, like “Register children at a health outreach”. Then say what people will do when they arrive."}
-              {step === 2 && "If the work doesn't require physical presence, marking it as 'Remote' opens it up to a nationwide talent pool."}
-              {step === 3 && "Preview your gig card exactly as it will appear to volunteers in the marketplace before hitting publish."}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ── RIGHT MAIN CONTENT ── */}
-      <div className="post-gig-main">
-        <AnimatePresence mode="wait">
-          
-          {/* STEP 1: Basic Info */}
-          {step === 1 && (
-            <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} style={{ maxWidth: '640px' }}>
-              <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '32px' }}>Basic Information</h2>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Title <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <input value={form.title} onChange={e => update('title', e.target.value)} placeholder="e.g. Content Writer for Monthly Newsletter" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Type <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <div className="post-gig-type-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                    
-                    <button onClick={() => update('type', 'skilled')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'skilled' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'skilled' ? '0 8px 20px rgba(11, 18, 56, 0.1)' : '0 0 0 1px #D6E8DF', backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
-                      <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'skilled' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                      </div>
-                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>Skilled Volunteer</div>
-                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Requires specific professional expertise or soft skills.</div>
-                      {form.type === 'skilled' && <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--purple-600)' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
-                    </button>
-
-                    <button onClick={() => update('type', 'physical')} style={{ padding: '24px', borderRadius: '16px', border: `2px solid ${form.type === 'physical' ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.type === 'physical' ? '0 8px 20px rgba(11, 18, 56, 0.1)' : '0 0 0 1px #D6E8DF', backgroundColor: form.type === 'physical' ? 'var(--purple-50)' : 'var(--white)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}>
-                      <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: form.type === 'physical' ? 'var(--purple-600)' : 'var(--paper)', color: form.type === 'physical' ? 'white' : 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', transition: 'all 0.2s' }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                      </div>
-                      <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px' }}>Physical Volunteer</div>
-                      <div style={{ fontSize: '14px', color: 'var(--body)', lineHeight: 1.5 }}>Hands-on, in-person tasks like packing or event setup.</div>
-                      {form.type === 'physical' && <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--purple-600)' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
-                    </button>
-
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Category</label>
-                  <select aria-label="Category" value={category.shown} onChange={e => update('category', category.choose(e.target.value))} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: category.shown ? 'var(--ink)' : 'var(--muted)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s', cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B87B0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 20px top 50%', backgroundSize: '12px auto' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'}>
-                    <option value="" disabled>Select the most relevant category...</option>
-                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    <option value={OWN}>Something else</option>
-                  </select>
-                  <OwnChoice own={category} label="What is it about?" placeholder="Road safety" onChange={value => update('category', value)} />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Cover Image</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '12px' }}>
-                    {COVERS.map(cover => (
-                      <button type="button" key={cover} onClick={() => update('coverImage', cover)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid ${form.coverImage === cover ? 'var(--purple-600)' : 'transparent'}`, boxShadow: form.coverImage === cover ? '0 4px 12px rgba(11, 18, 56, 0.2)' : '0 0 0 1px #D6E8DF', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
-                        {form.coverImage === cover && <div style={{ position: 'absolute', top: '4px', right: '4px', width: '20px', height: '20px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>}
-                      </button>
-                    ))}
-                    {!COVERS.includes(form.coverImage) && (
-                      <button type="button" onClick={() => update('coverImage', form.coverImage)} style={{ height: '80px', borderRadius: '10px', backgroundImage: `url(${form.coverImage})`, backgroundSize: 'cover', backgroundPosition: 'center', border: `3px solid var(--purple-600)`, boxShadow: '0 4px 12px rgba(11, 18, 56, 0.2)', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
-                        <div style={{ position: 'absolute', top: '4px', right: '4px', width: '20px', height: '20px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                      </button>
-                    )}
-                    <label style={{ height: '80px', borderRadius: '10px', backgroundColor: '#F3FBF7', border: '1.5px dashed #B4D2C5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--purple-600)', transition: 'all 0.2s', position: 'relative' }}>
-                      {uploadingCover ? (
-                        <span style={{ fontSize: '11px', fontWeight: 600, marginTop: '4px' }}>Uploading...</span>
-                      ) : (
-                        <>
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                          <span style={{ fontSize: '11px', fontWeight: 600, marginTop: '4px' }}>Upload</span>
-                        </>
-                      )}
-                      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async (e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          setUploadingCover(true);
-                          try {
-                            const url = await uploadImage(e.target.files[0], 'gig-covers');
-                            update('coverImage', url);
-                          } catch (err: any) {
-                            toast.error(plain(err));
-                          } finally {
-                            setUploadingCover(false);
-                          }
-                        }
-                      }} disabled={uploadingCover} />
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Gig Description <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                  <textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="Describe the problem, what the volunteer will do, and the impact they will have..." rows={6} style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', resize: 'vertical', lineHeight: 1.6, backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
-                </div>
-
-                <div style={{ marginTop: '16px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <button onClick={() => setStep(2)} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
-                    Next: Logistics →
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 2: Logistics */}
-          {step === 2 && (
-            <motion.div key="step2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} style={{ maxWidth: '640px' }}>
-              <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '32px' }}>Logistics & Requirements</h2>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-                
-                {/* Timeframe Card */}
-                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #D6E8DF', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    Timeframe
-                  </h3>
-                  <div className="post-gig-logistics-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date</label>
-                      <input type="date" value={form.date} onChange={e => update('date', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Start Time</label>
-                      <input type="time" value={form.time} onChange={e => update('time', e.target.value)} style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="post-gig-logistics-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Duration (hours) <span style={{color: 'var(--purple-600)'}}>*</span></label>
-                      <button 
-                        type="button" 
-                        disabled={suggestingHours || !form.title || !form.description}
-                        onClick={async () => {
-                          setSuggestingHours(true);
-                          try {
-                            const { data, error } = await supabase.functions.invoke('suggest-hours', {
-                              body: { title: form.title, description: form.description, type: form.type }
-                            });
-                            if (error) throw error;
-                            if (data?.hours) update('duration', data.hours.toString());
-                            toast.success("Hours suggested based on gig details!");
-                          } catch (err: any) {
-                            toast.error("Failed to suggest hours");
-                          } finally {
-                            setSuggestingHours(false);
-                          }
-                        }}
-                        style={{ fontSize: '12px', fontWeight: 600, color: 'var(--purple-600)', background: 'none', border: 'none', cursor: (suggestingHours || !form.title) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '4px', opacity: (suggestingHours || !form.title) ? 0.5 : 1 }}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                        {suggestingHours ? 'Thinking...' : (
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3l1.9 5.8 1.9-5.8a2 2 0 0 1 1.3-1.3l5.8-1.9-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>
-                            Suggest Hours
-                          </span>
-                        )}
-                      </button>
-                    </div>
-                    <input type="number" min="1" value={form.duration} onChange={e => update('duration', e.target.value)} placeholder="e.g. 4" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} required />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Volunteers Needed</label>
-                    <input type="number" min="1" value={form.volunteers} onChange={e => update('volunteers', e.target.value)} placeholder="e.g. 5" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
-                  </div>
-                </div>
-
-                <div style={{ padding: '24px', backgroundColor: form.remote ? 'var(--teal-50)' : 'var(--white)', borderRadius: '16px', boxShadow: form.remote ? '0 0 0 2px var(--teal-400)' : '0 0 0 1px #D6E8DF', transition: 'all 0.3s' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: form.remote ? '0' : '16px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: form.remote ? 'var(--teal-900)' : 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={form.remote ? "var(--teal-600)" : "var(--purple-600)"} strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                      Location
-                    </h3>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                      <span style={{ fontSize: '14px', fontWeight: 600, color: form.remote ? 'var(--teal-700)' : 'var(--muted)' }}>Remote Gig</span>
-                      <div style={{ width: '40px', height: '24px', borderRadius: '99px', backgroundColor: form.remote ? 'var(--teal-400)' : '#D6E8DF', position: 'relative', transition: 'background-color 0.3s' }}>
-                        <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: form.remote ? '18px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(11, 18, 56, 0.2)' }} />
-                      </div>
-                      <input type="checkbox" checked={form.remote} onChange={e => update('remote', e.target.checked)} style={{ display: 'none' }} />
-                    </label>
-                  </div>
-                  
-                  <AnimatePresence>
-                    {!form.remote && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                        <input value={form.location} onChange={e => update('location', e.target.value)} placeholder="e.g. Elegushi Beach, Lekki, Lagos" style={{ width: '100%', padding: '16px 20px', borderRadius: '10px', border: '1.5px solid #D6E8DF', fontSize: '15px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: '#F3FBF7', transition: 'border-color 0.2s' }} onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'} />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--ink)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Skills Required (Optional)</label>
-                  <input value={form.skills} onChange={e => update('skills', e.target.value)} placeholder="e.g. React, Node.js, Figma (comma separated)" style={{ width: '100%', padding: '16px 20px', borderRadius: '12px', border: '2px solid transparent', boxShadow: '0 0 0 1px #D6E8DF', fontSize: '16px', color: 'var(--ink)', outline: 'none', fontFamily: 'var(--sans)', backgroundColor: 'var(--white)', transition: 'all 0.2s' }} onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--purple-400)'} onBlur={e => e.currentTarget.style.boxShadow = '0 0 0 1px #D6E8DF'} />
-                  {form.skills && (
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
-                      {form.skills.split(',').filter(s => s.trim()).map((sk, i) => (
-                        <span key={i} className="tag skilled">{sk.trim()}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div style={{ padding: '24px', backgroundColor: 'var(--white)', borderRadius: '16px', boxShadow: '0 0 0 1px #D6E8DF', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple-600)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    Application Requirements
-                  </h3>
-                  <p style={{ fontSize: '14px', color: 'var(--body)', margin: '-12px 0 0 0', paddingBottom: '12px', borderBottom: '1px solid #D6E8DF' }}>Toggle the fields you want volunteers to include in their application.</p>
-                  
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                    {/* Standard Fields */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0 }}>Standard Fields</h4>
-                      {[
-                        { id: 'requireResume', label: 'Resume/CV', desc: 'Ask applicants to upload a PDF or document.' },
-                        { id: 'requireLinkedin', label: 'LinkedIn Profile', desc: 'Ask applicants for their LinkedIn URL.' },
-                        { id: 'requirePortfolio', label: 'Portfolio Link', desc: 'Ask applicants for a link to their work or website.' },
-                        { id: 'requirePitch', label: 'Pitch / Cover Letter', desc: 'Ask applicants why they are a good fit.' }
-                      ].map(req => (
-                        <div key={req.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid #D6E8DF' }}>
-                          <div>
-                            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>{req.label}</div>
-                            <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>{req.desc}</div>
-                          </div>
-                          <div style={{ display: 'flex', backgroundColor: '#F3FBF7', borderRadius: '8px', padding: '4px', border: '1px solid #D6E8DF' }}>
-                            {['off', 'optional', 'required'].map(opt => (
-                              <button 
-                                type="button"
-                                key={opt}
-                                onClick={() => update(req.id, opt)}
-                                style={{ 
-                                  padding: '6px 12px', 
-                                  fontSize: '12px', 
-                                  fontWeight: 600, 
-                                  border: 'none', 
-                                  borderRadius: '6px',
-                                  cursor: 'pointer',
-                                  backgroundColor: (form as any)[req.id] === opt ? (opt === 'off' ? '#FFE4E6' : opt === 'required' ? 'var(--purple-100)' : 'white') : 'transparent',
-                                  color: (form as any)[req.id] === opt ? (opt === 'off' ? '#E11D48' : opt === 'required' ? 'var(--purple-700)' : 'var(--ink)') : 'var(--muted)',
-                                  boxShadow: (form as any)[req.id] === opt ? '0 1px 3px rgba(11, 18, 56, 0.1)' : 'none',
-                                  transition: 'all 0.2s',
-                                  textTransform: 'capitalize'
-                                }}>
-                                {opt}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Custom Questions */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0 }}>Custom Questions</h4>
-                        <button 
-                          type="button"
-                          onClick={() => setCustomQuestions(prev => [...prev, { id: crypto.randomUUID(), text: '', required: false }])}
-                          style={{ fontSize: '12px', fontWeight: 600, color: 'var(--purple-600)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                          Add Question
-                        </button>
-                      </div>
-                      
-                      {customQuestions.map((q, idx) => (
-                        <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', border: '1px solid #D6E8DF' }}>
-                          <div style={{ display: 'flex', gap: '12px' }}>
-                            <input 
-                              value={q.text}
-                              onChange={e => {
-                                const newQs = [...customQuestions];
-                                newQs[idx].text = e.target.value;
-                                setCustomQuestions(newQs);
-                              }}
-                              placeholder="e.g. Do you have a valid driver's license?"
-                              style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #D6E8DF', fontSize: '14px', outline: 'none' }}
-                              onFocus={e => e.currentTarget.style.borderColor = 'var(--purple-400)'} 
-                              onBlur={e => e.currentTarget.style.borderColor = '#D6E8DF'}
-                            />
-                            <button 
-                              type="button"
-                              onClick={() => setCustomQuestions(prev => prev.filter((_, i) => i !== idx))}
-                              style={{ width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFE4E6', color: '#E11D48', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            </button>
-                          </div>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', alignSelf: 'flex-start' }}>
-                            <div style={{ width: '32px', height: '20px', borderRadius: '99px', backgroundColor: q.required ? 'var(--purple-600)' : '#D6E8DF', position: 'relative', transition: 'background-color 0.3s' }}>
-                              <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: '2px', left: q.required ? '14px' : '2px', transition: 'left 0.3s', boxShadow: '0 1px 3px rgba(11, 18, 56, 0.2)' }} />
-                            </div>
-                            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>Required Question</span>
-                            <input 
-                              type="checkbox" 
-                              checked={q.required} 
-                              onChange={e => {
-                                const newQs = [...customQuestions];
-                                newQs[idx].required = e.target.checked;
-                                setCustomQuestions(newQs);
-                              }} 
-                              style={{ display: 'none' }} 
-                            />
-                          </label>
-                        </div>
-                      ))}
-                      
-                      {customQuestions.length === 0 && (
-                        <div style={{ textAlign: 'center', padding: '24px', border: '1.5px dashed #D6E8DF', borderRadius: '12px', color: 'var(--muted)', fontSize: '13px' }}>
-                          No custom questions added. Click "Add Question" to ask applicants specific details.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <label className={`pg-tick${form.withChildren ? ' on' : ''}`}>
-                  <input type="checkbox" checked={form.withChildren} onChange={(e) => update('withChildren', e.target.checked)} />
-                  <span><b>Volunteers will be with children</b><small>From now on, only people who say they’re 18 or older can apply. Check the ID of everyone on the day, including people you already accepted.</small></span>
-                </label>
-
-                {form.type === 'skilled' && <BriefFields doneWhen={form.doneWhen} files={form.briefFiles} onDoneWhen={(list) => update('doneWhen', list)} onFiles={(change) => setForm((prev) => ({ ...prev, briefFiles: change(prev.briefFiles) }))} />}
-
-                <div style={{ marginTop: '16px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <button onClick={() => setStep(1)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
-                    ← Back
-                  </button>
-                  <button onClick={() => {
-                    if (form.type === 'physical' && form.remote) {
-                      toast.error('Physical gigs cannot be remote. Please uncheck "Remote Gig" or change the gig type to Skilled.');
-                      return;
-                    }
-                    if (!form.remote && !form.location.trim()) {
-                      toast.error('Please enter a location for this gig.');
-                      return;
-                    }
-                    // Only a new date is checked, so a gig that is over can still have its words fixed
-                    const wrongDate = `${form.date} ${form.time}` === firstDay ? '' : dateProblem(form);
-                    if (wrongDate) {
-                      toast.error(wrongDate);
-                      return;
-                    }
-                    setStep(3);
-                  }} style={{ padding: '14px 40px', backgroundColor: 'var(--purple-600)', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(11, 18, 56, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 56, 0.4)'; }} onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(11, 18, 56, 0.3)'; }}>
-                    Next: Review →
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 3: Review */}
-          {step === 3 && (
-            <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} style={{ maxWidth: '800px' }}>
-              <h2 style={{ fontSize: '24px', fontFamily: 'var(--display)', color: 'var(--ink)', marginBottom: '8px' }}>Review & Publish</h2>
-              <p style={{ fontSize: '15px', color: 'var(--body)', marginBottom: '32px' }}>This is how volunteers will see it. If you changed the date, the place or what you need, we’ll ask the people you accepted if it’s still okay.</p>
-              
-              <div style={{ marginBottom: error ? 24 : 0 }}><Wrong error={error} page="Edit a gig" saved="What you wrote is still here." /></div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                
-                {/* Live Preview Card */}
-                <div style={{ padding: '24px', backgroundColor: 'var(--paper)', borderRadius: '16px', border: '1px dashed #B4D2C5' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px', textAlign: 'center' }}>Live Preview</div>
-                  
-                  {/* Actual Gig Media Card Component rendering user data */}
-                  <div className="gig-media-card-horizontal" style={{ backgroundColor: 'white', cursor: 'default', boxShadow: '0 10px 30px rgba(11, 18, 56, 0.05)', border: 'none' }}>
-                    <div className="gig-media-cover-horizontal" style={{ backgroundImage: `url(${form.coverImage})` }} />
-                    <div className="gig-media-body-horizontal" style={{ padding: '24px' }}>
-                      <div className="gig-media-header" style={{ marginBottom: '16px' }}>
-                        <div>
-                          <h3 className="gig-media-title" style={{ fontSize: '18px', marginBottom: '4px' }}>{form.title || 'Untitled Gig'}</h3>
-                          <p className="gig-media-org" style={{ fontSize: '14px', margin: 0 }}>{orgName || 'Your organisation'}</p>
-                        </div>
-                      </div>
-                      
-                      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-                        <span className="tag skilled" style={{ backgroundColor: form.type === 'skilled' ? 'var(--purple-50)' : 'var(--teal-50)', color: form.type === 'skilled' ? 'var(--purple-600)' : 'var(--teal-700)' }}>{form.type === 'skilled' ? 'Skilled' : 'Physical'}</span>
-                        {form.category && <span className="tag category">{form.category}</span>}
-                        {form.remote && <span className="tag physical">Remote</span>}
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', backgroundColor: '#F3FBF7', borderRadius: '12px', marginBottom: '20px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                          <span style={{ fontWeight: 500 }}>{form.date ? gigDate(`${form.date}T${form.time || '09:00'}:00`) : 'Date to agree'}{form.date && form.time ? `, ${gigClock(`${form.date}T${form.time}:00`)}` : ''}</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--body)' }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                          <span style={{ fontWeight: 500 }}>{form.remote ? 'Remote' : (form.location || 'Location TBD')}</span>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-                        <div style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                          Need: <strong style={{ color: 'var(--ink)' }}>{form.volunteers || '0'}</strong>
-                        </div>
-                        <div style={{ padding: '8px 24px', backgroundColor: 'var(--purple-600)', color: 'white', borderRadius: '8px', fontSize: '14px', fontWeight: 600 }}>Apply Now</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ marginTop: '16px', borderTop: '1px solid #D6E8DF', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <button onClick={() => setStep(2)} style={{ padding: '14px 24px', backgroundColor: 'var(--white)', color: 'var(--body)', border: '1px solid #D6E8DF', borderRadius: '12px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#F3FBF7'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--white)'}>
-                    ← Edit Logistics
-                  </button>
-                    <div style={{ display: 'flex', gap: '16px' }}>
-                    <button disabled={isPublishing} onClick={handlePublish} style={{ padding: '14px 40px', background: 'linear-gradient(135deg, var(--teal-400), var(--teal-600))', color: '#ffffff', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: 700, cursor: isPublishing ? 'default' : 'pointer', boxShadow: '0 8px 24px rgba(43, 255, 160, 0.3)', transition: 'transform 0.2s, box-shadow 0.2s', display: 'flex', alignItems: 'center', gap: '8px', opacity: isPublishing ? 0.7 : 1 }} onMouseOver={e => { if(!isPublishing){ e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 28px rgba(43, 255, 160, 0.4)';} }} onMouseOut={e => { if(!isPublishing){ e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 255, 160, 0.3)';} }}>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                      {isPublishing ? 'Saving...' : 'Save Changes'}
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            </motion.div>
-          )}
-
-        </AnimatePresence>
-      </div>
-    </div>
+    <GigEditor
+      form={form}
+      setForm={setForm as React.Dispatch<React.SetStateAction<GigForm>>}
+      questions={questions}
+      setQuestions={setQuestions}
+      step={step}
+      setStep={setStep}
+      org={org}
+      heading="Edit your gig"
+      back={{ to: `/dashboard/org/gigs/${id}`, label: 'Back to the gig' }}
+      oldDay={oldDay}
+      notices={step === 'check' ? <p className="ge-note">If you change the day, the place or the work, we’ll ask the people you accepted if it’s still okay.</p> : null}
+      problem={<Wrong error={error} page="Edit a gig" saved="What you wrote is still here." />}
+      finish={{ label: 'Save changes', busy: 'Saving', on: saving, go: () => void save() }}
+    />
   );
 };
 

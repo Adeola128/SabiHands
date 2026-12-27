@@ -32,7 +32,7 @@ export const readKeptGig = (userId: string, draftId: string | null): KeptGig | n
   try {
     const kept = JSON.parse(localStorage.getItem(key(userId, draftId)) ?? 'null');
     if (!kept?.form || !hasContent({ ...EMPTY_TEXT, ...kept.form })) return null;
-    return { form: kept.form, questions: Array.isArray(kept.questions) ? kept.questions : [], step: [1, 2, 3, 4].includes(kept.step) ? kept.step : 1 };
+    return { form: kept.form, questions: Array.isArray(kept.questions) ? kept.questions : [], step: [1, 2, 3, 4, 5].includes(kept.step) ? kept.step : 1 };
   } catch {
     return null;
   }
