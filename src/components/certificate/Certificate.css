@@ -18,7 +18,7 @@
 .ct .ct-foot { left: 5cqw; right: 5cqw; bottom: 5cqw; display: flex; align-items: flex-end; gap: 4cqw; }
 .ct .ct-big { display: none; }
 .ct .ct-facts { display: flex; gap: 3.4cqw; }
-.ct .ct-facts dt, .ct .ct-sign span { font-size: 1.3cqw; color: var(--soft); }
+.ct .ct-facts dt, .ct .ct-sign span { display: block; font-size: 1.3cqw; color: var(--soft); }
 .ct .ct-facts dd { margin-top: 0.4cqw; font-size: 1.65cqw; font-weight: 700; line-height: 1.22; }
 .ct .ct-facts > div:first-child { max-width: 21cqw; }
 .ct .ct-facts > div:first-child dd { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
