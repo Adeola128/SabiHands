@@ -4,7 +4,10 @@ import { Link, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import LoadingScreen from '../../components/LoadingScreen';
 import Stuck from '../../components/Stuck';
-import CertPreview from '../../components/gig/CertPreview';
+import { DESIGNS, asDesign, certificateDay } from '../../components/certificate/Certificate';
+import type { Design } from '../../components/certificate/Certificate';
+import DesignPicker from '../../components/certificate/DesignPicker';
+import { myOrganisation } from '../../lib/myOrg';
 import { Back, Face, Stars } from '../../components/gig/parts';
 import { useAuth } from '../../contexts/AuthContext';
 import { isOver } from '../../lib/gigs';
@@ -34,15 +37,20 @@ const IssueCertificates: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [given, setGiven] = useState(0);
+  const [design, setDesign] = useState<Design>('adire');
+  const [signer, setSigner] = useState('');
+  const [role, setRole] = useState('');
+  const [signing, setSigning] = useState(false);
 
   useEffect(() => {
     let old = false;
     setFailed(false);
     void (async () => {
-      const [{ data: row, error }, { data: got, error: gotError }, { data: apps, error: appsError }] = await Promise.all([
+      const [{ data: row, error }, { data: got, error: gotError }, { data: apps, error: appsError }, { data: mine }] = await Promise.all([
         supabase.from('gigs').select('*, organizations(id, name, logo_url)').eq('id', id).maybeSingle(),
         supabase.from('certificates').select('volunteer_id').eq('gig_id', id),
         supabase.from('applications').select('*, volunteer_profiles(full_name, avatar_url), attendance!inner(id, attended, hours)').eq('gig_id', id).eq('status', 'accepted').eq('attendance.attended', true),
+        myOrganisation(),
       ]);
       if (old) return;
       if (error || gotError || appsError || !row || !apps) return setFailed(true);
@@ -52,6 +60,10 @@ const IssueCertificates: React.FC = () => {
       setNames(Object.fromEntries(ready.map((app) => [app.volunteer_id, [app.volunteer_profiles ?? []].flat()[0]?.full_name || 'Volunteer'])));
       setLooking(ready[0]?.volunteer_id ?? '');
       setPeople(ready);
+      // What they chose last time is already chosen
+      setDesign(mine?.certificate_design ? asDesign(mine.certificate_design) : 'adire');
+      setSigner(mine?.certificate_signer ?? '');
+      setRole(mine?.certificate_signer_role ?? '');
       setGig(row);
     })();
     return () => { old = true; };
@@ -98,11 +110,16 @@ const IssueCertificates: React.FC = () => {
       verification_code: newCode(),
       issued_at: new Date().toISOString(),
       recipient_name: names[app.volunteer_id].trim(),
+      design,
+      signer: signer.trim() || null,
+      signer_role: (signer.trim() && role.trim()) || null,
     })));
     if (error) {
       toast.error(plain(error, 'The certificates weren’t given. Try again.'));
       return setBusy(false);
     }
+    // Ready for next time. If this fails, the certificates are still out, so they needn't hear about it.
+    void supabase.from('organizations').update({ certificate_design: design, certificate_signer: signer.trim() || null, certificate_signer_role: role.trim() || null }).eq('id', org.id).then(({ error: keepError }) => { if (keepError) console.error(keepError); });
     const rated = going.filter((app) => stars[app.volunteer_id]);
     if (rated.length) {
       const { error: rateError } = await supabase.from('reviews').insert(rated.map((app) => ({ reviewer_id: user!.id, reviewee_id: app.volunteer_id, gig_id: gig.id, rating: stars[app.volunteer_id], comment: words[app.volunteer_id]?.trim() || '' })));
@@ -143,6 +160,7 @@ const IssueCertificates: React.FC = () => {
       ) : (
         <div className="og-give">
           <div className="og-list">
+            <div className="og-sec"><header><h2>Who gets one</h2></header></div>
             {people.map((app) => {
               const who = app.volunteer_id;
               const on = !off[who];
@@ -167,17 +185,30 @@ const IssueCertificates: React.FC = () => {
             })}
           </div>
           <aside>
-            <CertPreview name={names[shown.volunteer_id] || 'Their name'} org={org.name ?? ''} logo={org.logo_url} title={gig.title} hours={hoursText(hoursOf(shown))} />
+            <div className="og-sec"><header><h2>Choose the design</h2></header><p className="gp-soft">The one in front is the one they get. We’ll remember it for next time.</p></div>
+            <DesignPicker design={design} onDesign={setDesign} words={{ name: names[shown.volunteer_id]?.trim() || 'Their name', org: org.name ?? '', logo: org.logo_url, gig: gig.title, day: certificateDay(gig), hours: hoursOf(shown), signer: signer.trim(), role: role.trim() }} />
+            <div className="cp-sign">
+              {signing ? (
+                <>
+                  <div>
+                    <label className="gp-field"><span>Who signs it?</span><input type="text" autoFocus maxLength={60} value={signer} onChange={(e) => setSigner(e.target.value)} placeholder="Adaeze Nwosu" /></label>
+                    <label className="gp-field"><span>What they do</span><input type="text" maxLength={60} value={role} onChange={(e) => setRole(e.target.value)} placeholder="Programme lead" /></label>
+                  </div>
+                  <p>Only use someone who said yes.</p><button type="button" className="gp-btn small" onClick={() => setSigning(false)}>Done</button>
+                </>
+              ) : (
+                <><p>{signer.trim() ? <>Signed by <b>{signer.trim()}</b>{role.trim() && `, ${role.trim()}`}</> : 'Add a name to sign it. It looks more official.'}</p><button type="button" className="gp-btn small light" onClick={() => setSigning(true)}>{signer.trim() ? 'Change' : 'Add a name'}</button></>
+              )}
+            </div>
             <div className="og-logo">
               <i className="og-mark" style={org.logo_url ? { backgroundImage: `url(${org.logo_url})` } : undefined}>{org.logo_url ? '' : org.name?.slice(0, 2).toUpperCase()}</i>
               <span>{org.logo_url ? 'Your logo goes on every one.' : 'Add your logo so people know it’s from you.'}</span>
               <label className="gp-btn small light og-file">{adding ? 'Adding' : org.logo_url ? 'Change' : 'Add logo'}<input type="file" accept="image/*" aria-label="Your logo" disabled={adding} onChange={(e) => void addLogo(e)} /></label>
             </div>
-            <p className="gp-soft">Each one has its own code. Anyone can check it on Ralvo.</p>
           </aside>
         </div>
       )}
-      {people.length > 0 && <div className="og-go"><div role="status"><b>{certificates(going.length)}</b><small>We’ll tell them right away</small></div><button type="button" className="gp-btn mint" disabled={busy || !going.length} onClick={() => void give()}>{busy ? 'Giving' : 'Give'}</button></div>}
+      {people.length > 0 && <div className="og-go"><div role="status"><b>{certificates(going.length)}</b><small>{DESIGNS.find((one) => one.id === design)?.name} design</small></div><button type="button" className="gp-btn mint" disabled={busy || !going.length} onClick={() => void give()}>{busy ? 'Giving' : 'Give'}</button></div>}
     </div>
   );
 };

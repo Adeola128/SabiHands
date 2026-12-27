@@ -1,0 +1,41 @@
+/* Choosing a certificate: a row to swipe, with small ones underneath to jump to */
+.cp { display: grid; gap: 14px; min-width: 0; }
+.cp-stage { position: relative; min-width: 0; }
+.cp-track { position: relative; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px 0 30px; margin-bottom: -18px; overscroll-behavior-x: contain; }
+.cp-track::-webkit-scrollbar, .cp-strip::-webkit-scrollbar { display: none; }
+.cp-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; border-radius: 10px; overflow: hidden; background: #fff; cursor: zoom-in; box-shadow: 0 0 0 1px rgba(11, 18, 56, 0.08), 0 18px 28px -16px rgba(11, 18, 56, 0.45); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s; }
+.cp-slide:not(.on) { transform: scale(0.94); opacity: 0.6; cursor: pointer; }
+.cp-go { position: absolute; top: calc(50% - 30px); right: -14px; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; color: #0b1238; box-shadow: 0 0 0 1px #d6e8df, 0 8px 18px -6px rgba(11, 18, 56, 0.4); cursor: pointer; }
+.cp-go.back { right: auto; left: -14px; }
+.cp-go:disabled { display: none; }
+.cp-says { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.gp .cp-says p { display: grid; line-height: 1.35; }
+.cp-says b { font: 850 21px/1.25 var(--display); font-stretch: 110%; }
+.cp-says span { color: #4b5273; font-size: 15.5px; }
+.cp-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.cp-strip button { display: grid; justify-items: center; gap: 7px; padding: 4px; border: 0; background: none; color: #3f4768; font: 600 14px/1.2 var(--sans); cursor: pointer; }
+.cp-strip span { display: grid; place-items: center; width: 100%; aspect-ratio: 297 / 210; border-radius: 8px; background: #fff center / cover; box-shadow: 0 0 0 1px #cfe0d8; }
+.cp-strip svg { padding: 5px; border-radius: 50%; background: #2bffa0; color: #0b1238; box-sizing: content-box; }
+.cp-strip [aria-checked='true'] { color: #0b1238; font-weight: 800; }
+.cp-strip [aria-checked='true'] span { box-shadow: 0 0 0 3px #f1faf5, 0 0 0 6px #0b1238; }
+
+.cp-big { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(6, 10, 33, 0.94); overflow: hidden; }
+.cp-big[open] { display: grid; place-items: center; }
+.cp-big > div { width: min(calc(100vw - 48px), calc((100dvh - 48px) * 1.414)); box-shadow: 0 30px 80px -20px #000; cursor: zoom-out; }
+.cp-big > button { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #2bffa0; color: #0b1238; cursor: pointer; }
+@media (max-width: 760px) and (orientation: portrait) { .cp-big > div { position: absolute; left: 50%; top: 50%; width: min(calc(100dvh - 40px), calc((100vw - 24px) * 1.414)); transform: translate(-50%, -50%) rotate(90deg); } }
+
+/* Who signs */
+.cp-sign { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 14px 18px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px #d6e8df; }
+.gp .cp-sign p { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #3f4768; }
+.cp-sign p b { color: #0b1238; }
+.cp-sign > div { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 1080px) { .cp-go { display: none; } }
+@media (max-width: 640px) {
+  .cp-track { margin-inline: -16px; padding-inline: 16px; gap: 10px; }
+  .cp-slide { flex-basis: calc(100% - 22px); border-radius: 7px; }
+  .cp-strip { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px 6px; gap: 6px; }
+  .cp-strip button { flex: 0 0 88px; padding: 4px 6px; }
+  .cp-sign > div { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .cp-slide { transition: none; } }

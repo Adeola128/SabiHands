@@ -1,0 +1,132 @@
+@import './fonts.css';
+/* Six certificates. 1cqw is one hundredth of the certificate's width. The sheet is A4 on its side. */
+.ct { container-type: inline-size; width: 100%; }
+.ct-in { --ink: #0b1238; --soft: #46506f; --face: 'Ralvo Cormorant', Georgia, serif; position: relative; overflow: hidden; width: 100%; aspect-ratio: 297 / 210; color: var(--ink); background: #fff; font-family: Archivo, Arial, sans-serif; text-align: left; -webkit-text-size-adjust: 100%; }
+.ct .ct-in :is(p, b, i, span, div) { margin: 0; padding: 0; letter-spacing: 0; line-height: 1.25; color: inherit; font-style: normal; }
+.ct .ct-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; display: block; }
+.ct .ct-words, .ct .ct-sign, .ct .ct-proof { position: absolute; }
+.ct .ct-org { display: flex; align-items: center; gap: 1.3cqw; font-size: 1.75cqw; font-weight: 700; }
+.ct .ct-org img { width: 4.6cqw; height: 4.6cqw; border-radius: 0.9cqw; object-fit: contain; background: #fff; flex: none; }
+.ct .ct-title b, .ct .ct-title span { display: block; }
+.ct .ct-lead { font-size: 1.7cqw; color: var(--soft); }
+.ct .ct-name { font-family: var(--face); overflow-wrap: anywhere; text-wrap: balance; }
+.ct .ct-text { font-size: 1.95cqw; color: var(--soft); }
+.ct .ct-text b { color: var(--ink); font-weight: 700; }
+.ct .ct-time { white-space: nowrap; }
+.ct .ct-gig b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 2.1cqw; font-weight: 700; text-wrap: balance; }
+.ct .ct-gig span { display: block; margin-top: 0.5cqw; font-size: 1.7cqw; color: var(--soft); }
+.ct .ct-sign { width: 21cqw; }
+.ct .ct-sign i { display: flex; align-items: flex-end; justify-content: inherit; height: 5.4cqw; padding-bottom: 0.3cqw; border-bottom: 0.13cqw solid currentColor; font: 400 4.3cqw/1 'Ralvo Signature', cursive; white-space: nowrap; }
+.ct .ct-sign i.type { font: italic 600 2.6cqw/1.2 'Ralvo Cormorant', Georgia, serif; }
+.ct .ct-sign b { display: block; margin-top: 0.9cqw; font-size: 1.5cqw; font-weight: 700; }
+.ct .ct-sign span { display: block; font-size: 1.35cqw; color: var(--soft); }
+.ct .ct-sign.none b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.2cqw; font-size: 1.6cqw; text-wrap: balance; }
+.ct .ct-proof { display: flex; align-items: flex-end; gap: 1.2cqw; }
+.ct .ct-proof svg { width: 9.6cqw; height: 9.6cqw; flex: none; display: block; }
+.ct .ct-in:not(.ct-midnight) .ct-proof svg rect { fill: transparent; }
+.ct .ct-proof b { display: block; font-size: 1.4cqw; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+.ct .ct-proof span { display: block; margin-top: 0.3cqw; font-size: 1.25cqw; color: var(--soft); white-space: nowrap; }
+
+/* Adire: a white card on indigo cloth */
+.ct .ct-adire .ct-words { inset: 14cqw 15cqw auto; text-align: center; }
+.ct-adire { --ink: #14235c; --soft: #4a5277; }
+.ct .ct-adire .ct-org { justify-content: center; }
+.ct .ct-adire .ct-title { margin-top: 1.9cqw; }
+.ct .ct-adire .ct-title b { font: 700 5.2cqw/1 var(--face); letter-spacing: 0.17em; margin-right: -0.17em; text-transform: uppercase; }
+.ct .ct-adire .ct-title span { margin-top: 0.7cqw; font-size: 1.6cqw; font-weight: 600; letter-spacing: 0.3em; margin-right: -0.3em; text-transform: uppercase; }
+.ct .ct-adire .ct-lead { margin-top: 2.2cqw; }
+.ct .ct-adire .ct-name { margin-top: 0.4cqw; font-weight: 700; line-height: 1.08; }
+.ct .ct-adire .ct-text { margin-top: 1.1cqw; }
+.ct .ct-adire .ct-gig { margin-top: 0.5cqw; }
+.ct .ct-adire .ct-sign { left: 15cqw; bottom: 13.6cqw; }
+.ct .ct-adire .ct-proof { right: 14.4cqw; bottom: 13.2cqw; flex-direction: row-reverse; text-align: right; }
+
+/* Engraved: centred, like a share certificate */
+.ct .ct-engraved .ct-words { inset: 11.4cqw 14cqw auto; text-align: center; }
+.ct-engraved { --ink: #0b2350; --soft: #45587c; }
+.ct .ct-engraved .ct-org { justify-content: center; font: 700 2.3cqw/1.2 var(--face); }
+.ct .ct-engraved .ct-org img { width: 3.6cqw; height: 3.6cqw; }
+.ct .ct-engraved .ct-title { margin-top: 1.3cqw; }
+.ct .ct-engraved .ct-title b { font: 700 6.2cqw/1 var(--face); letter-spacing: 0.1em; margin-right: -0.1em; text-transform: uppercase; }
+.ct .ct-engraved .ct-title span { margin-top: 0.5cqw; font: 700 2.1cqw/1.2 var(--face); letter-spacing: 0.34em; margin-right: -0.34em; text-transform: uppercase; }
+.ct .ct-engraved .ct-lead { margin-top: 1.9cqw; font: italic 600 2.2cqw/1.2 var(--face); }
+.ct .ct-engraved .ct-name { margin-top: 0.3cqw; font-weight: 600; font-style: italic; line-height: 1.05; }
+.ct .ct-engraved .ct-text { margin-top: 1.1cqw; font: 500 2.3cqw/1.25 var(--face); color: var(--ink); }
+.ct .ct-engraved .ct-gig { margin-top: 0.3cqw; }
+.ct .ct-engraved .ct-gig b { font: 700 2.5cqw/1.2 var(--face); }
+.ct .ct-engraved .ct-gig span { font: 500 2cqw/1.2 var(--face); color: var(--ink); }
+.ct .ct-engraved .ct-sign { left: 13.4cqw; bottom: 11.4cqw; }
+.ct .ct-engraved .ct-proof { right: 12.6cqw; bottom: 11.4cqw; flex-direction: row-reverse; text-align: right; }
+
+/* Midnight: gold and white on blue */
+.ct-midnight { --ink: #ffffff; --soft: #c3cbea; }
+.ct .ct-midnight .ct-words { inset: 8.6cqw 44cqw auto 8.4cqw; }
+.ct .ct-midnight .ct-org { font-size: 1.8cqw; }
+.ct .ct-midnight .ct-title { margin-top: 5cqw; color: #f0cf8a; }
+.ct .ct-midnight .ct-title b { font: 500 6cqw/1 var(--face); }
+.ct .ct-midnight .ct-title span { margin-top: 0.8cqw; font-size: 1.5cqw; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
+.ct .ct-midnight .ct-lead { margin-top: 3.6cqw; }
+.ct .ct-midnight .ct-name { margin-top: 0.6cqw; font-weight: 700; line-height: 1.04; }
+.ct .ct-midnight .ct-text { margin-top: 1.5cqw; }
+.ct .ct-midnight .ct-gig { margin-top: 0.7cqw; }
+.ct .ct-midnight .ct-sign { left: 8.4cqw; bottom: 7.6cqw; width: 19cqw; }
+.ct .ct-midnight .ct-sign i { border-color: #d9b468; }
+.ct .ct-midnight .ct-proof { left: 32cqw; bottom: 7.6cqw; }
+.ct .ct-midnight .ct-proof svg { border-radius: 0.8cqw; }
+
+/* Medal: centred to leave the ribbon its corner */
+.ct .ct-medal .ct-words { inset: 7.6cqw 20cqw auto 15cqw; text-align: center; }
+.ct .ct-medal .ct-org { justify-content: center; }
+.ct .ct-medal .ct-title { margin-top: 2.2cqw; }
+.ct .ct-medal .ct-title b { font: 600 6.4cqw/1 'Ralvo Fraunces', Georgia, serif; letter-spacing: -0.01em; }
+.ct .ct-medal .ct-title span { margin-top: 0.9cqw; font-size: 1.6cqw; font-weight: 700; letter-spacing: 0.3em; margin-right: -0.3em; text-transform: uppercase; color: #0a7d50; }
+.ct .ct-medal .ct-lead { margin-top: 3cqw; }
+.ct .ct-medal .ct-name { margin-top: 0.7cqw; padding-bottom: 1.1cqw; border-bottom: 0.16cqw solid #cf9f4e; font-family: 'Ralvo Fraunces', Georgia, serif; font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; }
+.ct .ct-medal .ct-text { margin-top: 1.4cqw; }
+.ct .ct-medal .ct-gig { margin-top: 0.7cqw; }
+.ct .ct-medal .ct-sign { left: 29.6cqw; bottom: 6.6cqw; width: 18cqw; }
+.ct .ct-medal .ct-proof { left: 52cqw; bottom: 6.4cqw; }
+
+/* Mosaic: big type beside the tiles */
+.ct .ct-mosaic .ct-words { inset: 7cqw 6cqw auto 30cqw; }
+.ct .ct-mosaic .ct-title { margin-top: 3.6cqw; }
+.ct .ct-mosaic .ct-title :is(b, span) { display: inline; font-family: 'Archivo Wide', Archivo, Arial, sans-serif; font-size: 2.9cqw; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; word-spacing: 0.08em; color: #2f49d1; }
+.ct .ct-mosaic .ct-lead { margin-top: 3.8cqw; }
+.ct .ct-mosaic .ct-name { margin-top: 0.8cqw; font-family: 'Archivo Wide', Archivo, Arial, sans-serif; font-weight: 900; font-stretch: 118%; letter-spacing: -0.035em; line-height: 1.02; }
+.ct .ct-mosaic .ct-text { margin-top: 2.2cqw; font-size: 2.2cqw; }
+.ct .ct-mosaic .ct-gig { margin-top: 0.9cqw; }
+.ct .ct-mosaic .ct-gig b { font-size: 2.4cqw; font-weight: 800; }
+.ct .ct-mosaic .ct-sign { left: 30cqw; bottom: 6.4cqw; }
+.ct .ct-mosaic .ct-proof { right: 6cqw; bottom: 6cqw; flex-direction: row-reverse; text-align: right; }
+
+/* Gallery: almost nothing, very well placed */
+.ct .ct-gallery .ct-words { inset: 7.2cqw 6cqw auto 21.4cqw; }
+.ct .ct-gallery .ct-title { position: absolute; left: -14.6cqw; top: 0; width: 7cqw; height: 56.3cqw; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.ct .ct-gallery .ct-title :is(b, span) { display: inline; font: 300 4.9cqw/7cqw 'Ralvo Fraunces', Georgia, serif; letter-spacing: -0.02em; word-spacing: 0.08em; }
+.ct .ct-gallery .ct-title span { color: #6d7695; }
+.ct .ct-gallery .ct-lead { margin-top: 13.2cqw; }
+.ct .ct-gallery .ct-name { margin-top: 1cqw; margin-left: -0.3cqw; font-family: 'Ralvo Fraunces', Georgia, serif; font-weight: 300; letter-spacing: -0.03em; line-height: 1.02; }
+.ct .ct-gallery .ct-text { margin-top: 2.4cqw; }
+.ct .ct-gallery .ct-gig { margin-top: 0.8cqw; }
+.ct .ct-gallery .ct-sign { left: 21.4cqw; bottom: 6.6cqw; }
+.ct .ct-gallery .ct-proof { right: 6cqw; bottom: 6.2cqw; flex-direction: row-reverse; text-align: right; }
+
+/* Long names of gigs and groups get smaller words, so nothing touches */
+.ct .ct-tight .ct-org { font-size: 1.6cqw; }
+.ct .ct-tight .ct-text { font-size: 1.7cqw; }
+.ct .ct-tight .ct-gig b { font-size: 1.8cqw; }
+.ct .ct-tight .ct-gig span { font-size: 1.5cqw; margin-top: 0.3cqw; }
+.ct .ct-engraved.ct-tight .ct-org { font-size: 2.1cqw; }
+.ct .ct-engraved.ct-tight .ct-text, .ct .ct-engraved.ct-tight .ct-gig span { font-size: 1.95cqw; }
+.ct .ct-engraved.ct-tight .ct-gig b { font-size: 2.1cqw; }
+.ct .ct-adire.ct-tight .ct-title { margin-top: 1.4cqw; }
+.ct .ct-adire.ct-tight .ct-lead { margin-top: 1.5cqw; }
+.ct .ct-midnight.ct-tight .ct-title { margin-top: 2.8cqw; }
+.ct .ct-midnight.ct-tight .ct-lead { margin-top: 2.4cqw; }
+.ct .ct-midnight.ct-tight .ct-text { margin-top: 1cqw; }
+
+/* Accents stacked on one letter, as in Kẹ́mi: only this typeface puts them in the right place */
+.ct .ct-medal.ct-marks .ct-name, .ct .ct-gallery.ct-marks .ct-name { font-family: 'Ralvo Cormorant', Georgia, serif; letter-spacing: 0; }
+.ct .ct-medal.ct-marks .ct-name { font-weight: 700; }
+.ct .ct-gallery.ct-marks .ct-name { font-weight: 500; }
+.ct .ct-mosaic .ct-title b, .ct .ct-gallery .ct-title b { margin-inline-end: 0.16em; }
