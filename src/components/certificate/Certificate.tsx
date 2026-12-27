@@ -3,7 +3,7 @@ import QrCode from '../QrCode';
 import './Certificate.css';
 
 export const DESIGNS = [
-  { id: 'adire', name: 'Adire', about: 'Indigo cloth, made here' },
+  { id: 'adire', name: 'Adire', about: 'Indigo cloth, Yoruba style' },
   { id: 'engraved', name: 'Engraved', about: 'Fine line work, like a bank note' },
   { id: 'midnight', name: 'Midnight', about: 'Gold on deep blue' },
   { id: 'medal', name: 'Medal', about: 'Satin, gold and a ribbon' },
