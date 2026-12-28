@@ -4,6 +4,7 @@ import { fitOf, isPicked } from '../../lib/fit';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingScreen from '../../components/LoadingScreen';
+import AskNews from '../../components/AskNews';
 import NextStep from '../../components/NextStep';
 import { volunteerStep } from '../../lib/nextStep';
 import type { Step } from '../../lib/nextStep';
@@ -178,6 +179,7 @@ const VolunteerDashboard: React.FC = () => {
       <div className="main-content first">
         <h1 className="hero-greeting" style={{ marginBottom: '20px' }}>Hi {profile?.full_name ? profile.full_name.split(' ')[0] : 'there'}</h1>
         {step && <NextStep step={step} />}
+        <AskNews email={user?.email} />
 
         <div className="gig-carousel-wrapper rise">
           <div className="gig-carousel-header">

@@ -1,0 +1,39 @@
+.ask-news { container-type: inline-size; position: relative; overflow: hidden; margin-bottom: 36px; border-radius: 24px; background: #d5f9e8; color: #0b1238; animation: rise 0.45s ease-out 0.08s both; }
+.ask-words { padding: 28px 210px 28px 32px; }
+.app-skin .ask-news h2 { margin: 0 0 8px; color: #0b1238; font-size: clamp(22px, 3.6cqw, 27px); font-weight: 850 !important; font-stretch: 116%; letter-spacing: -0.03em !important; line-height: 1.14; text-wrap: balance; }
+.ask-news p { margin: 0; max-width: 35em; color: #2c3a5e; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.ask-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ask-go button { min-height: 50px; padding: 0 24px; border: 0; border-radius: 14px; font: 750 16px/1.2 var(--sans); cursor: pointer; transition: background-color 0.2s, transform 0.2s; }
+.ask-go button:active { transform: scale(0.97); }
+.ask-go button:disabled { opacity: 0.6; cursor: default; }
+.ask-go button:focus-visible, .ask-news a:focus-visible { outline: 3px solid #0b1238; outline-offset: 3px; }
+.ask-yes { background: #0b1238; color: #fff; }
+.ask-yes:hover { background: #1b2558; }
+.ask-no { background: #fff; color: #0b1238; }
+.ask-no:hover { background: #f1faf5; }
+.app-skin .ask-news a { color: #0b1238; font-weight: 700; text-decoration: underline !important; text-underline-offset: 3px; }
+.ask-news .ask-problem { margin-top: 14px; color: #a11224; font-weight: 700; }
+
+/* The door from the logo, with a letter coming through it */
+.ask-door { position: absolute; right: 44px; bottom: 0; width: 118px; height: 82%; max-height: 156px; border-radius: 59px 59px 0 0; background: #0b1238; }
+.ask-door svg { position: absolute; left: 50%; top: 32%; width: 128px; transform: translateX(-50%) rotate(-7deg); overflow: visible; filter: drop-shadow(0 8px 14px rgb(11 18 56 / 0.22)); animation: letter 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.35s both; }
+.ask-news.yes .ask-door svg { animation: none; transform: translateX(-50%) rotate(0deg); transition: transform 0.4s; }
+@keyframes letter { from { opacity: 0; transform: translateX(-50%) translateY(46px) rotate(4deg); } }
+@container (max-width: 520px) {
+  .ask-words { padding: 24px 22px; }
+  .app-skin .ask-news h2 { padding-right: 104px; min-height: 52px; font-size: 23px; }
+  .ask-door { top: 18px; right: 24px; bottom: auto; width: 68px; height: 72px; border-radius: 34px 34px 0 0; }
+  .ask-door svg { top: 34%; width: 76px; }
+  .app-skin .ask-news.no h2 { min-height: 0; }
+  .ask-news.no .ask-door { height: 60px; }
+  .ask-news p { padding-top: 12px; }
+  .ask-news.no p { padding-right: 92px; padding-top: 0; }
+  .ask-news .ask-problem { padding-top: 0; }
+  .ask-go { display: grid; grid-template-columns: 1fr 1fr; }
+  .ask-go button { padding: 0 8px; }
+}
+@container (max-width: 300px) {
+  .app-skin .ask-news h2 { padding-right: 88px; font-size: 20px; }
+  .ask-go { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .ask-news, .ask-door svg { animation: none; } }
